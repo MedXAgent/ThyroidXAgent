@@ -101,10 +101,15 @@ export npm_config_cache="$PROJECT_ROOT/.npm-cache"
 # Run on first use, or whenever node_modules/.bin/vite is missing.
 npm ci --no-audit --no-fund
 
-VITE_THYRG_API_BASE_URL=http://127.0.0.1:8788 npm run dev -- --port 5174
+unset VITE_THYRG_API_BASE_URL
+export VITE_THYRG_PROXY_TARGET=http://127.0.0.1:8788
+npm run dev -- --port 5174
 ```
 
-Open `http://<SERVER_IP>:5174`.
+Open `http://<SERVER_IP>:5174`. The frontend uses same-origin `/api` requests,
+which Vite proxies to the Online Agent Backend on the server. Do not set
+`VITE_THYRG_API_BASE_URL` to `127.0.0.1` when opening the page from another
+computer, because browser-side localhost refers to the client computer.
 
 ## Alternative: DeepSeek API
 

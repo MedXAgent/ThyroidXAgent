@@ -106,10 +106,14 @@ export npm_config_cache="$PROJECT_ROOT/.npm-cache"
 # 首次运行，或 node_modules/.bin/vite 不存在时执行
 npm ci --no-audit --no-fund
 
-VITE_THYRG_API_BASE_URL=http://127.0.0.1:8788 npm run dev -- --port 5174
+unset VITE_THYRG_API_BASE_URL
+export VITE_THYRG_PROXY_TARGET=http://127.0.0.1:8788
+npm run dev -- --port 5174
 ```
 
-浏览器访问 `http://<SERVER_IP>:5174`。
+浏览器访问 `http://<SERVER_IP>:5174`。前端使用同源 `/api` 请求，由 Vite 在服务器侧
+转发到 Online Agent Backend。通过其他电脑访问服务器页面时，不要将
+`VITE_THYRG_API_BASE_URL` 设置为 `127.0.0.1`，因为浏览器会把它解释为访问者电脑本机。
 
 ## 附属：DeepSeek API
 
