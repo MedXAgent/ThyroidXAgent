@@ -98,22 +98,24 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 
 ### 终端 3：前端
 
+首次部署，或 `node_modules/.bin/vite` 不存在时，先安装一次前端依赖：
+
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
-cd "$PROJECT_ROOT/online_frontend"
-export npm_config_cache="$PROJECT_ROOT/.npm-cache"
-
-# 首次运行，或 node_modules/.bin/vite 不存在时执行
+cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+export npm_config_cache="$PWD/.npm-cache"
 npm ci --no-audit --no-fund
+```
 
-unset VITE_THYRG_API_BASE_URL
-export VITE_THYRG_PROXY_TARGET=http://127.0.0.1:8788
-npm run dev -- --port 5174
+正常启动前端只需要：
+
+```bash
+cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+export npm_config_cache="$PWD/.npm-cache"
+npm run dev -- --host 0.0.0.0 --port 5174
 ```
 
 浏览器访问 `http://<SERVER_IP>:5174`。前端使用同源 `/api` 请求，由 Vite 在服务器侧
-转发到 Online Agent Backend。通过其他电脑访问服务器页面时，不要将
-`VITE_THYRG_API_BASE_URL` 设置为 `127.0.0.1`，因为浏览器会把它解释为访问者电脑本机。
+自动转发到 `http://127.0.0.1:8788`，不需要额外配置 API 地址。
 
 ## 附属：DeepSeek API
 
@@ -169,7 +171,7 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 
 ### 终端 3：前端
 
-使用上面的前端命令；首次运行同样需要执行 `npm ci`。健康检查：
+使用上面的三句前端启动命令。健康检查：
 
 ```bash
 curl http://127.0.0.1:8766/runtime/health | python -m json.tool
