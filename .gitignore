@@ -1,21 +1,56 @@
+# Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.thyrgagent/
-model_weights/
-legacy_training_records/
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# Virtual environments and local secrets
+venv/
+env/
+ENV/
+.venv/
 .env
 .env.*
 !.env.example
+
+# IDE and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+
+# Logs, caches, and generated data
 *.log
+*.dat
+*.tmp
 .coverage
 htmlcov/
+.thyrgagent/
 online_frontend/node_modules/
 online_frontend/dist/
 online_frontend/.vite/
 npm-debug.log*
-.DS_Store
 experiments/report_generation/outputs/
 experiments/outputs/
 experiments/reproduction.local.json
@@ -23,6 +58,20 @@ experiments/scripts/config.local.sh
 private_repro/
 environments/*.tar.gz
 environments/*.tar.zst
+
+# Model weights and checkpoints
+model_weights/
+legacy_training_records/
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+
+# Datasets
+data/
+datasets/
 
 # Local release preparation and server handoff records
 README_legacy.md

@@ -19,3 +19,6 @@
 *.jpeg binary
 *.gif binary
 *.mp4 binary
+
+# Preserve the collaborator-owned inference subtree exactly as committed.
+infer_SegCls/** -text whitespace=-blank-at-eol,-blank-at-eof
