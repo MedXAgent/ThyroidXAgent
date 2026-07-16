@@ -1,4 +1,4 @@
-# ThyRG Workflow MCP Usage
+# ThyroidXAgent Workflow MCP Usage
 
 The Workflow MCP server exposes the high-level report-generation contract. It does not expose individual GPU model tools and does not duplicate planner, executor, or report-generation logic.
 
@@ -116,7 +116,7 @@ This is the preferred production-like MCP shape:
 
 ```text
 Codex / Claude / Cursor
--> ThyRG Workflow MCP
+-> ThyroidXAgent Workflow MCP
 -> thyrgagent.api
 -> ThyRGGraphRuntime
 -> HttpToolClient

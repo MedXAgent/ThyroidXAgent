@@ -22,7 +22,7 @@ LLaVA-Med 与主环境在 Transformers、Accelerate、PEFT、Pydantic、HTTP/Gra
 主环境：
 
 ```bash
-cd /path/to/ReconstructionAgent_Release
+cd /path/to/ThyroidXAgent
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .

@@ -1,7 +1,7 @@
 # Frozen TAge Runtime
 
 This directory contains the minimal TAge execution source required by the
-ReconstructionAgent local GPU backend:
+ThyroidXAgent local GPU backend:
 
 - `preprocessing/`: ROI, CDFI, region, and nodule-candidate preprocessing.
 - `agents/`: Planner, ReAct Executor, shared LLM manager, and legacy report adapter.

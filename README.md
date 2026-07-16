@@ -18,8 +18,8 @@ templates, MCP/REST interfaces, and reproducible experiment code.
 ### Main Environment
 
 ```bash
-git clone <REPOSITORY_URL> ReconstructionAgent_Release
-cd ReconstructionAgent_Release
+git clone https://github.com/MedXAgent/ThyroidXAgent.git
+cd ThyroidXAgent
 
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
@@ -43,7 +43,7 @@ Download the `model_weights` folder from
 [Hugging Face](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) and place it in the project root:
 
 ```text
-ReconstructionAgent_Release/
+ThyroidXAgent/
 ├── model_weights/
 ├── thyrgagent/
 ├── online_frontend/

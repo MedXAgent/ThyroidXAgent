@@ -17,8 +17,8 @@ LangGraph 工作流、医学视觉工具、报告模板、MCP/REST 接口以及�
 ### 主环境
 
 ```bash
-git clone <REPOSITORY_URL> ReconstructionAgent_Release
-cd ReconstructionAgent_Release
+git clone https://github.com/MedXAgent/ThyroidXAgent.git
+cd ThyroidXAgent
 
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
@@ -41,7 +41,7 @@ cd ..
 `model_weights` 文件夹，并放到项目根目录：
 
 ```text
-ReconstructionAgent_Release/
+ThyroidXAgent/
 ├── model_weights/
 ├── thyrgagent/
 ├── online_frontend/

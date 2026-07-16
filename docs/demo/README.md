@@ -6,7 +6,7 @@ Replace the path below with the actual project location. Each terminal is an
 independent shell, so `PROJECT_ROOT` must be set separately in every terminal.
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 ```
 
@@ -50,7 +50,7 @@ curl http://127.0.0.1:8001/v1/models | python -m json.tool
 ### Terminal 1: GPU Tool Service
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -75,7 +75,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### Terminal 2: Online Agent Backend
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -97,7 +97,7 @@ On first deployment, or whenever `node_modules/.bin/vite` is missing, install
 the frontend dependencies once:
 
 ```bash
-cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+cd /absolute/path/to/ThyroidXAgent/online_frontend
 export npm_config_cache="$PWD/.npm-cache"
 npm ci --no-audit --no-fund
 ```
@@ -105,7 +105,7 @@ npm ci --no-audit --no-fund
 Normal frontend startup only requires:
 
 ```bash
-cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+cd /absolute/path/to/ThyroidXAgent/online_frontend
 export npm_config_cache="$PWD/.npm-cache"
 npm run dev -- --host 0.0.0.0 --port 5174
 ```
@@ -121,7 +121,7 @@ DeepSeek does not require Terminal 0. Use these three terminals.
 ### Terminal 1: GPU Tool Service
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -147,7 +147,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### Terminal 2: Online Agent Backend
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 

@@ -19,7 +19,7 @@ Pydantic, and HTTP/Gradio dependencies. The validated zero-shot run used the ded
 ## Recommended Setup
 
 ```bash
-cd /path/to/ReconstructionAgent_Release
+cd /path/to/ThyroidXAgent
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ThyRG Evidence Trace",
+  "title": "ThyroidXAgent Evidence Trace",
   "type": "object",
   "required": [
     "case_id",

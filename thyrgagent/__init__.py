@@ -1,4 +1,4 @@
-"""Conversational ThyRGAgent reconstruction package."""
+"""ThyroidXAgent workflow and service package."""
 
 __all__ = ["__version__"]
 

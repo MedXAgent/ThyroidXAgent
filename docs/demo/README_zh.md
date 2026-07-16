@@ -6,7 +6,7 @@
 `PROJECT_ROOT`，不能复用其他终端中的 `export`。
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 ```
 
@@ -52,7 +52,7 @@ curl http://127.0.0.1:8001/v1/models | python -m json.tool
 ### 终端 1：GPU Tool Service
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -79,7 +79,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### 终端 2：Online Agent Backend
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -101,7 +101,7 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 首次部署，或 `node_modules/.bin/vite` 不存在时，先安装一次前端依赖：
 
 ```bash
-cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+cd /absolute/path/to/ThyroidXAgent/online_frontend
 export npm_config_cache="$PWD/.npm-cache"
 npm ci --no-audit --no-fund
 ```
@@ -109,7 +109,7 @@ npm ci --no-audit --no-fund
 正常启动前端只需要：
 
 ```bash
-cd /absolute/path/to/ReconstructionAgent_Release/online_frontend
+cd /absolute/path/to/ThyroidXAgent/online_frontend
 export npm_config_cache="$PWD/.npm-cache"
 npm run dev -- --host 0.0.0.0 --port 5174
 ```
@@ -124,7 +124,7 @@ DeepSeek 模式不需要终端 0，其余三个终端如下。
 ### 终端 1：GPU Tool Service
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -152,7 +152,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### 终端 2：Online Agent Backend
 
 ```bash
-export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+export PROJECT_ROOT=/absolute/path/to/ThyroidXAgent
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 

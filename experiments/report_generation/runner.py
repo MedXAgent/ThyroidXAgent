@@ -27,7 +27,7 @@ class ExperimentRunConfig:
     report_template_profile: str = "default"
     session_id: str = "report-generation-experiment"
     controller_mode: str = "llm_planner_react_executor"
-    model_name: str = "ThyRGAgent"
+    model_name: str = "ThyroidXAgent"
     llm_model: str = ""
     llm_runtime: str = "openai_compatible"
     resume: bool = False

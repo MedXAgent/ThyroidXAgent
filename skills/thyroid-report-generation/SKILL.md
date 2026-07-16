@@ -1,6 +1,6 @@
 ---
 name: thyroid-report-generation
-description: Generate an auditable thyroid ultrasound report from a case-level image directory using the local ThyRGAgent workflow runtime and GPU tool backend.
+description: Generate an auditable thyroid ultrasound report from a case-level image directory using the local ThyroidXAgent workflow runtime and GPU tool backend.
 ---
 
 # Thyroid Report Generation
@@ -9,7 +9,7 @@ Use this skill when a user asks to generate, inspect, resume, or export a thyroi
 
 ## Runtime
 
-This skill requires the local `ReconstructionAgent` project. Prefer the Workflow MCP server for agent-facing integrations. CLI, FastAPI, and Python wrappers remain supported fallbacks around the same `ThyRGGraphRuntime`.
+This skill requires the local `ThyroidXAgent` project. Prefer the Workflow MCP server for agent-facing integrations. CLI, FastAPI, and Python wrappers remain supported fallbacks around the same `ThyRGGraphRuntime`.
 
 Use runtime entrypoints in this order:
 
@@ -21,8 +21,8 @@ Use runtime entrypoints in this order:
 
 Required runtime assets:
 
-- `ReconstructionAgent/agent_config.json`
-- `ReconstructionAgent/model_weights/`
+- `ThyroidXAgent/agent_config.json`
+- `ThyroidXAgent/model_weights/`
 - A configured tool backend through `THYRG_TOOL_BACKEND`
 
 Supported backends:
@@ -198,7 +198,7 @@ python -m thyrgagent.app --tool-backend mock --data-dir .thyrgagent/debug-app --
 ```
 
 This app is for debugging and demonstration. Agent-facing integrations should use the public workflow contract and Workflow MCP tools.
-For Online-style frontend integration, follow the MedRAX pattern of turning uploads into server-side file paths, but use the ThyRG Workflow API `POST /case-inputs` rather than sending image paths directly to low-level tools.
+For Online-style frontend integration, follow the MedRAX pattern of turning uploads into server-side file paths, but use the ThyroidXAgent Workflow API `POST /case-inputs` rather than sending image paths directly to low-level tools.
 
 ## Online Review App
 

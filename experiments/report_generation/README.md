@@ -33,7 +33,7 @@ dataset adapter
   -> default or KMVE
 ```
 
-These are the same high-level runtime operations used by the LangGraph report workflow. The experiment code does not copy preprocessing, Planner, ReAct, medical-tool, or report-generation logic, and it does not import `/TAge_development` or any source tree outside `ReconstructionAgent_Release`.
+These are the same high-level runtime operations used by the LangGraph report workflow. The experiment code does not copy preprocessing, Planner, ReAct, medical-tool, or report-generation logic, and it does not import `/TAge_development` or any source tree outside `ThyroidXAgent`.
 
 This is the experiment implementation for the current release, not a byte-for-byte restoration of the earlier TAge development snapshot. The vendored preprocessing pipeline and Planner retain the historical logic. The released ReAct executor additionally contains OpenAI-compatible tool-call parsing, corrected tool schemas, and Planner-guided recovery for API/vLLM backbones. Those reliability fixes can change which tools run when the LLM fails to emit a valid tool call.
 
@@ -51,7 +51,7 @@ PreprocessingPipeline
 
 ## Difference From Historical Prototype Scripts
 
-The old scripts contained an experimental second stage that switched from the official GPT-OSS model to an Unsloth Base/LoRA report model. That branch is not part of the finalized ReconstructionAgent report method.
+The old scripts contained an experimental second stage that switched from the official GPT-OSS model to an Unsloth Base/LoRA report model. That branch is not part of the finalized ThyroidXAgent report method.
 
 The release experiment therefore removes `--no-lora` and the old LoRA/RAG mode switches. Final report generation uses one of the versioned, plug-in profiles:
 
@@ -314,7 +314,7 @@ generated_reports_static_rule_controller_<dataset>.json
   "case_id": "case-id",
   "generated_report": "...",
   "ground_truth": "...",
-  "model": "ThyRGAgent",
+  "model": "ThyroidXAgent",
   "success": true
 }
 ```

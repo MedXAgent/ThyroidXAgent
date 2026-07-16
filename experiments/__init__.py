@@ -1,1 +1,1 @@
-"""Reproducible experiment entrypoints for the ReconstructionAgent release."""
+"""Reproducible experiment entrypoints for the ThyroidXAgent release."""

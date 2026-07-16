@@ -1,7 +1,7 @@
 [project]
-name = "thyrgagent-reconstruction"
+name = "thyroidxagent"
 version = "0.1.0"
-description = "Conversational LangGraph reconstruction of ThyRGAgent."
+description = "Agentic thyroid ultrasound analysis and report generation with LangGraph."
 requires-python = ">=3.10"
 dependencies = [
   "fastapi",

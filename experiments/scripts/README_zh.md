@@ -3,7 +3,7 @@
 所有脚本默认运行完整数据集。先创建本地配置：
 
 ```bash
-cd /path/to/ReconstructionAgent_Release
+cd /path/to/ThyroidXAgent
 cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 ```
 

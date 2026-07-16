@@ -1,6 +1,6 @@
-# ThyRG Report Public Contract
+# ThyroidXAgent Report Public Contract
 
-This document freezes the first public contract for the reusable ThyRG report workflow. It covers the stable operations exposed by CLI/API/skill/MCP wrappers. It does not expose individual GPU model tools.
+This document freezes the first public contract for the reusable ThyroidXAgent report workflow. It covers the stable operations exposed by CLI/API/skill/MCP wrappers. It does not expose individual GPU model tools.
 
 ## Operations
 
@@ -161,7 +161,7 @@ Current error codes:
 - `case_already_exists`: requested `case_id` already exists and `overwrite` is false.
 - `case_not_found`: requested case does not exist.
 - `no_pending_human_action`: caller tried to resume a case that has no pending human action.
-- `unsupported_workflow_mode`: Online adapter received a workflow mode that is not mapped to ThyRG report generation.
+- `unsupported_workflow_mode`: Online adapter received a workflow mode that is not mapped to ThyroidXAgent report generation.
 - `online_job_not_found`: Online adapter could not find the requested job id.
 - `job_not_finalized`: Online adapter result was requested before the workflow produced a report.
 

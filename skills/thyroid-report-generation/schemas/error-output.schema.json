@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ThyRG Contract Error Output",
+  "title": "ThyroidXAgent Contract Error Output",
   "type": "object",
   "required": [
     "detail"

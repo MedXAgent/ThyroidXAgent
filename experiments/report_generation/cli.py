@@ -154,7 +154,7 @@ def _run(args: argparse.Namespace, *, dataset: str, static: bool) -> int:
             raise SystemExit("--http-tool-base-url or THYRG_HTTP_TOOL_BASE_URL is required for HTTP mode")
         tools, llm_runtime, llm_model = _build_agent_tools(settings, args)
         controller_mode = "llm_planner_react_executor"
-        model_name = "ThyRGAgent"
+        model_name = "ThyroidXAgent"
 
     config = ExperimentRunConfig(
         dataset=dataset,

@@ -3,7 +3,7 @@
 All scripts run the complete configured cohorts by default. Create a local configuration first:
 
 ```bash
-cd /path/to/ReconstructionAgent_Release
+cd /path/to/ThyroidXAgent
 cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 ```
 

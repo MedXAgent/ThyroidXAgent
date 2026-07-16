@@ -1,4 +1,4 @@
-# ReconstructionAgent Reproducible Experiments
+# ThyroidXAgent Reproducible Experiments
 
 This directory is the release-grade experiment layer for thyroid ultrasound report generation.
 It keeps the production MCP, LangGraph workflow, medical tools, and frozen report profiles unchanged.
@@ -98,7 +98,7 @@ and debugging.
 ## 1. Image to Phase 1 and Final Report
 
 The existing released batch entrypoints remain authoritative. They execute the current
-ReconstructionAgent Planner/ReAct/medical-tool implementation and final template report generation
+ThyroidXAgent Planner/ReAct/medical-tool implementation and final template report generation
 directly in one experiment process;
 the Online backend, frontend, MCP server, and GPU service are not required.
 

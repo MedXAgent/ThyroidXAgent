@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ThyRG Case Input",
+  "title": "ThyroidXAgent Case Input",
   "type": "object",
   "properties": {
     "case_id": {

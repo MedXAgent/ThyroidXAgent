@@ -1,4 +1,4 @@
-"""Unified command line for the ReconstructionAgent experiment release."""
+"""Unified command line for the ThyroidXAgent experiment release."""
 
 from __future__ import annotations
 
