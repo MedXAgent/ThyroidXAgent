@@ -33,7 +33,7 @@ TOOL_BACKENDS = ["mock", "replay", "local", "http"]
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Conversational ThyRGAgent")
+    parser = argparse.ArgumentParser(description="Conversational ThyroidXAgent")
     parser.add_argument("--data-dir", type=str, default=None, help="state directory")
     parser.add_argument("--tool-backend", choices=TOOL_BACKENDS, default=None)
     parser.add_argument("--replay-dir", type=str, default=None)
@@ -194,7 +194,7 @@ def _chat(
     )
     session_id = "cli-session"
     pending_case_id: str | None = None
-    print("ThyRGAgent chat. Type 'exit' to quit.")
+    print("ThyroidXAgent chat. Type 'exit' to quit.")
     while True:
         try:
             message = input("> ")
@@ -274,7 +274,7 @@ def _chat(
 
 
 def _legacy_chat_loop(agent: ThyRGConversationalAgent) -> int:
-    print("ThyRGAgent chat. Type 'exit' to quit.")
+    print("ThyroidXAgent chat. Type 'exit' to quit.")
     while True:
         try:
             message = input("> ")

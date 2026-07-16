@@ -34,7 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     runtime = _runtime(settings)
     service = WorkflowService(runtime)
-    app = FastAPI(title="ThyRGAgent Reconstruction API")
+    app = FastAPI(title="ThyroidXAgent Reconstruction API")
 
     @app.get("/health")
     async def health():

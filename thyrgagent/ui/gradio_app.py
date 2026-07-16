@@ -150,8 +150,8 @@ def create_debug_demo(service: ThyRGDebugAppService):
             result["artifact_dir"],
         )
 
-    with gr.Blocks(title="ThyRGAgent Debug App") as demo:
-        gr.Markdown("# ThyRGAgent Debug App")
+    with gr.Blocks(title="ThyroidXAgent Debug App") as demo:
+        gr.Markdown("# ThyroidXAgent Debug App")
         with gr.Row():
             with gr.Column(scale=1):
                 image_dir = gr.Textbox(label="Image directory")

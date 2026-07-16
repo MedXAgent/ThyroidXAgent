@@ -13,12 +13,12 @@ from typing import List, Dict, Any, Union
 REGION_CODES = ['NK', 'LL', 'LR', 'ML', 'MR', 'M']
 
 REGION_DESCRIPTIONS = {
-    'NK': "颈部/淋巴结区域 (Neck)",
-    'LL': "左叶-侧切 (Left Lobe Lateral)",
-    'LR': "右叶-侧切 (Right Lobe Lateral)",
-    'ML': "左叶-正切 (Left Lobe Transverse)",
-    'MR': "右叶-正切 (Right Lobe Transverse)",
-    'M':  "双侧腺体/峡部 (Bilateral/Isthmus)"
+    'NK': "颈部区域 (Cervical Region)",
+    'LL': "侧切左叶-下视角 (Lateral-section Left Lobe)",
+    'LR': "侧切右叶-下视角 (Lateral-section Right Lobe)",
+    'ML': "正切左叶 (Transverse Left Lobe)",
+    'MR': "正切右叶 (Transverse Right Lobe)",
+    'M':  "双侧腺体同框或峡部-正切视角 (Bilateral Glands or Isthmus, Transverse View)"
 }
 
 

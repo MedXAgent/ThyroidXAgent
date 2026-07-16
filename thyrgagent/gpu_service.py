@@ -144,7 +144,7 @@ def create_app(settings: Settings | None = None, tools: ToolClient | None = None
         max_concurrency=settings.gpu_service_max_concurrency,
         request_timeout_seconds=settings.gpu_service_request_timeout_seconds,
     )
-    app = FastAPI(title="ThyRGAgent GPU Tool Service")
+    app = FastAPI(title="ThyroidXAgent GPU Tool Service")
 
     @app.middleware("http")
     async def request_id_middleware(request: Request, call_next):
@@ -353,7 +353,7 @@ def _build_service_tool_client(settings: Settings) -> ToolClient:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="ThyRGAgent GPU Tool Service")
+    parser = argparse.ArgumentParser(description="ThyroidXAgent GPU Tool Service")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--check-config", action="store_true", help="validate runtime config and exit")

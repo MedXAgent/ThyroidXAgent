@@ -708,7 +708,7 @@ function WorkspaceSidebar({ activeWorkspace, collapsed, onCollapse, onNavigate, 
         <div className="sidebar-mark">T</div>
         {!collapsed && (
           <div>
-            <strong>ThyRG</strong>
+            <strong>ThyroidX</strong>
             <span>Clinical AI Workspace</span>
           </div>
         )}
@@ -1019,7 +1019,7 @@ function AgentPlanningTranscript({ events, planApproved }) {
         <div className="agent-workflow-card">
           <div className="agent-workflow-header">
             <div>
-              <span className="agent-working-kicker">ThyRGAgent is working</span>
+              <span className="agent-working-kicker">ThyroidXAgent is working</span>
               <strong>Preparing diagnostic plan</strong>
             </div>
             <span className={`workflow-status-pill ${status}`}>{status}</span>
@@ -1526,17 +1526,28 @@ function restoreSelectedFiles(conversation, allFiles) {
   return allFiles.filter((file) => ids.has(file.file_id));
 }
 
-const SESSION_STORAGE_KEY = 'thyrgagent.online.session-id';
-const SESSION_REGISTRY_KEY = 'thyrgagent.online.sessions';
-const THEME_STORAGE_KEY = 'thyrgagent.online.theme';
+const SESSION_STORAGE_KEY = 'thyroidxagent.online.session-id';
+const SESSION_REGISTRY_KEY = 'thyroidxagent.online.sessions';
+const THEME_STORAGE_KEY = 'thyroidxagent.online.theme';
+const LEGACY_SESSION_STORAGE_KEY = 'thyrgagent.online.session-id';
+const LEGACY_SESSION_REGISTRY_KEY = 'thyrgagent.online.sessions';
+const LEGACY_THEME_STORAGE_KEY = 'thyrgagent.online.theme';
+
+function readMigratedStorage(key, legacyKey) {
+  const current = window.localStorage.getItem(key);
+  if (current !== null) return current;
+  const legacy = window.localStorage.getItem(legacyKey);
+  if (legacy !== null) window.localStorage.setItem(key, legacy);
+  return legacy;
+}
 
 function getInitialTheme() {
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  const stored = readMigratedStorage(THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY);
   return stored === 'dark' ? 'dark' : 'light';
 }
 
 function getOrCreateSessionId() {
-  const existing = window.localStorage.getItem(SESSION_STORAGE_KEY);
+  const existing = readMigratedStorage(SESSION_STORAGE_KEY, LEGACY_SESSION_STORAGE_KEY);
   if (existing) {
     registerSessionId(existing);
     return existing;
@@ -1553,7 +1564,7 @@ function createSessionId() {
 
 function getKnownSessionIds() {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(SESSION_REGISTRY_KEY) || '[]');
+    const parsed = JSON.parse(readMigratedStorage(SESSION_REGISTRY_KEY, LEGACY_SESSION_REGISTRY_KEY) || '[]');
     return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
   } catch {
     return [];

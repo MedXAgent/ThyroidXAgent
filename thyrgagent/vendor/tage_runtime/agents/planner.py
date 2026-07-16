@@ -18,85 +18,85 @@ from config import ImageInfo, ExecutionPlan, get_region_lobe
 # 可用工具的详细描述（供LLM理解和规划使用）
 TOOL_CAPABILITIES = {
     'gland_caption': {
-        'name': '腺体描述生成',
-        'description': '选取最能凸显甲状腺腺体整体的两张图像作为输入，生成腺体整体描述',
+        'name': 'Gland caption generation',
+        'description': 'Select the two images that best represent the overall thyroid gland and generate a gland-level description',
         'input': {
             'target': 'auto_select',
-            'description': '自动选择两张最佳图像（优先选择original模态的双侧视图）'
+            'description': 'Automatically select two representative images, prioritizing original-modality bilateral views'
         },
-        'output': '腺体整体描述文本',
+        'output': 'Overall thyroid gland description text',
         'dependencies': [],
         'can_parallel': True
     },
     'nodule_segment': {
-        'name': '结节分割+分类',
-        'description': '对输入图像进行结节分割，同时输出良恶性诊断和TIRADS分级',
+        'name': 'Nodule segmentation and classification',
+        'description': 'Segment nodules in the input images and return preliminary benign/malignant and TI-RADS predictions',
         'input': {
             'target': 'all | original_modal | specific_ids',
-            'description': '支持批量处理多张图像'
+            'description': 'Supports batched processing of multiple images'
         },
-        'output': '分割掩码、结节检测状态、良恶性诊断(benign/malignant)、TIRADS分级(1-5)',
+        'output': 'Segmentation masks, nodule detection status, benign/malignant prediction, and TI-RADS level (1-5)',
         'dependencies': [],
         'can_parallel': True
     },
     'tirads_classifier': {
-        'name': 'TIRADS特征分类',
-        'description': '分析结节的TIRADS特征，包括成分(COMPOSITION)、回声(ECHOGENICITY)、强回声灶(ECHOGENIC_FOCI)、边缘(MARGIN)、形态(SHAPE)',
+        'name': 'TI-RADS feature classification',
+        'description': 'Classify nodule composition, echogenicity, echogenic foci, margin, and shape',
         'input': {
             'target': 'nodule_detected',
-            'description': '需要图像和对应的分割掩码，只能处理检测到结节的图像'
+            'description': 'Requires images and corresponding masks; only confirmed nodule images are valid'
         },
-        'output': '5个TIRADS分类任务的预测结果',
+        'output': 'Predictions for the five TI-RADS feature tasks',
         'dependencies': ['nodule_segment'],
         'can_parallel': True
     },
     'spacing_predict': {
-        'name': 'Spacing预测',
-        'description': '预测图像的像素间距(mm/pixel)，用于计算物理尺寸',
+        'name': 'Pixel-spacing prediction',
+        'description': 'Predict image spacing in mm/pixel for physical-size calculation',
         'input': {
             'target': 'all | specific_ids',
-            'description': '支持批量处理多张图像'
+            'description': 'Supports batched processing of multiple images'
         },
-        'output': '每张图像的水平和垂直像素间距(mm)',
+        'output': 'Horizontal and vertical pixel spacing for each image',
         'dependencies': [],
         'can_parallel': True
     },
     'nodule_fusion': {
-        'name': '结节融合',
-        'description': '根据区域和尺寸匹配，将多张图像中的结节融合为统一实例',
+        'name': 'Cross-view nodule fusion',
+        'description': 'Match nodules by region and size and fuse multi-image findings into unified instances',
         'input': {
             'target': 'nodule_detected',
-            'description': '需要分割结果（掩码路径）和图像信息（区域代码）'
+            'description': 'Requires segmentation results, mask paths, and image region codes'
         },
-        'output': '融合后的结节实例列表，每个包含区域、尺寸、来源图像',
+        'output': 'Unified nodule instances with region, size, and source-image information',
         'dependencies': ['nodule_segment'],
         'optional_dependencies': ['tirads_classifier', 'spacing_predict'],
         'can_parallel': False,
-        'note': '通常放在最后执行，以便附加分类和尺寸信息'
+        'note': 'Usually executed after segmentation, feature classification, and spacing prediction'
     },
     'nkl_detector': {
-        'name': '颈部淋巴结检测',
-        'description': '检测颈部区域(region=NK)图像中是否存在淋巴结',
+        'name': 'Cervical lymph-node detection',
+        'description': 'Detect lymph nodes in cervical-region images (region=NK)',
         'input': {
             'target': 'neck_region',
-            'description': '仅处理region=NK的颈部图像'
+            'description': 'Only processes cervical-region images with region=NK'
         },
-        'output': '是否包含淋巴结(has_lymph_node)及置信度',
+        'output': 'Lymph-node presence and confidence',
         'dependencies': [],
         'can_parallel': True,
-        'note': '仅在存在颈部区域图像时执行'
+        'note': 'Run only when cervical-region images are available'
     },
     'gland_measure': {
-        'name': '腺体测量',
-        'description': '测量甲状腺各叶和峡部的尺寸',
+        'name': 'Thyroid gland measurement',
+        'description': 'Measure both thyroid lobes and estimate isthmus thickness',
         'input': {
             'target': 'gland_region',
-            'description': '需要LL(侧切左叶)/ML(正切左叶)/LR(侧切右叶)/MR(正切右叶)/M(峡部)区域的图像，不要求完整5张'
+            'description': 'Uses LL (lateral left), ML (transverse left), LR (lateral right), MR (transverse right), and M (bilateral glands or isthmus in transverse view); all five are not required'
         },
-        'output': '格式化的测量报告句式，如"甲状腺左叶大小约47×15×17mm，右叶大小约49×16×17mm，峡部厚约3.9mm"',
+        'output': 'Formatted measurement text for the left lobe, right lobe, and isthmus thickness',
         'dependencies': ['spacing_predict'],
         'can_parallel': True,
-        'note': '根据已有区域图片选择性输入，缺少某项则不输出对应测量值'
+        'note': 'Select available region views; missing views are handled by the finalized measurement method'
     }
 }
 
@@ -208,7 +208,7 @@ class PlannerAgent:
                 {
                     'tool': 'gland_caption',
                     'target': 'auto_select',
-                    'description': '生成甲状腺腺体整体描述'
+                    'description': 'Generate an overall thyroid gland description'
                 }
             ]
 
@@ -216,22 +216,22 @@ class PlannerAgent:
                 stage1_tasks.append({
                     'tool': 'gland_measure',
                     'target': 'lobe_regions',  # LL/ML/LR/MR/M 区域
-                    'description': '测量甲状腺各叶尺寸（需要LL/ML/LR/MR/M区域图像）'
+                    'description': 'Measure both thyroid lobes and estimate isthmus thickness from available LL/ML/LR/MR/M views'
                 })
 
             plan.add_stage(
-                stage_name="腺体分析",
+                stage_name="Thyroid gland assessment",
                 tasks=stage1_tasks
             )
 
             # ===== 阶段2: 颈部淋巴结检测 (仅在有NK区域图像时) =====
             if neck_images:
                 plan.add_stage(
-                    stage_name="颈部淋巴结检测",
+                    stage_name="Cervical lymph-node assessment",
                     tasks=[{
                         'tool': 'nkl_detector',
                         'target': 'neck_region',
-                        'description': '检测颈部图像中的淋巴结'
+                        'description': 'Detect lymph nodes in cervical-region images'
                     }]
                 )
 
@@ -262,16 +262,16 @@ class PlannerAgent:
 
         # [2026-01-31 修改] 有结节图像时的正常处理流程
         segment_target = 'nodule_detected_preprocess'
-        segment_desc = '对预处理检测到结节的图像进行分割'
+        segment_desc = 'Segment images flagged as containing nodule candidates during preprocessing'
 
         # ===== 阶段1: 腺体描述 + 分割 + Spacing (可并行) =====
         plan.add_stage(
-            stage_name="初始分析",
+            stage_name="Initial gland and lesion assessment",
             tasks=[
                 {
                     'tool': 'gland_caption',
                     'target': 'auto_select',
-                    'description': '生成甲状腺腺体整体描述'
+                    'description': 'Generate an overall thyroid gland description'
                 },
                 {
                     'tool': 'nodule_segment',
@@ -281,39 +281,39 @@ class PlannerAgent:
                 {
                     'tool': 'spacing_predict',
                     'target': 'nodule_detected_preprocess',  # [2026-01-31 修改] 只对有结节的图像预测spacing
-                    'description': '预测有结节图像的像素间距'
+                    'description': 'Predict pixel spacing for images flagged as containing nodule candidates'
                 }
             ]
         )
 
         # ===== 阶段2: TIRADS特征分类 (依赖分割结果) =====
         plan.add_stage(
-            stage_name="结节特征分析",
+            stage_name="Nodule feature characterization",
             tasks=[{
                 'tool': 'tirads_classifier',
                 'target': 'nodule_detected',  # 语义化: 只处理分割后检测到结节的图像
-                'description': '对检测到结节的图像进行TIRADS特征分类'
+                'description': 'Classify TI-RADS features for images with confirmed segmented nodules'
             }]
         )
 
         # ===== 阶段3: 结节融合 =====
         plan.add_stage(
-            stage_name="结节融合",
+            stage_name="Cross-view nodule fusion",
             tasks=[{
                 'tool': 'nodule_fusion',
                 'target': 'nodule_detected',
-                'description': '融合多图像的结节信息为统一实例'
+                'description': 'Fuse multi-image nodule findings into unified instances'
             }]
         )
 
         # ===== 阶段4: 颈部淋巴结检测 (仅在有NK区域图像时) =====
         if neck_images:
             plan.add_stage(
-                stage_name="颈部淋巴结检测",
+                stage_name="Cervical lymph-node assessment",
                 tasks=[{
                     'tool': 'nkl_detector',
                     'target': 'neck_region',
-                    'description': '检测颈部图像中的淋巴结'
+                    'description': 'Detect lymph nodes in cervical-region images'
                 }]
             )
 
@@ -379,7 +379,7 @@ class PlannerAgent:
 
         user_msg = Message.from_role_and_content(
             Role.USER,
-            "请根据以上信息生成执行计划，只输出JSON格式。"
+            "Generate the execution plan from the information above. Return JSON only."
         )
 
         messages = [system_msg, developer_msg, user_msg]
@@ -460,11 +460,11 @@ class PlannerAgent:
         tools_desc = []
         for tool_name, tool_info in TOOL_CAPABILITIES.items():
             deps = tool_info.get('dependencies', [])
-            deps_str = f" (依赖: {', '.join(deps)})" if deps else ""
+            deps_str = f" (dependencies: {', '.join(deps)})" if deps else ""
             tools_desc.append(
                 f"- **{tool_name}**: {tool_info['description']}\n"
-                f"  - 输入target: {tool_info['input']['target']}\n"
-                f"  - 输出: {tool_info['output']}{deps_str}"
+                f"  - Input target: {tool_info['input']['target']}\n"
+                f"  - Output: {tool_info['output']}{deps_str}"
             )
 
         # 统计 has_nodule 情况
@@ -492,56 +492,68 @@ class PlannerAgent:
         no_nodule_hint = ""
         if all_no_nodule:
             no_nodule_hint = f"""
-# ✓ 无结节情况处理
-**当前所有 {no_nodule_count} 张图像的预处理判断均为无结节。**
+# No-nodule handling
+**Preprocessing classified all {no_nodule_count} images as containing no nodule candidate.**
 
-请信任预处理分类器的结果：
-- **跳过所有结节相关工具**: 不要使用 `nodule_segment`、`tirads_classifier`、`nodule_fusion`
-- 根据可用工具列表，自主选择合适的非结节相关工具执行
+Trust the preprocessing classifier for workflow routing:
+- Skip all nodule-specific tools: do not use `nodule_segment`, `tirads_classifier`, or `nodule_fusion`.
+- Select appropriate non-nodule tools from the available tool list.
 """
 
-        prompt = f"""# 角色
-你是一个甲状腺超声诊断的工具调用规划器。
+        prompt = f"""# Role
+You are the tool-call planner for a thyroid-ultrasound diagnostic workflow.
 
-# 输入图像信息
-共 {len(image_list)} 张预处理后的图像:
+# Region-code ontology
+- LL: lateral-section left lobe, inferior/lateral view of the left thyroid lobe
+- LR: lateral-section right lobe, inferior/lateral view of the right thyroid lobe
+- M: transverse view showing both thyroid lobes in one frame or the isthmus
+- ML: transverse left lobe
+- MR: transverse right lobe
+- NK: cervical region for neck soft-tissue and lymph-node survey
+
+M may represent either bilateral glands in one transverse frame or an isthmus view. Use the
+available image and tool evidence instead of forcing every M image into only one of these subtypes.
+
+# Input images
+There are {len(image_list)} preprocessed images:
 ```json
 {json.dumps(image_list, ensure_ascii=False, indent=2)}
 ```
 
-# 预处理信息说明
-每张图像的 `has_nodule` 字段来自预处理阶段的结节存在性二分类器:
-- 模型性能: Accuracy=98.3%, Precision=96.5%, Recall=98.5%, F1=97.5%
-- 使用阈值: 0.7295
-- `has_nodule: true` → 高置信度检测到结节，应进行分割分类
-- `has_nodule: false` → 高置信度无结节，**信任此判断，跳过结节相关工具**
-- **你必须相信这个预处理信息**，只需对 `has_nodule=true` 的图像执行分割分类
+# Preprocessing contract
+Each image has a `has_nodule` field from the preprocessing binary classifier:
+- Performance: Accuracy=98.3%, Precision=96.5%, Recall=98.5%, F1=97.5%
+- Threshold: 0.7295
+- `has_nodule: true`: route the image to segmentation and feature classification
+- `has_nodule: false`: trust the result and skip nodule-specific tools for that image
+- Only images with `has_nodule=true` should enter nodule segmentation and classification
 {no_nodule_hint}
-# 可用工具及其能力
+# Available tools
 
 {chr(10).join(tools_desc)}
 
-# 规划要求
-1. 理解工具间的依赖关系，合理安排阶段顺序
-2. 无依赖的工具可放在同一阶段并行执行
-3. 依赖其他工具输出的任务必须放在后面的阶段
-4. 使用**语义化target**描述任务输入:
-   - `"all"`: 所有图像
-   - `"nodule_detected_preprocess"`: 预处理阶段判断有结节的图像 (has_nodule=true)
-   - `"nodule_detected"`: 分割后确认有结节的图像 (执行时动态确定)
-   - `"auto_select"`: 自动选择最佳图像
-   - `"neck_region"`: 颈部区域图像 (region=NK)
+# Planning requirements
+1. Respect tool dependencies and arrange stages in execution order.
+2. Independent tools may share a stage.
+3. Tasks that depend on earlier outputs must be placed in later stages.
+4. Use semantic targets:
+   - `"all"`: all images
+   - `"nodule_detected_preprocess"`: images with `has_nodule=true` from preprocessing
+   - `"nodule_detected"`: images confirmed by segmentation at execution time
+   - `"auto_select"`: let the tool select representative images
+   - `"neck_region"`: cervical-region images with region=NK
+5. Write every `stage_name` and task `description` in English.
 
-# 输出格式
-只输出JSON格式的执行计划，不要其他文字:
+# Output format
+Return only the JSON execution plan without surrounding text:
 ```json
 {{
     "stages": [
         {{
             "stage_id": 1,
-            "stage_name": "阶段名称",
+            "stage_name": "English stage name",
             "tasks": [
-                {{"tool": "工具名", "target": "语义化target", "description": "任务描述"}}
+                {{"tool": "tool_name", "target": "semantic_target", "description": "English task description"}}
             ]
         }}
     ]

@@ -117,7 +117,7 @@ def create_online_app(
         runtime=agent_runtime,
         store=AgentRunStore(settings.data_dir / "agent_runs"),
     )
-    app = FastAPI(title="ThyRGAgent Online Adapter")
+    app = FastAPI(title="ThyroidXAgent Online Adapter")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

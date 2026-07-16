@@ -549,44 +549,43 @@ class ReactExecutorAgent:
         return """
 namespace functions {
 
-// 批量对图像进行结节分割，返回每张图像的分割掩码路径和是否检测到结节
+// Segment nodules in a batch of images and return mask paths and detection status.
 type nodule_segment_batch = (_: {
-  // 要处理的图像ID列表，如 ["image_000", "image_001"]
+  // Image IDs to process, for example ["image_000", "image_001"].
   image_ids: string[],
 }) => any;
 
-// 批量对已检测到结节的图像进行TIRADS特征分类（成分、回声、边缘、形态、强回声灸）
-// 注意：只能对已经执行过分割且检测到结节的图像进行分类
+// Classify TI-RADS features for images with confirmed segmented nodules.
+// Only images already processed by segmentation and confirmed as nodules are valid.
 type tirads_classifier_batch = (_: {
-  // 已确认有结节的图像ID列表
+  // Image IDs with confirmed nodules.
   image_ids: string[],
 }) => any;
 
-// 批量预测图像的像素间距(mm/pixel)，用于计算结节实际物理尺寸
+// Predict pixel spacing in mm/pixel for physical-size calculation.
 type spacing_predict_batch = (_: {
-  // 要处理的图像ID列表
+  // Image IDs to process.
   image_ids: string[],
 }) => any;
 
-// 生成甲状腺腺体整体描述
+// Generate an overall thyroid gland description. The returned caption may be Chinese.
 type gland_caption = () => any;
 
-// 测量甲状腺腺体各叶和峡部的尺寸
-// 输入图像应包含对应区域: LL(侧切左叶)/ML(正切左叶)/LR(侧切右叶)/MR(正切右叶)/M(峡部)
-// 不要求完整输入5张图，根据已有区域图像选择性输入即可
+// Measure both thyroid lobes and estimate isthmus thickness.
+// Region ontology: LL=lateral left, LR=lateral right, ML=transverse left,
+// MR=transverse right, M=bilateral glands or isthmus in a transverse view.
 type gland_measure = (_: {
-  // 要测量的图像ID列表，应包含LL/ML/LR/MR/M区域的图像
+  // Available LL/ML/LR/MR/M image IDs; all five are not required.
   image_ids: string[],
 }) => any;
 
-// 将多张图像中的结节融合为统一实例，生成最终结节列表
-// 需要在分割、分类、spacing预测完成后调用
+// Fuse multi-image nodule findings into unified instances.
+// Run after segmentation, feature classification, and spacing prediction.
 type nodule_fusion = () => any;
 
-// 检测颈部区域(region=NK)图像中是否存在淋巴结
-// 仅对region=NK的颈部图像有效
+// Detect lymph nodes in cervical-region images (region=NK).
 type nkl_detector = (_: {
-  // 要检测的颈部图像ID列表
+  // Cervical-region image IDs to inspect.
   image_ids: string[],
 }) => any;
 
@@ -638,58 +637,66 @@ type nkl_detector = (_: {
         no_nodule_hint = ""
         if len(nodule_preprocess_images) == 0 and len(no_nodule_preprocess_images) > 0:
             no_nodule_hint = """
-# ✓ 无结节情况
-**当前所有图像预处理判断均为无结节，请信任此结果。**
-- 按照Planner生成的计划执行
-- 不要调用任何结节相关工具（nodule_segment_batch、tirads_classifier_batch、nodule_fusion）
+# No-nodule handling
+**Preprocessing classified every image as containing no nodule candidate. Trust this result.**
+- Follow the Planner-generated execution plan.
+- Do not call nodule-specific tools (`nodule_segment_batch`, `tirads_classifier_batch`, or `nodule_fusion`).
 """
 
-        return f"""# 角色
-你是一个甲状腺超声诊断执行器Agent，负责根据Planner提供的执行计划，调用工具分析图像。
+        return f"""# Role
+You are the executor for a thyroid-ultrasound diagnostic workflow. Follow the Planner plan and call tools to analyze the images.
 
-# 执行计划
-以下是Planner给出的分阶段执行计划，请**按此计划顺序执行**：
+# Execution plan
+Execute the following staged plan in order:
 ```json
 {plan_json}
 ```
 
-# 图像信息
-当前可用的 {len(infos_json)} 张图像：
+# Region-code ontology
+- LL: lateral-section left lobe, inferior/lateral view of the left thyroid lobe
+- LR: lateral-section right lobe, inferior/lateral view of the right thyroid lobe
+- M: transverse view showing both thyroid lobes in one frame or the isthmus
+- ML: transverse left lobe
+- MR: transverse right lobe
+- NK: cervical region for neck soft-tissue and lymph-node survey
+
+M may represent either bilateral glands in one transverse frame or an isthmus view. Use the available image and tool evidence instead of forcing every M image into only one subtype. The gland measurement tool may use M to estimate isthmus thickness.
+
+# Image information
+The workflow has {len(infos_json)} available images:
 ```json
 {json.dumps(infos_json, ensure_ascii=False, indent=2)}
 ```
 
-# 预处理信息说明
-每张图像包含 `has_nodule` 字段（来自预处理二分类器，阈值0.7295，准确率98.3%）:
-- 预处理检测**有结节**的图像: {nodule_preprocess_images if nodule_preprocess_images else '无'}
-- 预处理检测**无结节**的图像: {no_nodule_preprocess_images if no_nodule_preprocess_images else '无'}
-- **必须完全信任预处理结果**，只对有结节的图像进行分割分类
+# Preprocessing contract
+Each image has a `has_nodule` value from the preprocessing binary classifier (threshold 0.7295, accuracy 98.3%):
+- Images flagged with a nodule candidate: {nodule_preprocess_images if nodule_preprocess_images else 'none'}
+- Images flagged without a nodule candidate: {no_nodule_preprocess_images if no_nodule_preprocess_images else 'none'}
+- Trust this routing signal and run nodule segmentation/classification only for positive images.
 {no_nodule_hint}
-# 可用工具
+# Available tools
 {self._create_tool_definitions()}
 
-# 语义化target解析
-计划中的target字段需要你解析为实际的图像ID列表：
-- `"all"` → 所有图像: {[info['image_id'] for info in infos_json]}
-- `"nodule_detected_preprocess"` → 预处理判断有结节的图像: {nodule_preprocess_images if nodule_preprocess_images else '无'}
-- `"nodule_detected"` → 分割后确认有结节的图像（执行时动态确定）
-- `"auto_select"` → 自动选择（由工具内部处理，不需要传参）
+# Semantic target resolution
+- `"all"`: all images: {[info['image_id'] for info in infos_json]}
+- `"nodule_detected_preprocess"`: preprocessing-positive images: {nodule_preprocess_images if nodule_preprocess_images else 'none'}
+- `"nodule_detected"`: images confirmed by segmentation at execution time
+- `"auto_select"`: let the tool choose representative images; pass no image IDs
 
-# 工具依赖关系（参考）
-以下是工具间的依赖关系，供你参考：
-- nodule_classifier_batch: 需要 nodule_segment_batch 的结果（掩码路径）
-- radiomics_extract_batch: 需要 nodule_segment_batch 的结果（掩码路径）
-- nodule_fusion: 需要 nodule_segment_batch 的结果
+# Tool dependencies
+- `tirads_classifier_batch` requires masks from `nodule_segment_batch`.
+- `nodule_fusion` requires segmentation results and should follow available feature/spacing results.
 
-# 执行指引
-1. 按照计划的阶段顺序执行
-2. 同一阶段内的任务可以依次调用
-3. 对于 `target="nodule_detected_preprocess"` 的任务，使用预处理判断有结节的图像
-4. 对于 `target="nodule_detected"` 的任务，使用分割结果中 nodule_detected=true 的图像
-5. 每次调用一个工具，观察结果后决定下一步
-6. 完成计划中所有阶段后，在 final channel 输出 "EXECUTION_COMPLETE"
+# Execution instructions
+1. Follow the stages in order.
+2. Tasks within one stage may be called sequentially.
+3. Resolve `target="nodule_detected_preprocess"` to preprocessing-positive images.
+4. Resolve `target="nodule_detected"` to images with `nodule_detected=true` in segmentation results.
+5. Call one tool at a time and observe its result before continuing.
+6. Tool results and report-facing medical text may be Chinese; preserve their content.
+7. After all planned stages are complete, output `EXECUTION_COMPLETE` in the final channel.
 
-现在开始执行计划中的第一个阶段。
+Start with the first stage now.
 """
 
     def _execute_tool(self, tool_name: str, arguments: Dict) -> Dict[str, Any]:
@@ -1362,7 +1369,7 @@ type nkl_detector = (_: {
 
         user_msg = Message.from_role_and_content(
             Role.USER,
-            f"请开始执行计划，分析这 {len(image_infos)} 张甲状腺超声图像。"
+            f"Start executing the plan for these {len(image_infos)} thyroid-ultrasound images."
         )
 
         messages = [system_msg, developer_msg, user_msg]
@@ -1453,7 +1460,7 @@ type nkl_detector = (_: {
                 print("[ReAct] 引导模型继续...")
                 hint = Message.from_role_and_content(
                     Role.USER,
-                    "请继续执行计划。如果已完成所有工具调用，请在 final channel 输出 EXECUTION_COMPLETE。"
+                    "Continue the execution plan. If all tool calls are complete, output EXECUTION_COMPLETE in the final channel."
                 )
                 messages.append(hint)
 
@@ -1477,14 +1484,14 @@ type nkl_detector = (_: {
         return [
             ToolDescription.new(
                 "nodule_segment_batch",
-                "批量对图像进行结节分割，返回分割掩码和结节检测状态",
+                "Segment nodules in a batch of images and return masks and detection status.",
                 parameters={
                     "type": "object",
                     "properties": {
                         "image_ids": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "要处理的图像ID列表"
+                            "description": "Image IDs to process"
                         }
                     },
                     "required": ["image_ids"]
@@ -1492,14 +1499,14 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "tirads_classifier_batch",
-                "批量对已检测到结节的图像进行TIRADS特征分类",
+                "Classify TI-RADS features for images with confirmed segmented nodules.",
                 parameters={
                     "type": "object",
                     "properties": {
                         "image_ids": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "已确认有结节的图像ID列表"
+                            "description": "Image IDs with confirmed nodules"
                         }
                     },
                     "required": ["image_ids"]
@@ -1507,14 +1514,14 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "spacing_predict_batch",
-                "批量预测图像的像素间距(mm/pixel)",
+                "Predict pixel spacing in mm/pixel for a batch of images.",
                 parameters={
                     "type": "object",
                     "properties": {
                         "image_ids": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "要处理的图像ID列表"
+                            "description": "Image IDs to process"
                         }
                     },
                     "required": ["image_ids"]
@@ -1522,7 +1529,7 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "gland_caption",
-                "生成甲状腺腺体整体描述",
+                "Generate an overall thyroid gland description; returned medical text may be Chinese.",
                 parameters={
                     "type": "object",
                     "properties": {}
@@ -1530,14 +1537,14 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "gland_measure",
-                "测量甲状腺腺体各叶和峡部的尺寸",
+                "Measure both thyroid lobes and estimate isthmus thickness from available region views.",
                 parameters={
                     "type": "object",
                     "properties": {
                         "image_ids": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "要测量的图像ID列表，应包含LL/ML/LR/MR/M区域的图像"
+                            "description": "Available LL/ML/LR/MR/M image IDs; M is a transverse bilateral-gland or isthmus view"
                         }
                     },
                     "required": ["image_ids"]
@@ -1545,7 +1552,7 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "nodule_fusion",
-                "将多张图像中的结节融合为统一实例",
+                "Fuse multi-image nodule findings into unified instances.",
                 parameters={
                     "type": "object",
                     "properties": {}
@@ -1553,14 +1560,14 @@ type nkl_detector = (_: {
             ),
             ToolDescription.new(
                 "nkl_detector",
-                "检测颈部区域(region=NK)图像中是否存在淋巴结",
+                "Detect lymph nodes in cervical-region images with region=NK.",
                 parameters={
                     "type": "object",
                     "properties": {
                         "image_ids": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "要检测的颈部图像ID列表"
+                            "description": "Cervical-region image IDs to inspect"
                         }
                     },
                     "required": ["image_ids"]

@@ -12,11 +12,11 @@ import cv2
 VIDEO_SUFFIXES = {".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v"}
 
 REGION_GROUPS = {
-    "LL": "Left_Lobe_Lat",
-    "ML": "Left_Lobe_Med",
-    "LR": "Right_Lobe_Lat",
-    "MR": "Right_Lobe_Med",
-    "M": "Isthmus",
+    "LL": "Left_Lobe_Lateral",
+    "ML": "Left_Lobe_Transverse",
+    "LR": "Right_Lobe_Lateral",
+    "MR": "Right_Lobe_Transverse",
+    "M": "Bilateral_Or_Isthmus_Transverse",
     "IS": "Isthmus",
     "NK": "Neck_Group",
     "NKL": "Neck_Group",

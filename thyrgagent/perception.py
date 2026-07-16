@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from .state import new_state
 from .tool_clients.base import ToolClient
+from .regions import region_definitions_for
 
 
 class ImagePerceptionService:
@@ -111,6 +112,7 @@ class ImagePerceptionService:
                 for item in valid_files
             ],
             "summary": summary,
+            "region_definitions": region_definitions_for(summary.get("regions") or []),
             "image_infos": image_infos,
             "created_at": _now(),
         }
@@ -149,6 +151,7 @@ def _summarize_image_infos(image_infos: dict[str, Any]) -> dict[str, Any]:
     return {
         "image_count": len(image_infos),
         "regions": regions,
+        "region_definitions": region_definitions_for(regions),
         "nodule_candidate_count": nodule_count,
         "cdfi_image_count": cdfi_count,
     }

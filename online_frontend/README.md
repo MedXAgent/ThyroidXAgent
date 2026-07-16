@@ -1,4 +1,4 @@
-# ThyRG Online Workbench Frontend
+# ThyroidXAgent Clinical Workspace Frontend
 
 ```bash
 cd /path/to/ThyroidXAgent/online_frontend

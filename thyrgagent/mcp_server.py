@@ -30,9 +30,9 @@ def create_mcp_server(
     FastMCP = require_fastmcp()
     service = service or _workflow_backend(settings or load_settings())
     server = FastMCP(
-        "ThyRG Workflow MCP",
+        "ThyroidXAgent Workflow MCP",
         instructions=(
-            "Use these tools to run the constrained ThyRG thyroid ultrasound report workflow. "
+            "Use these tools to run the constrained ThyroidXAgent thyroid ultrasound report workflow. "
             "Do not invent image findings; retrieve report and evidence from workflow outputs."
         ),
         host=host,
@@ -107,7 +107,7 @@ def create_mcp_server(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="ThyRGAgent Workflow MCP server")
+    parser = argparse.ArgumentParser(description="ThyroidXAgent Workflow MCP server")
     parser.add_argument("--transport", choices=["stdio", "sse", "streamable-http"], default="stdio")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)

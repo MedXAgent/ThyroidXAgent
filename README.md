@@ -5,6 +5,10 @@
 [Paper](#) |
 [简体中文](README_zh.md)
 
+[![ThyroidXAgent demo](assets/demo_fast.gif)](assets/demo.mp4)
+
+[Watch the full demo video](assets/demo.mp4)
+
 ThyroidXAgent is an agent system for thyroid ultrasound analysis, report generation, and report
 review. The release includes the web demo, LangGraph workflow, medical vision tools, report
 templates, MCP/REST interfaces, and reproducible experiment code.
@@ -173,7 +177,7 @@ See [the experiment script guide](experiments/scripts/README.md) for script-spec
 pytest -q
 ```
 
-Current regression result: **223 passed**.
+Current regression result: **226 passed**.
 
 ## Documentation
 

@@ -177,12 +177,12 @@ class ExecutionPlan:
 
 # Region metadata mapping
 REGION_CONFIG = {
-    'LL': {'lobe': 'left', 'view': 'lateral', 'desc': 'left-lobe-lateral'},
-    'LR': {'lobe': 'right', 'view': 'lateral', 'desc': 'right-lobe-lateral'},
-    'ML': {'lobe': 'left', 'view': 'transverse', 'desc': 'left-lobe-transverse'},
-    'MR': {'lobe': 'right', 'view': 'transverse', 'desc': 'right-lobe-transverse'},
-    'M': {'lobe': 'bilateral', 'view': 'mixed', 'desc': 'bilateral-isthmus'},
-    'NK': {'lobe': 'neck', 'view': 'mixed', 'desc': 'neck-lymph-node'},
+    'LL': {'lobe': 'left', 'view': 'lateral-inferior', 'desc': 'lateral-section-left-lobe'},
+    'LR': {'lobe': 'right', 'view': 'lateral-inferior', 'desc': 'lateral-section-right-lobe'},
+    'ML': {'lobe': 'left', 'view': 'transverse', 'desc': 'transverse-left-lobe'},
+    'MR': {'lobe': 'right', 'view': 'transverse', 'desc': 'transverse-right-lobe'},
+    'M': {'lobe': 'bilateral', 'view': 'transverse', 'desc': 'bilateral-glands-or-isthmus-transverse'},
+    'NK': {'lobe': 'neck', 'view': 'cervical', 'desc': 'cervical-region'},
 }
 
 

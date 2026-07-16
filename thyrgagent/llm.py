@@ -11,6 +11,7 @@ from openai import OpenAI
 
 from .agent.state import AgentAction
 from .config import Settings
+from .regions import format_region_codes, region_prompt_guide
 from .schemas import CaseInput, Intent
 
 
@@ -54,7 +55,7 @@ class LLMClient:
                 {
                     "role": "system",
                     "content": (
-                        "You are ThyRGAgent, a concise Chinese conversational assistant for "
+                        "You are ThyroidXAgent, a concise Chinese conversational assistant for "
                         "thyroid ultrasound report workflows. Answer normal questions naturally. "
                         "Do not invent medical image findings; for report generation ask for images."
                     ),
@@ -84,7 +85,7 @@ class LLMClient:
                     {
                         "role": "system",
                         "content": (
-                            "You are the action router for ThyRGAgent. Select exactly one high-level action: "
+                            "You are the action router for ThyroidXAgent. Select exactly one high-level action: "
                             "answer, inspect_context, inspect_images, analyze_nodule, prepare_video_inputs, summarize_report, inspect_evidence, "
                             "offer_report_workflow, or ask_clarification. Return JSON with keys type, "
                             "reason_summary, requires_confirmation, proposed_workflow, target_image_ids. Use conversation "
@@ -180,7 +181,7 @@ class LLMClient:
             {
                 "role": "system",
                 "content": (
-                    "You are ThyRGAgent, an industrial thyroid-ultrasound workflow assistant. "
+                    "You are ThyroidXAgent, an industrial thyroid-ultrasound workflow assistant. "
                     "Answer in the user's language, use conversation and session context, and be "
                     "concise but useful. Never invent image findings. Distinguish browser-selected "
                     "file metadata from images already processed by tools. If a constrained report "
@@ -190,7 +191,11 @@ class LLMClient:
                     " When video keyframes were prepared, explain the selected frame count and regions, and only "
                     "offer the constrained report workflow when proposed_workflow is present."
                     " Never promise a future image analysis as though it ran. For analyze_nodule, describe only fields "
-                    "present in action_result and state clearly when a feature is unavailable."
+                    "present in action_result and state clearly when a feature is unavailable. "
+                    f"Interpret preprocessing region codes exactly as follows: {region_prompt_guide()}. "
+                    "M may represent bilateral glands in one transverse frame or an isthmus view; "
+                    "use the available image/tool evidence instead of forcing either interpretation. "
+                    "Never collapse LL/LR into generic lobe labels."
                 ),
             },
             {
@@ -252,7 +257,7 @@ class LLMClient:
                 {
                     "role": "system",
                     "content": (
-                        "You classify ThyRGAgent user messages. Return only JSON with keys: "
+                        "You classify ThyroidXAgent user messages. Return only JSON with keys: "
                         "intent, case_input, requires_human_confirmation, parameters."
                     ),
                 },
@@ -321,9 +326,9 @@ class LLMClient:
     def _fallback_reply(message: str) -> str:
         text = message.strip()
         if "谁" in text or "你是" in text:
-            return "我是 ThyRGAgent，一个甲状腺超声报告生成工作流助手。"
+            return "我是 ThyroidXAgent，一个甲状腺超声报告生成工作流助手。"
         if any(word in text for word in ["你好", "您好", "hello", "hi"]):
-            return "你好，我是 ThyRGAgent。你可以和我对话，也可以让我根据病例图像生成甲状腺超声报告。"
+            return "你好，我是 ThyroidXAgent。你可以和我对话，也可以让我根据病例图像生成甲状腺超声报告。"
         return "我可以进行普通对话，也可以帮你生成甲状腺超声报告。请提供病例图片目录后，我会创建病例并等待你确认执行计划。"
 
     @staticmethod
@@ -463,7 +468,7 @@ class LLMClient:
                 return "这次没有完成图像感知。我保留了当前会话和文件上下文，你可以稍后重试，或直接启动受约束的报告工作流。"
             summary = action_result.get("summary") or {}
             regions = summary.get("regions") or []
-            region_text = "、".join(str(item) for item in regions) if regions else "暂未识别到明确区域"
+            region_text = format_region_codes(regions) if regions else "暂未识别到明确区域"
             return (
                 f"我已通过现有预处理工具检查 {summary.get('image_count', 0)} 张图像："
                 f"区域/切面为 {region_text}，检测到 {summary.get('nodule_candidate_count', 0)} 张结节候选图像，"
