@@ -50,6 +50,7 @@ htmlcov/
 online_frontend/node_modules/
 online_frontend/dist/
 online_frontend/.vite/
+.npm-cache/
 npm-debug.log*
 experiments/report_generation/outputs/
 experiments/outputs/

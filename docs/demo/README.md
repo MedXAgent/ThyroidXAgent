@@ -2,11 +2,12 @@
 
 [简体中文](README_zh.md)
 
-Start from the project root:
+Replace the path below with the actual project location. Each terminal is an
+independent shell, so `PROJECT_ROOT` must be set separately in every terminal.
 
 ```bash
-cd /path/to/ReconstructionAgent_Release
-export PROJECT_ROOT="$PWD"
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
+cd "$PROJECT_ROOT"
 ```
 
 ## Recommended: GPT-OSS-20B with vLLM
@@ -49,6 +50,7 @@ curl http://127.0.0.1:8001/v1/models | python -m json.tool
 ### Terminal 1: GPU Tool Service
 
 ```bash
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -73,6 +75,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### Terminal 2: Online Agent Backend
 
 ```bash
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -91,9 +94,14 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 ### Terminal 3: Frontend
 
 ```bash
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
 cd "$PROJECT_ROOT/online_frontend"
-export npm_config_cache="$PWD/.npm-cache"
-VITE_THYRG_API_BASE_URL=http://127.0.0.1:8788 npm run dev -- --host 0.0.0.0 --port 5174
+export npm_config_cache="$PROJECT_ROOT/.npm-cache"
+
+# Run on first use, or whenever node_modules/.bin/vite is missing.
+npm ci --no-audit --no-fund
+
+VITE_THYRG_API_BASE_URL=http://127.0.0.1:8788 npm run dev -- --port 5174
 ```
 
 Open `http://<SERVER_IP>:5174`.
@@ -105,6 +113,7 @@ DeepSeek does not require Terminal 0. Use these three terminals.
 ### Terminal 1: GPU Tool Service
 
 ```bash
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -118,7 +127,7 @@ export THYRG_LLM_BASE_URL=https://api.deepseek.com
 export THYRG_LLM_MODEL=deepseek-chat
 export THYRG_LLM_API_KEY="$DEEPSEEK_API_KEY"
 export THYRG_LLM_REQUEST_TIMEOUT_SECONDS=300
-export TAGE_LLM_BACKEND=deepseek
+export TAGE_LLM_BACKEND=openai_compatible
 export TAGE_LLM_BASE_URL=https://api.deepseek.com
 export TAGE_LLM_MODEL=deepseek-chat
 export TAGE_LLM_API_KEY="$DEEPSEEK_API_KEY"
@@ -130,6 +139,7 @@ python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ### Terminal 2: Online Agent Backend
 
 ```bash
+export PROJECT_ROOT=/absolute/path/to/ReconstructionAgent_Release
 cd "$PROJECT_ROOT"
 conda activate thyroid_agent
 
@@ -148,7 +158,7 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 
 ### Terminal 3: Frontend
 
-Use the frontend command above. Health checks:
+Use the frontend command above. Run `npm ci` on first use. Health checks:
 
 ```bash
 curl http://127.0.0.1:8766/runtime/health | python -m json.tool
