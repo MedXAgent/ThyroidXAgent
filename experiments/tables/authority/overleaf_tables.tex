@@ -1,0 +1,738 @@
+\begin{table*}[p]
+\centering
+\begin{threeparttable}
+
+\caption{Natural-language generation performance for thyroid ultrasound reporting. BLEU-1 to BLEU-4, METEOR and ROUGE$_L$ are reported on the SMU-HMC, KMVE and ZJH-TS test sets. Values are means $\pm$ the half-width of the bootstrap 95\% percentile confidence interval.}
+\label{tab:report_generation_nlg_ci}
+
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.04}
+
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model}
+& \textbf{BLEU-1}
+& \textbf{BLEU-2}
+& \textbf{BLEU-3}
+& \textbf{BLEU-4}
+& \textbf{METEOR}
+& \textbf{ROUGE$_L$} \\
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{SMU-HMC Testset} ($n=400$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.3500$\pm$0.0100
+& 0.2535$\pm$0.0080
+& 0.1842$\pm$0.0066
+& 0.1330$\pm$0.0057
+& 0.3247$\pm$0.0047
+& 0.3577$\pm$0.0077 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.3836$\pm$0.0085
+& 0.2749$\pm$0.0069
+& 0.1965$\pm$0.0059
+& 0.1374$\pm$0.0054
+& 0.3254$\pm$0.0037
+& 0.3732$\pm$0.0068 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.3702$\pm$0.0094
+& 0.2660$\pm$0.0081
+& 0.1907$\pm$0.0070
+& 0.1373$\pm$0.0063
+& 0.3308$\pm$0.0038
+& 0.3584$\pm$0.0071 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.4483$\pm$0.0130
+& 0.3623$\pm$0.0111
+& 0.2959$\pm$0.0095
+& 0.2427$\pm$0.0081
+& \textbf{0.3628$\pm$0.0040}
+& 0.5147$\pm$0.0088 \\
+
+Claude-Sonnet-4.6
+& 0.3326$\pm$0.0099
+& 0.2543$\pm$0.0080
+& 0.1968$\pm$0.0067
+& 0.1528$\pm$0.0056
+& 0.3417$\pm$0.0035
+& 0.3782$\pm$0.0074 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.0457$\pm$0.0072
+& 0.0343$\pm$0.0056
+& 0.0265$\pm$0.0044
+& 0.0207$\pm$0.0035
+& 0.1736$\pm$0.0051
+& 0.0829$\pm$0.0075 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& 0.1670$\pm$0.0077
+& 0.0581$\pm$0.0066
+& 0.0290$\pm$0.0040
+& 0.0159$\pm$0.0024
+& 0.1439$\pm$0.0053
+& 0.1482$\pm$0.0073 \\
+
+KMVE~\cite{li_ultrasound_2024}
+& 0.1743$\pm$0.0131
+& 0.1110$\pm$0.0082
+& 0.0684$\pm$0.0052
+& 0.0398$\pm$0.0035
+& 0.1719$\pm$0.0063
+& 0.2212$\pm$0.0039 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& \textbf{0.5924$\pm$0.0143}
+& \textbf{0.4806$\pm$0.0139}
+& \textbf{0.4006$\pm$0.0137}
+& \textbf{0.3381$\pm$0.0135}
+& 0.3627$\pm$0.0088
+& \textbf{0.5422$\pm$0.0122} \\
+
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{KMVE Testset} ($n=492$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.4467$\pm$0.0154
+& 0.3423$\pm$0.0143
+& 0.2683$\pm$0.0118
+& 0.2136$\pm$0.0102
+& 0.2799$\pm$0.0116
+& 0.3850$\pm$0.0148 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.4149$\pm$0.0073
+& 0.2992$\pm$0.0066
+& 0.2190$\pm$0.0059
+& 0.1668$\pm$0.0062
+& 0.3042$\pm$0.0070
+& 0.4128$\pm$0.0089 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.5065$\pm$0.0117
+& 0.3851$\pm$0.0103
+& 0.2981$\pm$0.0095
+& 0.2394$\pm$0.0092
+& 0.2863$\pm$0.0083
+& 0.4742$\pm$0.0111 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.5425$\pm$0.0135
+& 0.4243$\pm$0.0126
+& 0.3415$\pm$0.0121
+& 0.2783$\pm$0.0120
+& 0.2952$\pm$0.0084
+& 0.5066$\pm$0.0118 \\
+
+Claude-Sonnet-4.6
+& 0.4331$\pm$0.0119
+& 0.3380$\pm$0.0112
+& 0.2638$\pm$0.0107
+& 0.2089$\pm$0.0106
+& 0.3284$\pm$0.0079
+& 0.4639$\pm$0.0115 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.0374$\pm$0.0195
+& 0.0299$\pm$0.0175
+& 0.0252$\pm$0.0161
+& 0.0219$\pm$0.0151
+& 0.1075$\pm$0.0119
+& 0.1862$\pm$0.0205 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& 0.2842$\pm$0.0149
+& 0.2135$\pm$0.0124
+& 0.1595$\pm$0.0099
+& 0.1244$\pm$0.0088
+& 0.2138$\pm$0.0101
+& 0.3939$\pm$0.0127 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& \textbf{0.6357$\pm$0.0171}
+& \textbf{0.5606$\pm$0.0157}
+& \textbf{0.5008$\pm$0.0151}
+& \textbf{0.4535$\pm$0.0151}
+& \textbf{0.3672$\pm$0.0099}
+& \textbf{0.5880$\pm$0.0120} \\
+
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{ZJH-TS Testset} ($n=150$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.3402$\pm$0.0273
+& 0.2447$\pm$0.0206
+& 0.1788$\pm$0.0155
+& 0.1332$\pm$0.0119
+& 0.2495$\pm$0.0163
+& 0.3679$\pm$0.0219 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.4736$\pm$0.0158
+& 0.3499$\pm$0.0130
+& 0.2539$\pm$0.0108
+& 0.1789$\pm$0.0095
+& 0.3332$\pm$0.0060
+& 0.4790$\pm$0.0098 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.1932$\pm$0.0112
+& 0.1307$\pm$0.0080
+& 0.0887$\pm$0.0058
+& 0.0601$\pm$0.0045
+& 0.2765$\pm$0.0052
+& 0.2536$\pm$0.0091 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.4964$\pm$0.0182
+& 0.3965$\pm$0.0162
+& 0.3196$\pm$0.0145
+& 0.2581$\pm$0.0131
+& \textbf{0.3508$\pm$0.0076}
+& 0.5314$\pm$0.0125 \\
+
+Claude-Sonnet-4.6
+& 0.4480$\pm$0.0181
+& 0.3518$\pm$0.0157
+& 0.2792$\pm$0.0135
+& 0.2229$\pm$0.0118
+& 0.3455$\pm$0.0073
+& 0.4864$\pm$0.0127 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.1236$\pm$0.0220
+& 0.0958$\pm$0.0174
+& 0.0750$\pm$0.0138
+& 0.0591$\pm$0.0110
+& 0.2268$\pm$0.0094
+& 0.1592$\pm$0.0211 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& 0.2318$\pm$0.0194
+& 0.1316$\pm$0.0141
+& 0.0891$\pm$0.0101
+& 0.0606$\pm$0.0074
+& 0.1658$\pm$0.0106
+& 0.2479$\pm$0.0201 \\
+
+KMVE~\cite{li_ultrasound_2024}
+& 0.1682$\pm$0.0146
+& 0.1041$\pm$0.0090
+& 0.0598$\pm$0.0054
+& 0.0289$\pm$0.0038
+& 0.1648$\pm$0.0069
+& 0.2244$\pm$0.0038 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& \textbf{0.5051$\pm$0.0228}
+& \textbf{0.4137$\pm$0.0206}
+& \textbf{0.3447$\pm$0.0188}
+& \textbf{0.2909$\pm$0.0174}
+& 0.3293$\pm$0.0119
+& \textbf{0.5480$\pm$0.0160} \\
+
+\bottomrule
+\end{tabular}
+
+\end{threeparttable}
+\end{table*}
+\clearpage
+
+\begin{table*}[p]
+\centering
+\begin{threeparttable}
+
+\caption{Clinical semantic performance for thyroid ultrasound reporting. False discovery rate (FDR), feature accuracy, lesion-level F1 score, completeness, consistency and ThyClinScore are reported on the SMU-HMC, KMVE and ZJH-TS test sets. Values are means $\pm$ the half-width of the bootstrap 95\% percentile confidence interval. Lower FDR indicates better performance.}
+\label{tab:report_generation_clinical_ci}
+
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.04}
+
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model}
+& \textbf{FDR}\,$\downarrow$
+& \textbf{Feat Acc}
+& \textbf{F1 Score}
+& \textbf{Complete.}
+& \textbf{Consist.}
+& \textbf{ThyClin} \\
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{SMU-HMC Testset} ($n=400$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.7189$\pm$0.0362
+& 0.5555$\pm$0.0351
+& 0.2526$\pm$0.0332
+& 0.8208$\pm$0.0132
+& 0.4023$\pm$0.0182
+& 0.4105$\pm$0.0172 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.4170$\pm$0.0417
+& 0.5644$\pm$0.0351
+& 0.4390$\pm$0.0402
+& 0.8585$\pm$0.0077
+& 0.4980$\pm$0.0166
+& 0.4882$\pm$0.0182 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.6797$\pm$0.0388
+& 0.5586$\pm$0.0385
+& 0.2965$\pm$0.0366
+& 0.8789$\pm$0.0107
+& 0.4040$\pm$0.0187
+& 0.4280$\pm$0.0176 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.7426$\pm$0.0295
+& 0.5804$\pm$0.0373
+& 0.2656$\pm$0.0290
+& 0.9620$\pm$0.0063
+& 0.4809$\pm$0.0142
+& 0.4883$\pm$0.0137 \\
+
+Claude-Sonnet-4.6
+& 0.8040$\pm$0.0305
+& 0.5580$\pm$0.0464
+& 0.2049$\pm$0.0298
+& 0.8786$\pm$0.0108
+& 0.3886$\pm$0.0147
+& 0.4015$\pm$0.0144 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.8943$\pm$0.0229
+& 0.5784$\pm$0.0434
+& 0.1027$\pm$0.0202
+& 0.9657$\pm$0.0055
+& 0.3353$\pm$0.0119
+& 0.3697$\pm$0.0131 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& \textbf{0.1625$\pm$0.0363}
+& 0.4100$\pm$0.2125
+& 0.2582$\pm$0.0426
+& 0.4576$\pm$0.0227
+& 0.1387$\pm$0.0166
+& 0.1752$\pm$0.0150 \\
+
+KMVE~\cite{li_ultrasound_2024}
+& 0.4813$\pm$0.0488
+& 0.5944$\pm$0.1233
+& 0.2103$\pm$0.0390
+& 0.5995$\pm$0.0085
+& 0.2013$\pm$0.0144
+& 0.2265$\pm$0.0145 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& 0.2238$\pm$0.0377
+& \textbf{0.6238$\pm$0.0358}
+& \textbf{0.5467$\pm$0.0436}
+& \textbf{0.9691$\pm$0.0060}
+& \textbf{0.5016$\pm$0.0166}
+& \textbf{0.5189$\pm$0.0212} \\
+
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{KMVE Testset} ($n=492$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.5843$\pm$0.0427
+& 0.6608$\pm$0.0691
+& 0.2137$\pm$0.0350
+& 0.6180$\pm$0.0113
+& 0.4275$\pm$0.0231
+& 0.3344$\pm$0.0188 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.4133$\pm$0.0423
+& 0.6967$\pm$0.0492
+& 0.3749$\pm$0.0402
+& 0.6506$\pm$0.0038
+& 0.4504$\pm$0.0189
+& 0.3853$\pm$0.0189 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.3211$\pm$0.0407
+& 0.5093$\pm$0.0418
+& \textbf{0.4648$\pm$0.0401}
+& 0.6270$\pm$0.0045
+& 0.4135$\pm$0.0213
+& 0.3810$\pm$0.0187 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.4553$\pm$0.0422
+& 0.6154$\pm$0.0448
+& 0.3823$\pm$0.0397
+& 0.6525$\pm$0.0050
+& 0.4035$\pm$0.0230
+& 0.3674$\pm$0.0193 \\
+
+Claude-Sonnet-4.6
+& 0.5803$\pm$0.0432
+& 0.6605$\pm$0.0578
+& 0.2721$\pm$0.0375
+& \textbf{0.6707$\pm$0.0043}
+& 0.3779$\pm$0.0211
+& 0.3362$\pm$0.0182 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.1877$\pm$0.0327
+& 0.6820$\pm$0.0463
+& 0.2868$\pm$0.0381
+& 0.6622$\pm$0.0033
+& 0.5172$\pm$0.0240
+& 0.3932$\pm$0.0203 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& \textbf{0.0000$\pm$0.0000}\tnote{*}
+& N/A\tnote{*}
+& 0.2541$\pm$0.0386
+& 0.6508$\pm$0.0007
+& \textbf{0.5669$\pm$0.0225}
+& 0.3928$\pm$0.0208 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& 0.4858$\pm$0.0386
+& \textbf{0.7366$\pm$0.0355}
+& 0.3623$\pm$0.0358
+& 0.6416$\pm$0.0029
+& 0.5654$\pm$0.0217
+& \textbf{0.4407$\pm$0.0194} \\
+
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{ZJH-TS Testset} ($n=150$)} \\
+
+GPT-4o~\cite{openai_gpt4_2024}
+& 0.4583$\pm$0.0706
+& 0.5510$\pm$0.0468
+& 0.2706$\pm$0.0523
+& 0.7290$\pm$0.0305
+& 0.3415$\pm$0.0294
+& 0.3139$\pm$0.0260 \\
+
+GPT-5~\cite{openai2025gpt5systemcard}
+& 0.5201$\pm$0.0658
+& 0.5263$\pm$0.0487
+& 0.3771$\pm$0.0531
+& 0.9534$\pm$0.0112
+& 0.4735$\pm$0.0243
+& 0.4472$\pm$0.0248 \\
+
+Gemini2.5 Pro~\cite{comanici_gemini_2025}
+& 0.5450$\pm$0.0689
+& 0.5507$\pm$0.0547
+& 0.3157$\pm$0.0523
+& 0.7859$\pm$0.0183
+& 0.3910$\pm$0.0292
+& 0.3557$\pm$0.0244 \\
+
+Qwen3.5 Plus~\cite{yang_qwen3_2025}
+& 0.5781$\pm$0.0558
+& 0.5464$\pm$0.0465
+& 0.3902$\pm$0.0485
+& 0.9575$\pm$0.0086
+& \textbf{0.4767$\pm$0.0219}
+& 0.4520$\pm$0.0220 \\
+
+Claude-Sonnet-4.6
+& 0.6186$\pm$0.0571
+& 0.5748$\pm$0.0455
+& 0.3405$\pm$0.0496
+& 0.8226$\pm$0.0176
+& 0.4298$\pm$0.0233
+& 0.3861$\pm$0.0219 \\
+
+MedGemma~\cite{sellergren2025medgemma}
+& 0.6537$\pm$0.0644
+& 0.5463$\pm$0.0498
+& 0.2959$\pm$0.0520
+& 0.9437$\pm$0.0106
+& 0.3868$\pm$0.0225
+& 0.3807$\pm$0.0238 \\
+
+LLaVA-Med~\cite{li_llavamed_2023}
+& \textbf{0.2733$\pm$0.0733}
+& \textbf{0.6595$\pm$0.1077}
+& 0.1241$\pm$0.0454
+& 0.6136$\pm$0.0494
+& 0.1505$\pm$0.0308
+& 0.1812$\pm$0.0275 \\
+
+KMVE~\cite{li_ultrasound_2024}
+& 0.7911$\pm$0.0617
+& 0.6288$\pm$0.1490
+& 0.0445$\pm$0.0253
+& 0.6252$\pm$0.0085
+& 0.1581$\pm$0.0162
+& 0.1650$\pm$0.0124 \\
+
+\rowcolor{lightgray}
+\textbf{ThyroidXAgent}
+& 0.2833$\pm$0.0600
+& 0.5820$\pm$0.0408
+& \textbf{0.4889$\pm$0.0570}
+& \textbf{0.9641$\pm$0.0090}
+& 0.4564$\pm$0.0228
+& \textbf{0.4676$\pm$0.0268} \\
+
+\bottomrule
+\end{tabular}
+
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item[*] On the KMVE dataset, LLaVA-Med collapsed and predicted
+``no abnormality'' for all test samples. Therefore, Feat Acc is N/A
+and FDR is 0 because no positive predictions were made.
+\end{tablenotes}
+
+\end{threeparttable}
+\end{table*}
+\clearpage
+
+\begin{table*}[p]
+\centering
+\begin{threeparttable}
+
+\caption{Static-pipeline performance used in the report-generation radar plots. Conventional language-generation metrics and clinical semantic metrics are reported for the SMU-HMC, KMVE and ZJH-TS test sets used in Fig.~\ref{fig:thyroidxagent_report_generation}g. Values are means $\pm$ the half-width of the 95\% confidence interval. Lower FDR indicates better performance.}
+\label{tab:static_rule_controller_radar_metrics}
+
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.10}
+
+\begin{tabular}{lccccccc}
+\toprule
+\rowcolor{gray!20}
+\multicolumn{8}{c}{\textbf{Conventional natural-language generation metrics}} \\
+\midrule
+\textbf{Dataset}
+& \textbf{\(n\)}
+& \textbf{BLEU-1}
+& \textbf{BLEU-2}
+& \textbf{BLEU-3}
+& \textbf{BLEU-4}
+& \textbf{METEOR}
+& \textbf{ROUGE$_L$} \\
+\midrule
+SMU-HMC
+& 400
+& 0.4586$\pm$0.0149
+& 0.3817$\pm$0.0139
+& 0.3271$\pm$0.0136
+& 0.2849$\pm$0.0133
+& 0.3209$\pm$0.0073
+& 0.4725$\pm$0.0115 \\
+KMVE
+& 492
+& 0.3266$\pm$0.0069
+& 0.2105$\pm$0.0048
+& 0.1306$\pm$0.0034
+& 0.0624$\pm$0.0034
+& 0.2724$\pm$0.0051
+& 0.2750$\pm$0.0045 \\
+ZJH-TS
+& 150
+& 0.4242$\pm$0.0234
+& 0.3527$\pm$0.0206
+& 0.2986$\pm$0.0186
+& 0.2534$\pm$0.0172
+& 0.2916$\pm$0.0101
+& 0.4994$\pm$0.0140 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+
+\begin{tabular}{lccccccc}
+\toprule
+\rowcolor{gray!20}
+\multicolumn{8}{c}{\textbf{Clinical semantic metrics}} \\
+\midrule
+\textbf{Dataset}
+& \textbf{\(n\)}
+& \textbf{FDR}\,$\downarrow$
+& \textbf{Feat Acc}
+& \textbf{F1 Score}
+& \textbf{Complete.}
+& \textbf{Consist.}
+& \textbf{ThyClin} \\
+\midrule
+SMU-HMC
+& 400
+& 0.3162$\pm$0.0431
+& 0.6227$\pm$0.0382
+& 0.5060$\pm$0.0453
+& 0.7821$\pm$0.0064
+& 0.4325$\pm$0.0161
+& 0.4293$\pm$0.0192 \\
+KMVE
+& 492
+& 0.5894$\pm$0.0432
+& 0.5616$\pm$0.0631
+& 0.2644$\pm$0.0375
+& 0.7665$\pm$0.0059
+& 0.3391$\pm$0.0181
+& 0.3346$\pm$0.0174 \\
+ZJH-TS
+& 150
+& 0.4433$\pm$0.0717
+& 0.5517$\pm$0.0516
+& 0.3894$\pm$0.0603
+& 0.8127$\pm$0.0120
+& 0.3734$\pm$0.0201
+& 0.3648$\pm$0.0239 \\
+\bottomrule
+\end{tabular}
+
+\end{threeparttable}
+\end{table*}
+\clearpage
+
+\begin{table*}[p]
+\centering
+\begin{threeparttable}
+
+\caption{Ablation of agent--tool integration for thyroid ultrasound report generation. Segmentation, classification, captioning and measurement tools were added cumulatively, and performance was evaluated using conventional language-generation metrics. Values are means $\pm$ the half-width of the 95\% confidence interval.}
+\label{tab:report_generation_tool_ablation}
+
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Configuration}
+& \textbf{BLEU-1}
+& \textbf{BLEU-2}
+& \textbf{BLEU-3}
+& \textbf{BLEU-4}
+& \textbf{METEOR}
+& \textbf{ROUGE$_L$} \\
+\midrule
+
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{SMU-HMC Testset} ($n=400$)} \\
+Segmentation only
+& 0.0897$\pm$0.0095
+& 0.0692$\pm$0.0075
+& 0.0562$\pm$0.0063
+& 0.0459$\pm$0.0053
+& 0.1521$\pm$0.0047
+& 0.2603$\pm$0.0092 \\
+- Classification
+& 0.1877$\pm$0.0169
+& 0.1431$\pm$0.0130
+& 0.1148$\pm$0.0104
+& 0.0929$\pm$0.0085
+& 0.1849$\pm$0.0072
+& 0.2870$\pm$0.0106 \\
+- Captioning
+& 0.4503$\pm$0.0163
+& 0.3724$\pm$0.0150
+& 0.3179$\pm$0.0142
+& 0.2764$\pm$0.0139
+& 0.3052$\pm$0.0081
+& 0.4601$\pm$0.0126 \\
+- Measurement (full)
+& 0.5924$\pm$0.0143
+& 0.4806$\pm$0.0139
+& 0.4006$\pm$0.0137
+& 0.3381$\pm$0.0135
+& 0.3627$\pm$0.0088
+& 0.5422$\pm$0.0122 \\
+
+\midrule
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{KMVE Testset} ($n=492$)} \\
+Segmentation only
+& 0.6130$\pm$0.0191
+& 0.5456$\pm$0.0186
+& 0.4907$\pm$0.0182
+& 0.4462$\pm$0.0186
+& 0.3658$\pm$0.0103
+& 0.5747$\pm$0.0126 \\
+- Classification
+& 0.6315$\pm$0.0189
+& 0.5637$\pm$0.0184
+& 0.5081$\pm$0.0180
+& 0.4633$\pm$0.0183
+& 0.3751$\pm$0.0102
+& 0.5799$\pm$0.0127 \\
+- Captioning
+& 0.6357$\pm$0.0172
+& 0.5606$\pm$0.0160
+& 0.5008$\pm$0.0152
+& 0.4535$\pm$0.0153
+& 0.3672$\pm$0.0099
+& 0.5880$\pm$0.0122 \\
+- Measurement (full)
+& 0.6357$\pm$0.0172
+& 0.5606$\pm$0.0160
+& 0.5008$\pm$0.0152
+& 0.4535$\pm$0.0153
+& 0.3672$\pm$0.0099
+& 0.5880$\pm$0.0122 \\
+
+\midrule
+\rowcolor{gray!20}
+\multicolumn{7}{c}{\textbf{ZJH-TS Testset} ($n=150$)} \\
+Segmentation only
+& 0.0964$\pm$0.0150
+& 0.0799$\pm$0.0123
+& 0.0674$\pm$0.0105
+& 0.0567$\pm$0.0091
+& 0.1500$\pm$0.0073
+& 0.3348$\pm$0.0129 \\
+- Classification
+& 0.2456$\pm$0.0246
+& 0.1990$\pm$0.0197
+& 0.1648$\pm$0.0163
+& 0.1356$\pm$0.0137
+& 0.2053$\pm$0.0105
+& 0.4003$\pm$0.0142 \\
+- Captioning
+& 0.4092$\pm$0.0252
+& 0.3409$\pm$0.0220
+& 0.2891$\pm$0.0197
+& 0.2461$\pm$0.0180
+& 0.2848$\pm$0.0115
+& 0.4903$\pm$0.0162 \\
+- Measurement (full)
+& 0.5051$\pm$0.0227
+& 0.4137$\pm$0.0205
+& 0.3447$\pm$0.0188
+& 0.2909$\pm$0.0174
+& 0.3293$\pm$0.0118
+& 0.5480$\pm$0.0158 \\
+\bottomrule
+\end{tabular}
+
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item The KMVE dataset retains only the findings section and does not provide original measurement values. To match the original evaluation protocol, only the generated findings section was evaluated and measurement values were masked; therefore, the captioning and full configurations have identical KMVE scores.
+\end{tablenotes}
+
+\end{threeparttable}
+\end{table*}

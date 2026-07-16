@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThyRG Report Output",
+  "type": "object",
+  "required": [
+    "case_id",
+    "report_final"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "report_final": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "evidence_trace": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": false
+}

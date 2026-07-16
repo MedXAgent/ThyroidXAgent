@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThyRG Case Input",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string",
+      "default": "skill-session"
+    },
+    "image_dir": {
+      "type": "string"
+    },
+    "image_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "overwrite": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "image_dir"
+      ]
+    },
+    {
+      "required": [
+        "image_paths"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

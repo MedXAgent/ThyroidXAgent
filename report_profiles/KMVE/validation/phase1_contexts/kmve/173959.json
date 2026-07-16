@@ -1,0 +1,301 @@
+{
+  "image_infos": {
+    "image_000": {
+      "image_id": "image_000",
+      "path": "temp_agent_results/roi_images/roi_173959_1.png",
+      "original_path": "173959_1.jpeg",
+      "region": "LR",
+      "modal": "cdfi",
+      "has_nodule": true
+    },
+    "image_001": {
+      "image_id": "image_001",
+      "path": "temp_agent_results/roi_images/roi_173959_2.png",
+      "original_path": "173959_2.jpeg",
+      "region": "LR",
+      "modal": "original",
+      "has_nodule": true
+    }
+  },
+  "segment_results": [
+    {
+      "success": true,
+      "image_id": "image_000",
+      "image_path": "temp_agent_results/roi_images/roi_173959_1.png",
+      "mask_path": "./temp_agent_results/masks/mask_image_000.png",
+      "nodule_detected": true,
+      "nodule_area_pixels": 6535,
+      "diagnosis_label": "malignant",
+      "diagnosis_confidence": 0.9095,
+      "probability_malignant": 0.9095,
+      "tirads_level": 5,
+      "tirads_confidence": 0.9921,
+      "tirads_probabilities": [
+        0.0005,
+        0.002,
+        0.0032,
+        0.0022,
+        0.9921
+      ],
+      "message": "分割完成 | 面积:6535px | malignant(0.91) | TIRADS-5"
+    },
+    {
+      "success": true,
+      "image_id": "image_001",
+      "image_path": "temp_agent_results/roi_images/roi_173959_2.png",
+      "mask_path": "./temp_agent_results/masks/mask_image_001.png",
+      "nodule_detected": true,
+      "nodule_area_pixels": 9428,
+      "diagnosis_label": "malignant",
+      "diagnosis_confidence": 0.9996,
+      "probability_malignant": 0.9996,
+      "tirads_level": 5,
+      "tirads_confidence": 1.0,
+      "tirads_probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "message": "分割完成 | 面积:9428px | malignant(1.00) | TIRADS-5"
+    }
+  ],
+  "spacing_results": [
+    {
+      "success": true,
+      "image_id": "image_000",
+      "image_path": "temp_agent_results/roi_images/roi_173959_1.png",
+      "spacing_x_mm": 0.11766934394836426,
+      "spacing_y_mm": 0.1010250449180603,
+      "unit": "mm/pixel",
+      "message": "Spacing预测完成: x=0.1177, y=0.1010 mm/pixel"
+    },
+    {
+      "success": true,
+      "image_id": "image_001",
+      "image_path": "temp_agent_results/roi_images/roi_173959_2.png",
+      "spacing_x_mm": 0.07259213179349899,
+      "spacing_y_mm": 0.05786406993865967,
+      "unit": "mm/pixel",
+      "message": "Spacing预测完成: x=0.0726, y=0.0579 mm/pixel"
+    }
+  ],
+  "classification_results": [
+    {
+      "success": true,
+      "image_id": "image_000",
+      "image_path": "temp_agent_results/roi_images/roi_173959_1.png",
+      "mask_path": "./temp_agent_results/masks/mask_image_000.png",
+      "classifications": {
+        "composition": {
+          "class_name": "Cystic",
+          "class_name_cn": "囊性",
+          "confidence": 0.8517520427703857,
+          "probabilities": {
+            "Cystic": 0.8517520427703857,
+            "Mixed cystic and solid": 0.09458903968334198,
+            "Solid": 0.05365888401865959
+          }
+        },
+        "echogenicity": {
+          "class_name": "Anechoic",
+          "class_name_cn": "无回声",
+          "confidence": 0.9735761880874634,
+          "probabilities": {
+            "Anechoic": 0.9735761880874634,
+            "Hyperechoic": 0.004889210220426321,
+            "Hypoechoic": 0.01862366497516632,
+            "Isoechoic": 0.002910940209403634
+          }
+        },
+        "echogenic_foci": {
+          "class_name": "None",
+          "class_name_cn": "无",
+          "confidence": 0.8933264017105103,
+          "probabilities": {
+            "Macrocalcifications": 0.06657121330499649,
+            "None": 0.8933264017105103,
+            "Punctate echogenic foci": 0.040102407336235046
+          }
+        },
+        "margin": {
+          "class_name": "Smooth",
+          "class_name_cn": "边界光滑",
+          "confidence": 0.842393696308136,
+          "probabilities": {
+            "Ill-defined": 0.15760627388954163,
+            "Smooth": 0.842393696308136
+          }
+        },
+        "shape": {
+          "class_name": "Wider-than-tall",
+          "class_name_cn": "纵横比<1",
+          "confidence": 0.9999945163726807,
+          "probabilities": {
+            "Taller-than-wide": 5.486133886734024e-06,
+            "Wider-than-tall": 0.9999945163726807
+          }
+        }
+      },
+      "message": "TIRADS特征分类完成"
+    },
+    {
+      "success": true,
+      "image_id": "image_001",
+      "image_path": "temp_agent_results/roi_images/roi_173959_2.png",
+      "mask_path": "./temp_agent_results/masks/mask_image_001.png",
+      "classifications": {
+        "composition": {
+          "class_name": "Solid",
+          "class_name_cn": "实性",
+          "confidence": 0.5687751770019531,
+          "probabilities": {
+            "Cystic": 0.049553632736206055,
+            "Mixed cystic and solid": 0.3816711902618408,
+            "Solid": 0.5687751770019531
+          }
+        },
+        "echogenicity": {
+          "class_name": "Hypoechoic",
+          "class_name_cn": "低回声",
+          "confidence": 0.6579449772834778,
+          "probabilities": {
+            "Anechoic": 0.049997493624687195,
+            "Hyperechoic": 0.21454423666000366,
+            "Hypoechoic": 0.6579449772834778,
+            "Isoechoic": 0.07751329988241196
+          }
+        },
+        "echogenic_foci": {
+          "class_name": "None",
+          "class_name_cn": "无",
+          "confidence": 0.9735978841781616,
+          "probabilities": {
+            "Macrocalcifications": 0.021011311560869217,
+            "None": 0.9735978841781616,
+            "Punctate echogenic foci": 0.005390883423388004
+          }
+        },
+        "margin": {
+          "class_name": "Ill-defined",
+          "class_name_cn": "边界模糊",
+          "confidence": 0.9032515287399292,
+          "probabilities": {
+            "Ill-defined": 0.9032515287399292,
+            "Smooth": 0.09674844890832901
+          }
+        },
+        "shape": {
+          "class_name": "Wider-than-tall",
+          "class_name_cn": "纵横比<1",
+          "confidence": 0.9998812675476074,
+          "probabilities": {
+            "Taller-than-wide": 0.00011866796558024362,
+            "Wider-than-tall": 0.9998812675476074
+          }
+        }
+      },
+      "message": "TIRADS特征分类完成"
+    }
+  ],
+  "gland_caption": {
+    "success": true,
+    "caption": "甲状腺形态大小正常，腺包膜光滑，实质回声欠均匀。甲状腺右侧叶及峡部未见明确光团及液性暗区。",
+    "selected_images": [
+      {
+        "image_id": "image_000",
+        "region": "LR",
+        "modal": "cdfi",
+        "path": "temp_agent_results/roi_images/roi_173959_1.png"
+      },
+      {
+        "image_id": "image_001",
+        "region": "LR",
+        "modal": "original",
+        "path": "temp_agent_results/roi_images/roi_173959_2.png"
+      }
+    ],
+    "is_mock": false,
+    "message": "腺体描述生成完成 (使用 2 张图像)"
+  },
+  "gland_measure_result": {
+    "success": true,
+    "measurement_text": "甲状腺左叶大小约38×9×15mm，右叶大小约32×12×16mm，峡部厚约2.3mm。",
+    "measurements": {
+      "left_lobe": "38×9×15",
+      "right_lobe": "32×12×16",
+      "isthmus": 2.3
+    },
+    "region_images": {
+      "LL": null,
+      "ML": null,
+      "LR": "image_001",
+      "MR": null,
+      "M": null
+    },
+    "input_image_ids": [
+      "image_000",
+      "image_001"
+    ],
+    "measured_dims": [
+      "right_length"
+    ],
+    "filled_dims": [
+      "left_length",
+      "left_width",
+      "left_thickness",
+      "right_width",
+      "right_thickness",
+      "isthmus"
+    ],
+    "clipped_dims": []
+  },
+  "fusion_result": {
+    "success": true,
+    "fused_nodules": [
+      {
+        "nodule_id": 1,
+        "region": "right",
+        "size": {
+          "horizontal": 151,
+          "vertical": 82,
+          "horizontal_mm": 10.961411900818348,
+          "vertical_mm": 4.744853734970093
+        },
+        "images_map": {
+          "image_001": [
+            0
+          ]
+        }
+      },
+      {
+        "nodule_id": 2,
+        "region": "right",
+        "size": {
+          "horizontal": 136,
+          "vertical": 56,
+          "horizontal_mm": 16.00303077697754,
+          "vertical_mm": 5.657402515411377
+        },
+        "images_map": {
+          "image_000": [
+            0
+          ]
+        }
+      }
+    ],
+    "total_nodule_instances": 2,
+    "input_images": 2,
+    "message": "融合完成: 2 张图像 → 2 个结节实例"
+  },
+  "nodule_detected_images": [
+    "image_000",
+    "image_001"
+  ],
+  "nkl_results": [],
+  "case_id": "173959",
+  "gt_report": "超声所见：甲状腺大小形态如常，右叶下部可见一低回声结节，大小约_2DS_，边界清晰，形态规整，CDFI示未探及血流信号。另于左叶中部可见一无回声结节，大小约_2DS_，边界清晰，形态规整，CDFI示未探及血流信号；余腺体回声均匀，CDFI示腺体内未见异常血流信号。双侧颈部未见明显肿大淋巴结。",
+  "label": 3,
+  "finding": "甲状腺大小形态如常，右叶下部可见一低回声结节，大小约_2DS_，边界清晰，形态规整，CDFI示未探及血流信号。另于左叶中部可见一无回声结节，大小约_2DS_，边界清晰，形态规整，CDFI示未探及血流信号；余腺体回声均匀，CDFI示腺体内未见异常血流信号。双侧颈部未见明显肿大淋巴结。"
+}

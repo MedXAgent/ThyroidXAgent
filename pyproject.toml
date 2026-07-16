@@ -1,0 +1,20 @@
+[project]
+name = "thyrgagent-reconstruction"
+version = "0.1.0"
+description = "Conversational LangGraph reconstruction of ThyRGAgent."
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "httpx",
+  "langchain-core",
+  "langgraph",
+  "mcp",
+  "openai",
+  "openai-harmony",
+  "pillow",
+  "pydantic>=2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

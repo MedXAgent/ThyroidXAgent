@@ -1,0 +1,7 @@
+-r requirements-core.txt
+torch
+torchvision
+transformers>=4.55
+accelerate
+pillow
+bitsandbytes

@@ -1,0 +1,4 @@
+-r requirements-core.txt
+openai
+httpx
+fastapi-poe

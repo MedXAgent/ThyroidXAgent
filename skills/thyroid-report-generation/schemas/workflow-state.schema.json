@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThyRG Workflow State Summary",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "diagnostic_plan": {
+      "type": "object"
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "pending_human_action": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

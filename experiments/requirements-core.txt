@@ -1,0 +1,8 @@
+numpy
+pandas
+jieba
+tqdm
+pycocoevalcap==1.2
+pycocotools==2.0.11
+nltk
+scipy

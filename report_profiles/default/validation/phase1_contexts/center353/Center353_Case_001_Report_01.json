@@ -1,0 +1,139 @@
+{
+  "image_infos": {
+    "image_000": {
+      "image_id": "image_000",
+      "path": "temp_agent_results/roi_images/roi_image_01.png",
+      "original_path": "image_01.png",
+      "region": "M",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_001": {
+      "image_id": "image_001",
+      "path": "temp_agent_results/roi_images/roi_image_02.png",
+      "original_path": "image_02.png",
+      "region": "ML",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_002": {
+      "image_id": "image_002",
+      "path": "temp_agent_results/roi_images/roi_image_03.png",
+      "original_path": "image_03.png",
+      "region": "LL",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_003": {
+      "image_id": "image_003",
+      "path": "temp_agent_results/roi_images/roi_image_04.png",
+      "original_path": "image_04.png",
+      "region": "MR",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_004": {
+      "image_id": "image_004",
+      "path": "temp_agent_results/roi_images/roi_image_05.png",
+      "original_path": "image_05.png",
+      "region": "LR",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_005": {
+      "image_id": "image_005",
+      "path": "temp_agent_results/roi_images/roi_image_06.png",
+      "original_path": "image_06.png",
+      "region": "LR",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_006": {
+      "image_id": "image_006",
+      "path": "temp_agent_results/roi_images/roi_image_07.png",
+      "original_path": "image_07.png",
+      "region": "MR",
+      "modal": "original",
+      "has_nodule": false
+    },
+    "image_007": {
+      "image_id": "image_007",
+      "path": "temp_agent_results/roi_images/roi_image_08.png",
+      "original_path": "image_08.png",
+      "region": "LR",
+      "modal": "original",
+      "has_nodule": false
+    }
+  },
+  "segment_results": [],
+  "spacing_results": [],
+  "classification_results": [],
+  "gland_caption": {
+    "success": true,
+    "caption": "甲状腺形态大小正常，包膜光滑，实质回声欠均匀，CDFI：腺体内可见纤细分枝状彩色血流信号。",
+    "selected_images": [
+      {
+        "image_id": "image_000",
+        "region": "M",
+        "modal": "original",
+        "path": "temp_agent_results/roi_images/roi_image_01.png"
+      },
+      {
+        "image_id": "image_001",
+        "region": "ML",
+        "modal": "original",
+        "path": "temp_agent_results/roi_images/roi_image_02.png"
+      }
+    ],
+    "is_mock": false,
+    "message": "腺体描述生成完成 (使用 2 张图像)"
+  },
+  "gland_measure_result": {
+    "success": true,
+    "measurement_text": "甲状腺左叶大小约60×25×29mm，右叶大小约60×25×28mm，峡部厚约5.0mm。",
+    "measurements": {
+      "left_lobe": "60×25×29",
+      "right_lobe": "60×25×28",
+      "isthmus": 5.0
+    },
+    "region_images": {
+      "LL": "image_002",
+      "ML": "image_001",
+      "LR": "image_004",
+      "MR": "image_003",
+      "M": "image_000"
+    },
+    "input_image_ids": [
+      "image_000",
+      "image_001",
+      "image_002",
+      "image_003",
+      "image_004",
+      "image_005",
+      "image_006",
+      "image_007"
+    ],
+    "measured_dims": [
+      "left_length",
+      "left_width",
+      "left_thickness",
+      "right_length",
+      "right_width",
+      "right_thickness",
+      "isthmus"
+    ],
+    "filled_dims": [],
+    "clipped_dims": [
+      "left_length: 77.7→60.0",
+      "left_width: 32.2→25.0",
+      "right_length: 81.6→60.0",
+      "right_width: 53.2→25.0",
+      "isthmus: 11.1→5.0"
+    ]
+  },
+  "fusion_result": null,
+  "nodule_detected_images": [],
+  "nkl_results": [],
+  "case_id": "Center353_Case_001_Report_01",
+  "gt_report": "超声所见：\n甲状腺左叶大小约48×18×14mm，右叶大小约60×29×31mm，峡部厚约2mm。\n甲状腺左叶及峡部形态未见明显异常，甲状腺右叶体积增大，包膜尚光滑。\n甲状腺左叶及峡部实质回声均匀，未见明显异常回声，CDFI：其内可见少量纤细分枝状彩色血流信号。\n甲状腺右叶见实性为主的混合性回声，大小约52×30mm，边界可见，似由多个融合而成，内部回声不均匀，内可见细小无回声区，CDFI：其内可见血流信号。\n双侧颈部未见明显异常淋巴结回声。\n超声提示：\n甲状腺右叶肿大并其内混合性回声，符合TI-RADS 3级；\n甲状腺左叶及峡部未见明显异常回声。"
+}

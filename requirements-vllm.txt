@@ -1,0 +1,2 @@
+openai-harmony==0.0.8
+vllm==0.13.0

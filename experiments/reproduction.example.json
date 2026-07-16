@@ -1,0 +1,4 @@
+{
+  "data_root": "/path/to/private_repro",
+  "output_root": "outputs"
+}

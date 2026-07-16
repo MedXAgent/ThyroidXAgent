@@ -1,0 +1,49 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.thyrgagent/
+model_weights/
+legacy_training_records/
+*.egg-info/
+.env
+.env.*
+!.env.example
+*.log
+.coverage
+htmlcov/
+online_frontend/node_modules/
+online_frontend/dist/
+online_frontend/.vite/
+npm-debug.log*
+.DS_Store
+experiments/report_generation/outputs/
+experiments/outputs/
+experiments/reproduction.local.json
+experiments/scripts/config.local.sh
+private_repro/
+environments/*.tar.gz
+environments/*.tar.zst
+
+# Local release preparation and server handoff records
+README_legacy.md
+README_zh_legacy.md
+SERVER_HANDOFF.md
+启动说明.md
+启动说明2.md
+实验迁移待办.md
+docs/superpowers/
+docs/working-memory.md
+environments/raw_exports/
+
+# Local engineering verification
+tests/
+
+# Publish only end-user documentation referenced by the main READMEs
+docs/*
+!docs/demo/
+!docs/demo/**
+!docs/mcp-usage.md
+!docs/public-contract.md
+
+# Disabled legacy report-RAG implementation retained only in the local archive
+thyrgagent/vendor/tage_runtime/tools/rag/
