@@ -64,16 +64,16 @@ python infer.py \
 ```bash
 # 腺体分割
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/TransUNet/my_model/TG_Video/epoch_49.pth \
-    --img_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask \
+    --ckpt ./checkpoints/transunet/gland/epoch_49.pth \
+    --img_dir ./datasets/task_dataset/test/image \
+    --gt_dir ./datasets/task_dataset/test/mask \
     --log ./eval_log.txt
 
 # 结节分割
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/TransUNet/my_model/Nodule/epoch_49.pth \
-    --img_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks \
+    --ckpt ./checkpoints/transunet/nodule/epoch_49.pth \
+    --img_dir ./datasets/task_dataset/test/images \
+    --gt_dir ./datasets/task_dataset/test/masks \
     --log ./eval_log.txt
 ```
 

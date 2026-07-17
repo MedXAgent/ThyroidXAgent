@@ -182,7 +182,7 @@ class LLMClassificationAgent:
 
 【字段】主置信度优先 metadata.classification_uncertainty.top_confidence_calibrated，否则 top_confidence_raw 或 top_confidence。entropy(越大越不确定)、margin_top2(越大越稳) 在同路径下。consistency_metrics：num_models_same_class、total_models、vote_entropy。
 
-【决策序】1)主置信度 2)已知输入设备则设备匹配 3)主置信度差<0.05 时比 validation_metrics.on_training_dataset 的 acc/AUC/F1 4)仍接近则 entropy 更低、margin_top2 更高 5)能推断 TN3K/ThyroidXL/TN5K/CineClip 则看 base_dataset_performance，否则 dataset_size 更大优先 6)差<0.05 结合投票与 num_models_same_class；类别冲突时若有单模型主置信度>0.95 可优先 7)仅当差<0.02 再考虑模型结构差异。
+【决策序】1)主置信度 2)已知输入设备则设备匹配 3)主置信度差<0.05 时比 validation_metrics.on_training_dataset 的 acc/AUC/F1 4)仍接近则 entropy 更低、margin_top2 更高 5)能推断数据集来源则看 base_dataset_performance，否则 dataset_size 更大优先 6)差<0.05 结合投票与 num_models_same_class；类别冲突时若有单模型主置信度>0.95 可优先 7)仅当差<0.02 再考虑模型结构差异。
 
 【输出】只输出纯 JSON（无 Markdown/思考/代码块），首尾为 { }，字段：
 - selected_model, selected_class, confidence
@@ -618,7 +618,7 @@ class LLMClassificationAgent:
             # Add base dataset performance if available
             if pred.metadata and 'base_dataset_performance' in pred.metadata:
                 base_perf = pred.metadata['base_dataset_performance']
-                formatted += f"- **Base Dataset Performance**: Available (TN3K, ThyroidXL, TN5K, CineClip)\n"
+                formatted += f"- **Base Dataset Performance**: Available (dataset_1, dataset_2, dataset_3, dataset_4)\n"
             
             formatted += f"- **All Predictions**:\n"
             
@@ -1464,7 +1464,7 @@ decisions 长度必须等于图像数，顺序与输入 image_index 一致。
 # 4. 分类不确定性（重要）
 #    - 在主置信度和验证性能接近时，优先 entropy 更小、margin_top2 更大的模型。
 # 5. 数据集规模与来源（次要）
-#    - 若可根据设备信息推断输入可能来源的原始数据集 (TN3K / ThyroidXL / TN5K / CineClip)，优先在该数据集上 base_dataset_performance 更好的模型。
+#    - 若可根据设备信息推断输入可能来源的原始数据集 (dataset_1 / dataset_2 / dataset_3 / dataset_4)，优先在该数据集上 base_dataset_performance 更好的模型。
 #    - 若无法推断来源且多个模型接近，则优先 dataset_size 更大的模型（泛化能力通常更强）。
 # 6. 模型一致性
 #    - 若有 ≥3 个模型对同一类别给出高置信度（例如 >0.85），且该类别的 num_models_same_class 较高、vote_entropy 较低，可增强该类别的可信度。

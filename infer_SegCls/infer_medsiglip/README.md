@@ -41,20 +41,20 @@ python inference.py \
 ```bash
 # 良恶性二分类
 python inference.py \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_MedSigLIP/checkpoints/binary_cls/best_model.pt \
-    --model_path /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_MedSigLIP/pretrained/medsiglip-448 \
-    --input /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images/ \
+    --checkpoint ./checkpoints/medsiglip/binary/best_model.pt \
+    --model_path ./checkpoints/medsiglip/pretrained/medsiglip-448 \
+    --input ./datasets/task_dataset/test/images/ \
     --output ./pred/binary_cls.csv \
-    --label_file /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/TN3K_test_label.json \
+    --label_file ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field malignancy
 
 # TIRADS五分类
 python inference.py \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_MedSigLIP/checkpoints/multi_cls/best_model.pt \
-    --model_path /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_MedSigLIP/pretrained/medsiglip-448 \
-    --input /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/images/ \
+    --checkpoint ./checkpoints/medsiglip/tirads/best_model.pt \
+    --model_path ./checkpoints/medsiglip/pretrained/medsiglip-448 \
+    --input ./datasets/task_dataset/test/images/ \
     --output ./pred/tirads_cls.csv \
-    --label_file /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/Cine-Clip_test_label.json \
+    --label_file ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field tirads
 ```
 

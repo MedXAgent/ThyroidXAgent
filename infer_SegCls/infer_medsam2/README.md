@@ -76,16 +76,16 @@ python infer.py \
 ```bash
 # 腺体分割
 python infer.py \
-    --image_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image/ \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/MedSAM2/my_finetune/MedSAM2_TG_Video/checkpoints/checkpoint_10.pt \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask/ \
+    --image_dir ./datasets/task_dataset/test/image/ \
+    --checkpoint ./checkpoints/medsam2/gland/checkpoint_10.pt \
+    --gt_dir ./datasets/task_dataset/test/mask/ \
     --log_dir ./logs/gland
 
 # 结节分割
 python infer.py \
-    --image_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images/ \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/MedSAM2/my_finetune/MedSAM2_Noudle_FullBox/checkpoints/checkpoint_5.pt \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks/ \
+    --image_dir ./datasets/task_dataset/test/images/ \
+    --checkpoint ./checkpoints/medsam2/nodule/checkpoint_15.pt \
+    --gt_dir ./datasets/task_dataset/test/masks/ \
     --log_dir ./logs/nodule
 ```
 

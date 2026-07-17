@@ -54,17 +54,17 @@ python infer.py \
 ```bash
 # 腺体分割
 python infer.py \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/dino_unet_ori/checkpoints/baseline/gland/train_TGVideo/dino_unet_train_TGVideo_epoch_30.pth \
-    --input_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask \
+    --checkpoint ./checkpoints/dinov3_unet/gland/dino_unet_train_task_dataset_epoch_30.pth \
+    --input_dir ./datasets/task_dataset/test/image \
+    --gt_dir ./datasets/task_dataset/test/mask \
     --log_dir ./logs
 
 
 # 结节分割
 python infer.py \
-    --checkpoint /mnt/wangbd8/workspace/ThyroidAgent/dino_unet_ori/checkpoints/train_Nodule/train_dataset_4/dino_unet_train_dataset_4_epoch_50.pth \
-    --input_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images/ \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks \
+    --checkpoint ./checkpoints/dinov3_unet/nodule/dino_unet_train_dataset_4_epoch_50.pth \
+    --input_dir ./datasets/task_dataset/test/images/ \
+    --gt_dir ./datasets/task_dataset/test/masks \
     --log_dir ./logs
 ```
 

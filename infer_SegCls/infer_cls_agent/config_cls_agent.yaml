@@ -39,23 +39,23 @@ calibration:
 
 # --- 原始数据集信息（用于设备匹配决策）---
 base_datasets_info:
-  TN3K:
+  dataset_1:
     main_devices: ["GE Logiq E9", "ARIETTA 850", "RESONA 70B", "Hitachi Aloka Arietta V70"]
     centers:
       - "Zhujiang Hospital, Southern Medical University"
     years: [2016, 2020]
-  ThyroidXL:
+  dataset_2:
     main_devices: ["Hitachi Aloka Arietta V70"]
     centers:
       - "National Hospital of Endocrinology, Hanoi, Vietnam"
     years: [2023, 2025]
-  TN5K:
+  dataset_3:
     main_devices: ["GE Logiq E9", "GE S7"]
     probe_frequency_mhz: [5, 12]
     Imaging mode: "B-mode Ultrasound (2D)"
     centers:
       - "National Cancer Center/Cancer Hospital, Chinese Academy of Medical Sciences and Peking Union Medical College"
-  CineClip:
+  dataset_4:
     main_devices: []
     centers:
       - "Stanford University Medical Center"

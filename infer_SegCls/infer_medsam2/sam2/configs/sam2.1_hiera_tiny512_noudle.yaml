@@ -8,8 +8,8 @@
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 user:
-  data_folder: /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Superimposed_experiment/dataset_4/train/new_npz/npz_img    # 训练 NPZ 数据集的绝对路径
-  checkpoint: /mnt/wangbd8/workspace/ThyroidAgent/MedSAM2/checkpoints/MedSAM2_latest.pt      # MedSAM2 预训练权重路径
+  data_folder: ./datasets/task_dataset/train/new_npz/npz_img    # 训练 NPZ 数据集的绝对路径
+  checkpoint: ./checkpoints/medsam2/pretrained/MedSAM2_latest.pt      # MedSAM2 预训练权重路径
 
 # ============================================================================
 

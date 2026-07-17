@@ -78,18 +78,18 @@ python infer.py --model_dir /path/to/biomedclip ...
 ```bash
 # 二分类
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/output/BM/best_model.pth \
-    --model_dir /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/pretrained_models/biomedclip \
-    --folder /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images/ \
+    --ckpt ./checkpoints/biomedclip/binary/best_model.pth \
+    --model_dir ./checkpoints/biomedclip/pretrained/biomedclip \
+    --folder ./datasets/task_dataset/test/images/ \
     --num_classes 2 \
     --class_names 0 1 \
     --output ./logs/binary_results.csv
 
 # TIRADS 五分类
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/output/TIRADS/best_model.pth \
-    --model_dir /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/pretrained_models/biomedclip \
-    --folder /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/images/ \
+    --ckpt ./checkpoints/biomedclip/tirads/best_model.pth \
+    --model_dir ./checkpoints/biomedclip/pretrained/biomedclip \
+    --folder ./datasets/task_dataset/test/images/ \
     --num_classes 5 \
     --class_names 1 2 3 4 5 \
     --output ./logs/multi_results.csv
@@ -100,24 +100,24 @@ python infer.py \
 ```bash
 # 二分类
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/output/BM/best_model.pth \
-    --model_dir /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/pretrained_models/biomedclip \
-    --folder /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images/ \
+    --ckpt ./checkpoints/biomedclip/binary/best_model.pth \
+    --model_dir ./checkpoints/biomedclip/pretrained/biomedclip \
+    --folder ./datasets/task_dataset/test/images/ \
     --num_classes 2 \
     --class_names 0 1 \
-    --label_json /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/TN3K_test_label.json \
+    --label_json ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field malignancy \
     --output ./logs/binary_results.csv \
     --eval_output ./logs/eval_result.log
 
 # TIRADS 五分类
 python infer.py \
-    --ckpt /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/output/TIRADS/best_model.pth \
-    --model_dir /mnt/wangbd8/workspace/ThyroidAgent/Classification_Models/my_BiomedCLIP/pretrained_models/biomedclip \
-    --folder /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/images/ \
+    --ckpt ./checkpoints/biomedclip/tirads/best_model.pth \
+    --model_dir ./checkpoints/biomedclip/pretrained/biomedclip \
+    --folder ./datasets/task_dataset/test/images/ \
     --num_classes 5 \
     --class_names 1 2 3 4 5 \
-    --label_json /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/Cine-Clip_test_label.json \
+    --label_json ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field tirads \
     --output ./logs/multi_results.csv \
     --eval_output ./logs/eval_result.log

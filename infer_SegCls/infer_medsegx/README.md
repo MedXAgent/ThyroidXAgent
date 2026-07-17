@@ -63,11 +63,11 @@ pip install -r requirements.txt
 
 ```bash
 python inference.py \
-    --input_dir    /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image \
-    --gt_dir       /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask \
+    --input_dir    ./datasets/task_dataset/test/image \
+    --gt_dir       ./datasets/task_dataset/test/mask \
     --task_name    US_GlndThyroid \
-    --checkpoint   /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/SAM \
-    --model_weight /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/MedSegX/finetune/cross_site/US_GlndThyroid/TG_Video/checkpoint_epoch_29.pth \
+    --checkpoint   ./checkpoints/medsegx/pretrained/SAM \
+    --model_weight ./checkpoints/medsegx/gland/checkpoint_epoch_29.pth \
     --log_file     ./logs/glnd_thyroid_full.log \
     --box_mode     full \
     --device       cuda:0
@@ -77,11 +77,11 @@ python inference.py \
 
 ```bash
 python inference.py \
-    --input_dir    /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image \
-    --gt_dir       /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask \
+    --input_dir    ./datasets/task_dataset/test/image \
+    --gt_dir       ./datasets/task_dataset/test/mask \
     --task_name    US_GlndThyroid \
-    --checkpoint   /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/SAM \
-    --model_weight /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/MedSegX/finetune/cross_site/US_GlndThyroid/TG_Video/checkpoint_epoch_29.pth \
+    --checkpoint   ./checkpoints/medsegx/pretrained/SAM \
+    --model_weight ./checkpoints/medsegx/gland/checkpoint_epoch_29.pth \
     --log_file     ./logs/glnd_thyroid_gtbox.log \
     --box_mode     gt \
     --box_perturb  20 \
@@ -95,11 +95,11 @@ python inference.py \
 
 ```bash
 python inference.py \
-    --input_dir    /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images \
-    --gt_dir       /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks \
+    --input_dir    ./datasets/task_dataset/test/images \
+    --gt_dir       ./datasets/task_dataset/test/masks \
     --task_name    US_ThyroidNodule \
-    --checkpoint   /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/SAM \
-    --model_weight /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/MedSegX/finetune/cross_site/US_ThyroidNodule/NoduleData/model_best.pth \
+    --checkpoint   ./checkpoints/medsegx/pretrained/SAM \
+    --model_weight ./checkpoints/medsegx/nodule/model_best.pth \
     --log_file     ./logs/nodule_full.log \
     --box_mode     full \
     --device       cuda:0
@@ -109,11 +109,11 @@ python inference.py \
 
 ```bash
 python inference.py \
-    --input_dir    /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images \
-    --gt_dir       /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks \
+    --input_dir    ./datasets/task_dataset/test/images \
+    --gt_dir       ./datasets/task_dataset/test/masks \
     --task_name    US_ThyroidNodule \
-    --checkpoint   /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/SAM \
-    --model_weight /mnt/wangbd8/workspace/ThyroidAgent/MedSegX-code/playground/MedSegX/finetune/cross_site/US_ThyroidNodule/NoduleData/model_best.pth \
+    --checkpoint   ./checkpoints/medsegx/pretrained/SAM \
+    --model_weight ./checkpoints/medsegx/nodule/model_best.pth \
     --log_file     ./logs/nodule_gtbox.log \
     --box_mode     gt \
     --box_perturb  20 \

@@ -55,20 +55,20 @@ python classify.py --data_path /path/to/images --resume /path/to/ckpt.pth \
 ```bash
 # 良恶性二分类
 python classify.py \
-    --data_path /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images \
-    --resume /mnt/wangbd8/workspace/ThyroidAgent/UltraFedFM/output_dir/dataset_3_cls_experiment/checkpoint-best_auroc.pth \
+    --data_path ./datasets/task_dataset/test/images \
+    --resume ./checkpoints/ultrafedfm/binary/checkpoint-best_auroc.pth \
     --nb_classes 2 \
-    --label_file /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/TN3K_test_label.json \
+    --label_file ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field malignancy \
     --output_csv ./logs/binary_predictions.csv \
     --output_log ./logs/binary_metrics.log
 
 # TIRADS五分类
 python classify.py \
-    --data_path /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/images \
-    --resume /mnt/wangbd8/workspace/ThyroidAgent/UltraFedFM/output_dir/Cine-Clip_TIRADS/checkpoint-best_auroc.pth \
+    --data_path ./datasets/task_dataset/test/images \
+    --resume ./checkpoints/ultrafedfm/tirads/checkpoint-best_auroc.pth \
     --nb_classes 5 \
-    --label_file /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/Cine-Clip/test/Cine-Clip_test_label.json \
+    --label_file ./datasets/task_dataset/test/task_dataset_test_label.json \
     --label_field tirads \
     --output_csv ./logs/multi_predictions.csv \
     --output_log ./logs/multi_metrics.log
@@ -148,16 +148,16 @@ python segment.py --data_path /path/to/images --resume /path/to/ckpt.pth \
 ```bash
 # 腺体分割
 python segment.py \
-    --data_path /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/image \
-    --resume /mnt/wangbd8/workspace/ThyroidAgent/UltraFedFM/my_pth/gland_seg/epoch_bestDice.pth \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TGVideo_PNG/test/mask \
+    --data_path ./datasets/task_dataset/test/image \
+    --resume ./checkpoints/ultrafedfm/gland/epoch_bestDice.pth \
+    --gt_dir ./datasets/task_dataset/test/mask \
     --output_log ./logs/gland_metrics.log
 
 # 结节分割
 python segment.py \
-    --data_path /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images \
-    --resume /mnt/wangbd8/workspace/ThyroidAgent/UltraFedFM/my_pth/nodule_seg/epoch_bestDice.pth \
-    --gt_dir /mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/masks \
+    --data_path ./datasets/task_dataset/test/images \
+    --resume ./checkpoints/ultrafedfm/nodule/epoch_bestDice.pth \
+    --gt_dir ./datasets/task_dataset/test/masks \
     --output_log ./logs/nodule_metrics.log
 ```
 

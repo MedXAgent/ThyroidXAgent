@@ -230,7 +230,7 @@ def label_lookup(labels: Dict[str, int], image_name: str) -> Optional[int]:
     if image_name in labels:
         return labels[image_name]
 
-    # 尝试去掉前缀匹配（如 "TN3K_test_0001.jpg" -> "0001.jpg"）
+    # 尝试去掉前缀匹配（如 "task_dataset_test_0001.jpg" -> "0001.jpg"）
     stem = Path(image_name).stem
     ext = Path(image_name).suffix
     tokens = stem.split("_")

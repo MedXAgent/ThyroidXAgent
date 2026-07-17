@@ -1,0 +1,114 @@
+# ============================================================================
+# 统一推理配置文件
+# ============================================================================
+# 修改这里的路径即可。相对路径以脚本所在目录 (run_all.py 同级) 为基准，
+# 无论从哪个目录运行脚本，路径行为都一致。
+#
+# 用法:
+#   python run_all.py                          # 使用本配置文件
+#   python run_all.py --config other.yaml      # 使用其他配置文件
+# ============================================================================
+
+# --- 数据集路径 ---
+datasets:
+  gland_images:  ./datasets/gland_dataset/sample/images
+  gland_masks:   ./datasets/gland_dataset/sample/masks
+  nodule_images: ./datasets/nodule_dataset/sample/images
+  nodule_masks:  ./datasets/nodule_dataset/sample/masks
+  binary_images: ./datasets/nodule_dataset/sample/images
+  binary_masks:  ./datasets/nodule_dataset/sample/masks
+  tirads_images: ./datasets/nodule_dataset/sample/images
+  tirads_masks:  ./datasets/nodule_dataset/sample/masks
+
+# --- 标签文件 ---
+labels:
+  binary_json:  ./datasets/nodule_dataset/sample/nodule_dataset_sample_label.json
+  binary_field: malignancy
+  tirads_json:  ./datasets/nodule_dataset/sample/nodule_dataset_sample_label.json
+  tirads_field: tirads
+
+# --- 模型权重 ---
+weights:
+  # 分割 — 腺体
+  gland:
+    dinov3_unet: ./checkpoints/dinov3_unet/gland/dino_unet_train_task_dataset_epoch_30.pth
+    medsam2:     ./checkpoints/medsam2/gland/checkpoint_10.pt
+    medsegx:     ./checkpoints/medsegx/gland/checkpoint_epoch_29.pth
+    transunet:   ./checkpoints/transunet/gland/epoch_49.pth
+    ultrafedfm:  ./checkpoints/ultrafedfm/gland/epoch_bestDice.pth
+
+  # 分割 — 结节
+  nodule:
+    dinov3_unet: ./checkpoints/dinov3_unet/nodule/dino_unet_train_dataset_4_epoch_50.pth
+    medsam2:     ./checkpoints/medsam2/nodule/checkpoint_15.pt
+    medsegx:     ./checkpoints/medsegx/nodule/model_best.pth
+    transunet:   ./checkpoints/transunet/nodule/epoch_49.pth
+    ultrafedfm:  ./checkpoints/ultrafedfm/nodule/epoch_bestDice.pth
+
+  # 分类 — 良恶性二分类
+  binary:
+    biomedclip:            ./checkpoints/biomedclip/binary/best_model.pth
+    medsiglip:             ./checkpoints/medsiglip/binary/best_model.pt
+    ultrafedfm:            ./checkpoints/ultrafedfm/binary/checkpoint-best_auroc.pth
+    dinov3_unet_multitask: ./checkpoints/dinov3_unet_multitask/binary/dino_unet_gamtl_train_multitask_dataset_3_epoch_50.pth
+    autogluon:             ./checkpoints/autogluon/binary
+
+  # 分类 — TIRADS 五分类
+  tirads:
+    biomedclip:            ./checkpoints/biomedclip/tirads/best_model.pth
+    medsiglip:             ./checkpoints/medsiglip/tirads/best_model.pt
+    ultrafedfm:            ./checkpoints/ultrafedfm/tirads/checkpoint-best_auroc.pth
+    dinov3_unet_multitask: ./checkpoints/dinov3_unet_multitask/tirads/dino_unet_train_TIRADS_task_dataset_epoch_50.pth
+    autogluon:             ./checkpoints/autogluon/tirads
+
+# --- 预训练骨干模型目录 ---
+pretrained:
+  biomedclip_dir:  ./checkpoints/biomedclip/pretrained/biomedclip
+  medsiglip_dir:   ./checkpoints/medsiglip/pretrained/medsiglip-448
+  medsegx_sam_dir: ./checkpoints/medsegx/pretrained/SAM
+  medsam2_config:  ./infer_medsam2/sam2/configs/sam2.1_hiera_t512.yaml
+  radiomics_params: ./infer_autogluon/radiomics_2d.yaml
+
+# --- 预训练模式权重（--mode pretrained 时使用）---
+# medsam2/medsegx 在预训练模式下使用此处的权重（替换 finetune 权重）
+# biomedclip/medsiglip 走零样本推理，复用上方 pretrained 段的模型目录
+# transunet/ultrafedfm 在预训练模式下跳过（分割/分类头未训练，输出无意义）
+# dinov3_unet/dinov3_unet_multitask 始终使用 finetune 权重
+pretrained_weights:
+  gland:
+    medsam2: ./checkpoints/medsam2/pretrained/MedSAM2_latest.pt
+    medsegx: ./checkpoints/medsegx/pretrained/medsegx_vit_b.pth
+  nodule:
+    medsam2: ./checkpoints/medsam2/pretrained/MedSAM2_latest.pt
+    medsegx: ./checkpoints/medsegx/pretrained/medsegx_vit_b.pth
+
+# --- 输出根目录 ---
+output_root: ./results
+
+# --- 输出选项 ---
+# 分割任务是否保存预测掩码到 results/<task>/<model>/masks/
+# true:  保存全部分割模型掩码（seg_agent 需要）
+# false: 不保存（但 use_dino_mask_for_cls 指定的模型仍会定向保存）
+save_masks: false
+
+# 是否使用分割推理掩码作为分类任务的 mask
+# false:           使用数据集自带 mask
+# true:            使用 gland/dinov3_unet 腺体掩码（向后兼容）
+# "<task>/<model>": 使用指定分割任务的掩码，如 "nodule/dinov3_unet"、"gland/medsam2"
+# 开启时自动开启 save_masks
+# 注意：要求分割图像与分类图像为同一数据集（pipeline 场景下自动满足）
+use_dino_mask_for_cls: "nodule/dinov3_unet"
+
+# --- 通用参数 ---
+device: cuda
+n_bootstrap: 2000
+
+# --- Agent 任务配置 ---
+# seg_agent: 从指定分割任务的掩码输出中，使用 LLM Agent 选择/融合最佳掩码
+# cls_agent: 从指定分类任务的 CSV 输出中，使用 LLM Agent 选择最佳模型预测
+# 注意: Agent 任务是后处理，需先运行对应的基础任务（如 nodule / binary）
+seg_agent:
+  source_task: nodule  # 从哪个分割任务读取掩码: gland / nodule
+
+cls_agent:
+  source_task: binary  # 从哪个分类任务读取 CSV: binary / tirads

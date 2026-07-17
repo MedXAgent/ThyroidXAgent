@@ -9,14 +9,14 @@
 # =============================================================
 
 # ---------------------- 配置 ----------------------
-IMAGE_DIR="/mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/images"
-CHECKPOINT="/mnt/wangbd8/workspace/ThyroidAgent/dino_unet_multitask/checkpoints/train_BM/gamtl_train_multitask_dataset_3/dino_unet_gamtl_train_multitask_dataset_3_epoch_50.pth"
-LABEL_FILE="/mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/test/TN3K_test_label.json"
+IMAGE_DIR="./datasets/task_dataset/test/images"
+CHECKPOINT="./checkpoints/dinov3_unet_multitask/binary/dino_unet_gamtl_train_multitask_dataset_3_epoch_50.pth"
+LABEL_FILE="./datasets/task_dataset/test/task_dataset_test_label.json"
 LABEL_FIELD="malignancy"
 
 # 验证集（用于 Youden 阈值计算，留空则使用默认 0.5）
-VAL_IMAGE_DIR="/mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/val/images"
-VAL_LABEL_FILE="/mnt/wangbd8/workspace/DataSets/ThyroidAgent/train_val_test/TN3K/val/TN3K_val_label.json"
+VAL_IMAGE_DIR="./datasets/task_dataset/val/images"
+VAL_LABEL_FILE="./datasets/task_dataset/val/task_dataset_val_label.json"
 
 # 手动指定阈值（设为非空则优先，跳过 Youden；留空则用 Youden 或默认 0.5）
 THRESHOLD=""
