@@ -26,7 +26,7 @@ THYCLIN_GPU="0"
 # PROJECT_ROOT is set automatically by the scripts.
 MODEL_ROOT="${PROJECT_ROOT}/model_weights"
 AGENT_CONFIG="${PROJECT_ROOT}/agent_config.json"
-DATASET_ROOT="/path/to/ThyroidDataSet"
+DATASET_ROOT="/path/to/ThyroidOpenDB"
 # Reproduction contexts, reference reports, archived model outputs, and metric inputs
 # distributed with the Hugging Face dataset.
 EXPERIMENT_DATA_ROOT="${DATASET_ROOT}/experiment_reproduction"

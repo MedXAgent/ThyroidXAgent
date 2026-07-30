@@ -23,7 +23,7 @@ Phase 1 contexts, reference reports, archived model outputs, structuring caches,
 Configure its location with either:
 
 ```bash
-export THYRG_EXPERIMENT_DATA_ROOT=/path/to/ThyroidDataSet/experiment_reproduction
+export THYRG_EXPERIMENT_DATA_ROOT=/path/to/ThyroidOpenDB/experiment_reproduction
 export THYRG_EXPERIMENT_OUTPUT_ROOT=/path/to/experiment_outputs
 ```
 

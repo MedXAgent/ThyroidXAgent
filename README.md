@@ -1,7 +1,7 @@
 # ThyroidXAgent
 
-[Model Weights](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) |
-[Dataset](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) |
+[Model Weights](https://huggingface.co/MedXAgent/ThyroidXAgent) |
+[Dataset](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) |
 [Paper](#) |
 [简体中文](README_zh.md)
 
@@ -40,7 +40,13 @@ cd ..
 ## Model Weights
 
 Download the `model_weights` folder from
-[Hugging Face](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) and place it in the project root:
+[Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) and place it in the project root:
+
+```bash
+hf download MedXAgent/ThyroidXAgent \
+  --include "model_weights/**" \
+  --local-dir .
+```
 
 ```text
 ThyroidXAgent/
@@ -73,10 +79,10 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 ### 1. Download Data
 
 Download the complete experiment data from the
-[dataset link](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) and extract it, for example:
+[dataset link](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) and extract it, for example:
 
 ```text
-/data/ThyroidDataSet
+/data/ThyroidOpenDB
 ```
 
 ### 2. Configure Paths
@@ -104,7 +110,7 @@ Edit `experiments/scripts/config.local.sh`:
 Example:
 
 ```bash
-DATASET_ROOT="/data/ThyroidDataSet"
+DATASET_ROOT="/data/ThyroidOpenDB"
 EXPERIMENT_DATA_ROOT="${DATASET_ROOT}/experiment_reproduction"
 
 MODEL_ROOT="${PROJECT_ROOT}/model_weights"

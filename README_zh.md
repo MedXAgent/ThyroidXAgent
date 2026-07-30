@@ -1,7 +1,7 @@
 # ThyroidXAgent
 
-[模型权重](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) |
-[数据集](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) |
+[模型权重](https://huggingface.co/MedXAgent/ThyroidXAgent) |
+[数据集](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) |
 [论文](#) |
 [English](README.md)
 
@@ -37,8 +37,14 @@ cd ..
 
 ## 模型权重
 
-从 [Hugging Face](https://huggingface.co/datasets/Doul0414/ThyroidDataSet) 下载
+从 [Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) 下载
 `model_weights` 文件夹，并放到项目根目录：
+
+```bash
+hf download MedXAgent/ThyroidXAgent \
+  --include "model_weights/**" \
+  --local-dir .
+```
 
 ```text
 ThyroidXAgent/
@@ -70,11 +76,11 @@ python -m thyrgagent.gpu_service --check-config
 
 ### 1. 下载数据
 
-从页面顶部的 [数据集链接](https://huggingface.co/datasets/Doul0414/ThyroidDataSet)
+从页面顶部的 [数据集链接](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB)
 下载完整实验数据，并解压到任意目录，例如：
 
 ```text
-/data/ThyroidDataSet
+/data/ThyroidOpenDB
 ```
 
 ### 2. 创建实验配置
@@ -102,7 +108,7 @@ cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 推荐配置形式：
 
 ```bash
-DATASET_ROOT="/data/ThyroidDataSet"
+DATASET_ROOT="/data/ThyroidOpenDB"
 EXPERIMENT_DATA_ROOT="${DATASET_ROOT}/experiment_reproduction"
 
 MODEL_ROOT="${PROJECT_ROOT}/model_weights"
