@@ -82,6 +82,13 @@ python -m thyrgagent.gpu_service --check-config
 
 ## 实验复现
 
+### 分割与分类
+
+独立的分割与分类基准实验位于 [`infer_SegCls/`](infer_SegCls/README.md)，其中提供甲状腺腺体与
+结节分割、良恶性与 TI-RADS 分类、Agent 多模型融合及可解释性分析的统一推理和评价入口。
+
+### 报告生成
+
 下载 [ThyroidOpenDB](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB)，并解压
 SMU-HMC、KMVE 和 ZJH-TS 三个数据压缩包：
 
@@ -173,6 +180,7 @@ THYCLIN_LOCAL_MODEL="/path/to/Qwen2.5-3B-Instruct"
 - [环境配置](environments/README_zh.md)
 - [Demo 部署](docs/demo/README_zh.md)
 - [实验说明](experiments/README.md)
+- [分割与分类实验](infer_SegCls/README.md)
 - [报告模板](report_profiles/README.md)
 - [MCP](docs/mcp-usage.md)
 - [REST API](docs/public-contract.md)

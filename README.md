@@ -85,6 +85,15 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 
 ## Experiment Reproduction
 
+### Segmentation and Classification
+
+The standalone segmentation and classification benchmark suite is available under
+[`infer_SegCls/`](infer_SegCls/README.md). It provides unified inference and evaluation entrypoints
+for thyroid gland and nodule segmentation, malignancy and TI-RADS classification, agent-based
+model fusion, and explainability analysis.
+
+### Report Generation
+
 Download [ThyroidOpenDB](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB), then extract the
 SMU-HMC, KMVE, and ZJH-TS archives:
 
@@ -172,6 +181,7 @@ See [the experiment script guide](experiments/scripts/README.md) for script-spec
 - [Environment configuration](environments/README.md)
 - [Demo deployment](docs/demo/README.md)
 - [Experiments](experiments/README.md)
+- [Segmentation and classification experiments](infer_SegCls/README.md)
 - [Report profiles](report_profiles/README.md)
 - [MCP](docs/mcp-usage.md)
 - [REST API](docs/public-contract.md)
