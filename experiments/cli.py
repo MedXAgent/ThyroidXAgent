@@ -13,24 +13,25 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
     from experiments.evaluation.clinical_semantic.bootstrap import main as clinical_bootstrap
     from experiments.evaluation.nlg.bootstrap import main as nlg_bootstrap
     from experiments.evaluation.nlg.evaluator import main as nlg_evaluate
-    from experiments.report_generation.from_phase1 import main as reports_from_phase1
+    from experiments.report_generation.from_structured_evidence import main as reports_from_evidence
     from experiments.report_generation.cli import main_static as static_controller
-    from experiments.tables.verify import main as tables_verify
     from experiments.verify import main as verify
     from experiments.zeroshot.poe import main as zeroshot_poe
 
     return {
-        "verify": ("verify public and private reproduction assets", verify),
-        "generate-reports": ("generate finalized reports from frozen Phase 1 contexts", reports_from_phase1),
+        "verify": ("verify public release assets", verify),
+        "generate-reports": (
+            "generate final reports from structured diagnostic evidence",
+            reports_from_evidence,
+        ),
         "static-controller": ("run the static rule-controller baseline", static_controller),
         "zeroshot-poe": ("run Poe/OpenAI-compatible zero-shot baselines", zeroshot_poe),
         "evaluate-nlg": ("compute BLEU/METEOR/ROUGE-L and bootstrap CI", nlg_evaluate),
-        "bootstrap-nlg": ("bootstrap archived per-case NLG scores", nlg_bootstrap),
+        "bootstrap-nlg": ("bootstrap existing per-case NLG scores", nlg_bootstrap),
         "evaluate-clinical": ("run fresh LLM-assisted ThyClin extraction and scoring", clinical_evaluate),
-        "bootstrap-clinical": ("bootstrap archived or newly generated ThyClin rows", clinical_bootstrap),
+        "bootstrap-clinical": ("bootstrap existing or newly generated ThyClin rows", clinical_bootstrap),
         "ablation-generate": ("generate cumulative tool-ablation reports", ablation_generate),
         "ablation-evaluate": ("evaluate cumulative tool-ablation reports", ablation_evaluate),
-        "verify-tables": ("validate final CSV/TSV/Overleaf authority", tables_verify),
     }
 
 
@@ -39,7 +40,7 @@ def _print_help() -> None:
     print("Commands:")
     for name, (description, _) in _commands().items():
         print(f"  {name:<20} {description}")
-    print("\nExisting Phase 1 batch entrypoints remain under experiments.report_generation.*")
+    print("\nDataset-specific report-generation entrypoints are under experiments.report_generation.*")
 
 
 def main(argv: list[str] | None = None) -> int:

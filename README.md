@@ -105,25 +105,31 @@ Set these paths in `config.local.sh`:
 | Variable | Value |
 |---|---|
 | `DATASET_ROOT` | Downloaded ThyroidOpenDB repository |
-| `INHOUSE_DATA_ROOT` | Extracted SMU-HMC directory containing `Batch*` |
+| `SMU_HMC_DATA_ROOT` | Extracted SMU-HMC directory containing `Batch*` |
 | `KMVE_DATA_ROOT` | Extracted KMVE directory containing `new_Thyroid2.json` and `Thyroid_report/` |
-| `CENTER353_IMAGE_ROOT` | Extracted ZJH-TS directory containing `Case_*/Report_*` |
+| `ZJH_TS_IMAGE_ROOT` | Extracted ZJH-TS directory containing `Case_*/Report_*` |
 | `OUTPUT_ROOT` | New experiment output directory |
 | `PYTHON_BIN` | `thyroid_agent` Python executable |
-| `PHASE1_GPU` | Medical-tool GPU |
+| `REPORT_GENERATION_GPU` | GPU used for agent medical-tool execution |
 | `GPT_OSS_TRANSFORMERS_MODEL` | Local GPT-OSS-20B checkpoint |
 | `MEDGEMMA_MODEL` | MedGemma checkpoint |
 | `KMVE_CODE_ROOT` | KMVE_RG source directory |
 | `POE_API_KEY` | Poe zero-shot and default ThyClin API key |
 
-Verify code, model paths, report profiles, model matrix, and released tables:
+Verify the runtime, model paths, report profiles, and zero-shot model matrix:
 
 ```bash
 bash experiments/scripts/00_verify_release.sh
 ```
 
-Run raw images through Phase 1 and final report generation. Both entries retain all Phase 1
-contexts for evaluation and ablation:
+Both report-generation entries execute the complete workflow:
+
+```text
+Ultrasound images -> agent medical-tool execution -> structured diagnostic evidence
+                  -> template retrieval and completion -> final report
+```
+
+The structured diagnostic evidence is retained for evaluation and tool ablation.
 
 Recommended process-local Transformers GPT-OSS:
 
@@ -151,7 +157,6 @@ Other experiment scripts:
 | `08_nlg_evaluation.sh` | BLEU, METEOR, ROUGE-L, and bootstrap 95% CI |
 | `09_thyclin_evaluation.sh` | ThyClin and bootstrap 95% CI |
 | `10_tool_ablation.sh` | Tool ablation |
-| `11_verify_tables.sh` | Final CSV, TSV, and Overleaf validation |
 
 ThyClin uses Poe GPT-4o-mini by default. For local structuring:
 

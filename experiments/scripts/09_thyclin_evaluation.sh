@@ -24,9 +24,7 @@ evaluate_dataset() {
   local per_case="${out}/per_case_scores.csv"
   local cache="${out}/structuring_cache.json"
   local refresh_args=()
-  local selected_args=()
   [[ "${THYCLIN_FORCE_REFRESH:-0}" == "1" ]] && refresh_args=(--force-refresh)
-  [[ "${key}" == "zjh_ts" ]] && selected_args=(--selected-ids "${PROJECT_ROOT}/experiments/manifests/zjh_ts_150_report_ids.txt")
 
   run_cmd mkdir -p "${out}"
   local backend_args=(--structuring-backend "${THYCLIN_STRUCTURING_BACKEND}")
@@ -57,22 +55,17 @@ evaluate_dataset() {
     --model "${EVAL_MODEL_NAME}" \
     --seed "${SEED}" \
     --bootstrap-samples "${BOOTSTRAP_SAMPLES}" \
-    "${selected_args[@]}" \
     --output-dir "${out}/bootstrap"
 }
 
-if dataset_enabled inhouse "${THYCLIN_DATASETS}"; then
-  evaluate_dataset inhouse "${NLG_INPUT_INHOUSE}" SMU-HMC
+if dataset_enabled smu_hmc "${THYCLIN_DATASETS}"; then
+  evaluate_dataset smu_hmc "${NLG_INPUT_SMU_HMC}" SMU-HMC
 fi
 if dataset_enabled kmve "${THYCLIN_DATASETS}"; then
   evaluate_dataset kmve "${NLG_INPUT_KMVE}" KMVE
-fi
-if dataset_enabled center353 "${THYCLIN_DATASETS}"; then
-  evaluate_dataset center353 "${NLG_INPUT_CENTER353}" ZJH-TS-159
 fi
 if dataset_enabled zjh_ts "${THYCLIN_DATASETS}"; then
   evaluate_dataset zjh_ts "${NLG_INPUT_ZJH_TS}" ZJH-TS
 fi
 
 log "ThyClin evaluation complete"
-echo "Fresh LLM structuring is stochastic; archived paper rows remain authoritative."

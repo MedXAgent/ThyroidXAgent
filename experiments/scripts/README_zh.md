@@ -1,28 +1,30 @@
 # 实验脚本
 
-所有脚本默认运行完整数据集。先创建本地配置：
+分类脚本是复现完整实验的推荐入口。
+
+## 配置
 
 ```bash
 cd /path/to/ThyroidXAgent
 cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 ```
 
-## 配置
-
-编辑 `config.local.sh`：
+编辑 `config.local.sh`，配置以下内容：
 
 - `DATASET_ROOT`：下载后的 ThyroidOpenDB 仓库目录。
-- `INHOUSE_DATA_ROOT`、`KMVE_DATA_ROOT`、`CENTER353_IMAGE_ROOT`：三个解压后的数据目录。
-- `MODEL_ROOT`：项目根目录下的 `model_weights`。
-- `OUTPUT_ROOT`：新实验输出目录。
-- `PYTHON_BIN`：`thyroid_agent` 环境 Python。
-- `LLAVAMED_PYTHON`：`llava_med` 环境 Python。
-- `GPT_OSS_TRANSFORMERS_MODEL`、`LLAVAMED_MODEL`、`MEDGEMMA_MODEL`：对应模型路径。
-- `KMVE_CODE_ROOT`：KMVE_RG 源码路径。
-- `POE_API_KEY`：Poe 相关实验所需密钥。
-- `PHASE1_GPU`、`LLAVAMED_GPU`、`MEDGEMMA_GPU`、`KMVE_GPU`：各实验 GPU。
+- `SMU_HMC_DATA_ROOT`、`KMVE_DATA_ROOT`、`ZJH_TS_IMAGE_ROOT`：三个解压后的数据目录。
+- `MODEL_ROOT`：下载后的 ThyroidXAgent `model_weights` 目录。
+- `OUTPUT_ROOT`：新实验结果的输出目录。
+- `PYTHON_BIN`：`thyroid_agent` 环境中的 Python。
+- `LLAVAMED_PYTHON`：LLaVA-Med 专用环境中的 Python。
+- `GPT_OSS_TRANSFORMERS_MODEL`、`LLAVAMED_MODEL`、`MEDGEMMA_MODEL`：本地模型路径。
+- `KMVE_CODE_ROOT`：KMVE_RG 源码目录。
+- `POE_API_KEY`：API 实验使用的 Poe key。
+- `REPORT_GENERATION_GPU`、`LLAVAMED_GPU`、`MEDGEMMA_GPU`、`KMVE_GPU`、`THYCLIN_GPU`：GPU 编号。
 
-检查模型路径和公开发布文件：
+`MAX_CASES` 留空时运行完整数据集；设置为正整数时限制每个数据集的病例数。
+
+## 配置检查
 
 ```bash
 bash experiments/scripts/00_verify_release.sh
@@ -30,46 +32,39 @@ bash experiments/scripts/00_verify_release.sh
 
 ## 报告生成
 
-推荐使用 Transformers GPT-OSS：
+推荐使用进程内 Transformers GPT-OSS：
 
 ```bash
 bash experiments/scripts/02_report_generation_transformers.sh
 ```
 
-使用 vLLM GPT-OSS：
+使用 vLLM 部署的 GPT-OSS：
 
 ```bash
 bash experiments/scripts/01_report_generation_vllm.sh
 ```
 
-两个脚本均保存 Phase 1 contexts、工具执行结果和最终报告。
+两个脚本都会针对 SMU-HMC、KMVE 和 ZJH-TS 保存结构化诊断证据、医学工具输出和最终报告。
 
 ## 脚本列表
 
 | 脚本 | 实验 |
 |---|---|
-| `00_verify_release.sh` | 模型路径、模板、模型矩阵和最终表格检查 |
-| `01_report_generation_vllm.sh` | vLLM GPT-OSS 报告生成 |
-| `02_report_generation_transformers.sh` | Transformers GPT-OSS 报告生成 |
-| `03_static_rule_controller.sh` | Static Rule Controller |
-| `04_zeroshot_poe.sh` | Poe zero-shot |
-| `05_zeroshot_llavamed.sh` | LLaVA-Med zero-shot |
-| `06_zeroshot_medgemma.sh` | MedGemma zero-shot |
-| `07_zeroshot_kmve.sh` | KMVE 外部中心实验 |
+| `00_verify_release.sh` | 运行环境、报告模板和模型矩阵检查 |
+| `01_report_generation_vllm.sh` | vLLM GPT-OSS 端到端报告生成 |
+| `02_report_generation_transformers.sh` | Transformers GPT-OSS 端到端报告生成 |
+| `03_static_rule_controller.sh` | Static Rule Controller 基线 |
+| `04_zeroshot_poe.sh` | Poe API zero-shot 基线 |
+| `05_zeroshot_llavamed.sh` | LLaVA-Med zero-shot 基线 |
+| `06_zeroshot_medgemma.sh` | MedGemma zero-shot 基线 |
+| `07_zeroshot_kmve.sh` | KMVE 方法在 SMU-HMC 和 ZJH-TS 上的实验 |
 | `08_nlg_evaluation.sh` | NLG 指标与 Bootstrap 95% CI |
-| `09_thyclin_evaluation.sh` | ThyClin 与 Bootstrap 95% CI |
-| `10_tool_ablation.sh` | 工具消融 |
-| `11_verify_tables.sh` | 最终表格校验 |
+| `09_thyclin_evaluation.sh` | ThyClin 指标与 Bootstrap 95% CI |
+| `10_tool_ablation.sh` | 医学工具累积消融 |
 
-只显示命令而不执行：
+只打印命令而不执行：
 
 ```bash
 EXPERIMENT_CONFIG=experiments/scripts/config.example.sh \
 DRY_RUN=1 bash experiments/scripts/02_report_generation_transformers.sh
 ```
-
-只有在获得用于精确核验历史结果的文章补充材料时才需要设置 `EXPERIMENT_DATA_ROOT`。从原始
-数据运行报告生成、评价和工具消融时，后续脚本直接使用 `OUTPUT_ROOT` 下新生成的结果。
-
-`NLG_INHOUSE_GT_POLICY=embedded` 使用新生成结果 JSON 中保存的 SMU-HMC 参考报告。仅在获得
-历史参考文件补充材料时，才将其设置为 `inhouse_csv`。

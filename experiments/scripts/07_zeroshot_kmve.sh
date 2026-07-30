@@ -6,9 +6,9 @@ require_dir "${KMVE_CODE_ROOT}"
 require_file "${KMVE_CHECKPOINT}"
 require_file "${KMVE_TECHNICAL_WORDS}"
 require_file "${KMVE_ANNOTATION}"
-require_file "${INHOUSE_TEST_SET}"
-require_dir "${INHOUSE_DATA_ROOT}"
-ensure_center353_manifest
+require_file "${SMU_HMC_TEST_SET}"
+require_dir "${SMU_HMC_DATA_ROOT}"
+ensure_zjh_ts_manifest
 ensure_output_root
 limit_args
 
@@ -21,8 +21,8 @@ run_cmd env CUDA_VISIBLE_DEVICES="${KMVE_GPU}" "${KMVE_PYTHON}" \
   --model-path "${KMVE_CHECKPOINT}" \
   --technical-words "${KMVE_TECHNICAL_WORDS}" \
   --annotation "${KMVE_ANNOTATION}" \
-  --test-set "${INHOUSE_TEST_SET}" \
-  --image-root "${INHOUSE_DATA_ROOT}" \
+  --test-set "${SMU_HMC_TEST_SET}" \
+  --image-root "${SMU_HMC_DATA_ROOT}" \
   "${LIMIT_ARGS[@]}" \
   --output "${out_root}/smu_hmc.json"
 
@@ -32,8 +32,7 @@ run_cmd env CUDA_VISIBLE_DEVICES="${KMVE_GPU}" "${KMVE_PYTHON}" \
   --model-path "${KMVE_CHECKPOINT}" \
   --technical-words "${KMVE_TECHNICAL_WORDS}" \
   --annotation "${KMVE_ANNOTATION}" \
-  --manifest "${CENTER353_MANIFEST_REBASED}" \
-  --report-ids "${PROJECT_ROOT}/experiments/manifests/zjh_ts_150_report_ids.txt" \
+  --manifest "${ZJH_TS_MANIFEST_PREPARED}" \
   "${LIMIT_ARGS[@]}" \
   --output "${out_root}/zjh_ts.json"
 

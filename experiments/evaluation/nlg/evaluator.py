@@ -21,7 +21,6 @@ from experiments.common.io import (
     load_json_items,
     normalize_text,
     prediction_of,
-    read_csv,
     report_id_of,
     write_csv,
     write_json,
@@ -40,52 +39,23 @@ def load_tokenizer(config: ReproductionConfig):
     return jieba
 
 
-def load_inhouse_ground_truths(config: ReproductionConfig) -> dict[str, str]:
-    manifest_path = config.private_path("inputs/reference/new_thyroid_kmve.json")
-    csv_path = config.private_path("inputs/reference/test_generated_reports.csv")
-    from experiments.common.io import read_json
-
-    manifest = read_json(manifest_path)
-    case_to_uid: dict[str, int] = {}
-    for sample in manifest.get("test", []):
-        images = sample.get("image_path") or []
-        if not images or "Batch_Multiple_Cases" in str(images[0]):
-            continue
-        uid = int(sample["uid"])
-        parts = str(images[0]).replace("\\", "/").split("/")
-        if len(parts) >= 2:
-            case_to_uid[f"{parts[0]}_{parts[1]}"] = uid
-    uid_to_gt = {
-        int(row["sample_id"]): row["ground_truth"]
-        for row in read_csv(csv_path)
-        if row.get("sample_id") and row.get("ground_truth")
-    }
-    return {case_id: uid_to_gt[uid] for case_id, uid in case_to_uid.items() if uid in uid_to_gt}
-
-
 def build_pairs(
     config: ReproductionConfig,
     input_path: Path,
     *,
     dataset: str,
-    gt_policy: str,
 ) -> list[tuple[str, str, str]]:
     jieba = load_tokenizer(config)
-    canonical_inhouse = load_inhouse_ground_truths(config) if gt_policy == "inhouse_csv" else {}
     pairs: list[tuple[str, str, str]] = []
     for item in load_json_items(input_path):
         if item.get("success") is False:
             continue
         report_id = report_id_of(item)
         prediction = normalize_text(prediction_of(item))
-        ground_truth = (
-            normalize_text(canonical_inhouse.get(report_id, ""))
-            if gt_policy == "inhouse_csv"
-            else normalize_text(ground_truth_of(item))
-        )
+        ground_truth = normalize_text(ground_truth_of(item))
         if not report_id or not ground_truth or not prediction:
             continue
-        gt_tokens = ground_truth if gt_policy == "inhouse_csv" else " ".join(jieba.lcut(ground_truth))
+        gt_tokens = " ".join(jieba.lcut(ground_truth))
         pred_tokens = " ".join(jieba.lcut(prediction))
         pairs.append((report_id, gt_tokens, pred_tokens))
     pairs.sort(key=lambda row: row[0])
@@ -98,7 +68,7 @@ def _scorers() -> list[tuple[Any, str | list[str]]]:
     except ImportError as exc:
         raise RuntimeError(
             "pycocoevalcap is required for fresh NLG scoring; install "
-            "experiments/requirements-core.txt or use bootstrap-nlg on archived per-case scores"
+            "experiments/requirements-core.txt or use bootstrap-nlg on existing per-case scores"
         ) from exc
 
     try:
@@ -156,7 +126,6 @@ def evaluate_result_file(
     dataset: str,
     model: str,
     output_dir: Path,
-    gt_policy: str = "embedded",
     seed: int = DEFAULT_SEED,
     bootstrap_samples: int = DEFAULT_SAMPLES,
     center_policy: str = "corpus",
@@ -164,7 +133,7 @@ def evaluate_result_file(
     selected_ids: Path | None = None,
     allow_missing_selected: bool = False,
 ) -> dict[str, Any]:
-    pairs = build_pairs(config, input_path, dataset=dataset, gt_policy=gt_policy)
+    pairs = build_pairs(config, input_path, dataset=dataset)
     include = load_selected_ids(selected_ids)
     if include is not None:
         available = {report_id for report_id, _, _ in pairs}
@@ -201,7 +170,7 @@ def evaluate_result_file(
         "model": model,
         "n": len(pairs),
         "input": str(input_path),
-        "ground_truth_policy": gt_policy,
+        "ground_truth_policy": "embedded",
         "seed": seed,
         "bootstrap_samples": bootstrap_samples,
         "center_policy": center_policy,
@@ -272,14 +241,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--gt-policy", choices=["embedded", "inhouse_csv"], default="embedded")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--bootstrap-samples", type=int, default=DEFAULT_SAMPLES)
     parser.add_argument(
         "--center-policy",
         choices=["corpus", "per_case"],
         default="corpus",
-        help="Use the scorer corpus mean or the mean of archived per-case scores.",
+        help="Use the scorer corpus mean or the mean of existing per-case scores.",
     )
     parser.add_argument(
         "--job-index",
@@ -300,7 +268,6 @@ def main(argv: list[str] | None = None) -> int:
         dataset=args.dataset,
         model=args.model,
         output_dir=args.output_dir.resolve(),
-        gt_policy=args.gt_policy,
         seed=args.seed,
         bootstrap_samples=args.bootstrap_samples,
         center_policy=args.center_policy,

@@ -244,7 +244,7 @@ async def _call_poe_protocol(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=["inhouse", "kmve", "center353"], required=True)
+    parser.add_argument("--dataset", choices=["smu_hmc", "kmve", "zjh_ts"], required=True)
     parser.add_argument("--test-set", type=Path, default=None)
     parser.add_argument("--manifest", type=Path, default=None)
     parser.add_argument("--data-root", type=Path, default=None)
@@ -257,7 +257,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--transport",
         choices=["auto", "poe_protocol", "openai_compatible"],
         default="auto",
-        help="Historical auto mode uses Poe protocol except for Claude's OpenAI-compatible endpoint.",
+        help="Auto mode uses Poe protocol except for Claude's OpenAI-compatible endpoint.",
     )
     parser.add_argument("--base-url", default="https://api.poe.com/v1")
     parser.add_argument("--api-key-env", default="POE_API_KEY")

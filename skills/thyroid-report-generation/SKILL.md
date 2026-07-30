@@ -80,10 +80,10 @@ For MCP flows, call `thyrg_prepare_case_inputs` with local `source_paths` to cop
 If a supplied `case_id` already exists, `overwrite=true` is required to replace it.
 Repeated approval is rejected when a case has no pending human action.
 
-Report template selection is case-scoped and only affects the final phase-to-report node. Supported profiles are:
+Report template selection is case-scoped and only affects the final structured-evidence-to-report stage. Supported profiles are:
 
-- `default`: default In-house/Center353 style with nodule bank v6, clause-level impression retrieval, and the whole-impression legacy fallback.
-- `KMVE`: optional finalized KMVE old style with its independent tokenizer and bank schema.
+- `default`: report profile used for SMU-HMC and ZJH-TS, with nodule bank v6, clause-level impression retrieval, and a whole-impression fallback.
+- `KMVE`: optional KMVE report profile with its independent tokenizer and bank schema.
 
 Do not switch profiles after a case has started. Do not assume the two profiles share placeholders or report structure.
 

@@ -8,9 +8,9 @@ from pathlib import Path
 
 from experiments.report_generation.datasets import (
     ExperimentCase,
-    load_center353_cases,
-    load_inhouse_cases,
-    load_usdata_cases,
+    load_kmve_cases,
+    load_smu_hmc_cases,
+    load_zjh_ts_cases,
 )
 
 
@@ -33,22 +33,22 @@ def extract_string_literal(path: Path, name: str) -> str:
 
 
 def load_cases(args) -> list[ExperimentCase]:
-    if args.dataset == "inhouse":
+    if args.dataset == "smu_hmc":
         if not args.test_set or not args.data_root:
-            raise ValueError("inhouse requires --test-set and --data-root")
-        cases = load_inhouse_cases(args.test_set.resolve(), args.data_root.resolve())
+            raise ValueError("smu_hmc requires --test-set and --data-root")
+        cases = load_smu_hmc_cases(args.test_set.resolve(), args.data_root.resolve())
     elif args.dataset == "kmve":
         if not args.manifest or not args.data_root:
             raise ValueError("kmve requires --manifest and --data-root")
-        cases = load_usdata_cases(
+        cases = load_kmve_cases(
             args.manifest.resolve(),
             args.data_root.resolve(),
             split=args.split,
         )
-    elif args.dataset == "center353":
+    elif args.dataset == "zjh_ts":
         if not args.manifest:
-            raise ValueError("center353 requires --manifest")
-        cases = load_center353_cases(
+            raise ValueError("zjh_ts requires --manifest")
+        cases = load_zjh_ts_cases(
             args.manifest.resolve(),
             local_raw_root=args.local_raw_root,
             server_raw_root=args.server_raw_root,

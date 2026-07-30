@@ -1,24 +1,18 @@
-# Final Zero-shot and Comparison-model Matrix
+# Zero-shot Report Generation Experiments
 
-This directory contains the generation code for the final SMU-HMC, KMVE, and ZJH-TS comparison
-models. The authoritative row-level inventory is `MODEL_MATRIX.csv`.
+This directory contains the zero-shot and comparison-model report-generation code for SMU-HMC,
+KMVE, and ZJH-TS. The model-dataset execution matrix is provided in `MODEL_MATRIX.csv`.
 
-## Model coverage
+## Evaluated models
 
-| Model | SMU-HMC | KMVE | ZJH-TS |
-|---|---|---|---|
-| GPT-4o | Poe | Poe | Poe |
-| GPT-5 | Poe | Poe | Poe |
-| Gemini 2.5 Pro | Poe | Poe | Poe |
-| Qwen3.5 Plus | Poe | Poe | Poe, final rerun02 |
-| Claude Sonnet 4.6 | Poe | Poe | Poe |
-| LLaVA-Med | Local | Local | Local |
-| MedGemma | Local | Local | Local |
-| KMVE | Local | Not evaluated | Local |
-
-SMU-HMC and ZJH-TS have eight comparison models. KMVE has seven because the KMVE method is not
-compared with itself. Local Qwen3.5-27B is intentionally absent: the final Qwen rows use Poe
-`qwen3.5-397b-a17b`.
+- GPT-4o
+- GPT-5
+- Gemini 2.5 Pro
+- Qwen3.5 Plus
+- Claude Sonnet 4.6
+- LLaVA-Med
+- MedGemma
+- KMVE
 
 ## Poe models
 
@@ -28,45 +22,34 @@ The portable entrypoint is:
 python -m experiments.cli zeroshot-poe --help
 ```
 
-Final model keys and Poe bot names:
+The runner applies the dataset-specific image-selection policy:
 
-```text
-gpt-4o                 -> GPT-4o
-gpt-5                  -> gpt-5-chat
-gemini-2.5-pro         -> Gemini-2.5-Pro
-qwen3.5-397b-a17b      -> qwen3.5-397b-a17b
-claude-sonnet-4.6      -> Claude-Sonnet-4.6
-```
-
-The runner automatically preserves the finalized dataset policy:
-
-- SMU-HMC: frozen full-report prompt, random five images, seed 42.
-- KMVE: frozen findings-only prompt, first 15 available images.
+- SMU-HMC: full-report prompt, random five images, seed 42.
+- KMVE: findings-only prompt, first 15 available images.
 - ZJH-TS: SMU-HMC full-report prompt, random five images, seed 42.
-- Historical transport: Poe protocol for GPT/Gemini/Qwen; OpenAI-compatible Poe endpoint for Claude.
+- Poe protocol for GPT/Gemini/Qwen; OpenAI-compatible Poe endpoint for Claude.
 - Gemini: `thinking_budget=0`; Claude: `reasoning_effort=none`.
-- Historical throughput defaults: 20 concurrent requests and 150 requests/minute.
+- Default throughput: 20 concurrent requests and 150 requests/minute.
 
 Example for ZJH-TS Qwen:
 
 ```bash
 export POE_API_KEY='...'
 
-python -m experiments.zeroshot.rebase_center353_manifest \
+python -m experiments.zeroshot.prepare_zjh_ts_manifest \
   --input /path/to/ThyroidOpenDB/MedXAgentDatasets/ZJH-TS/test_150cases_manifest.csv \
   --image-root /path/to/extracted/ZJH-TS \
-  --output experiments/outputs/manifests/zjh_ts_150_rebased.csv
+  --output experiments/outputs/prepared_inputs/zjh_ts_manifest.csv
 
 python -m experiments.cli zeroshot-poe \
-  --dataset center353 \
-  --manifest experiments/outputs/manifests/zjh_ts_150_rebased.csv \
+  --dataset zjh_ts \
+  --manifest experiments/outputs/prepared_inputs/zjh_ts_manifest.csv \
   --model-key qwen3.5-397b-a17b \
   --seed 42 \
   --output experiments/outputs/zeroshot/zjh_ts_qwen.json
 ```
 
-Run once per model key. A provider bot name can be overridden with `--model`. The final ZJH-TS
-Qwen paper row uses the archived rerun02 output, not a fresh API run.
+Run once per model key. A provider bot name can be overridden with `--model`.
 
 ## LLaVA-Med
 
@@ -101,21 +84,21 @@ bash experiments/scripts/05_zeroshot_llavamed.sh
 Dataset-specific Python entries are:
 
 ```text
-local_models/llavamed/run_zeroshot_llavamed.py
-local_models/llavamed/run_zeroshot_llavamed_usdata.py
-local_models/llavamed/run_zeroshot_llavamed_center353.py
+local_models/llavamed/run_zeroshot_llavamed_smu_hmc.py
+local_models/llavamed/run_zeroshot_llavamed_kmve.py
+local_models/llavamed/run_zeroshot_llavamed_zjh_ts.py
 ```
 
 Examples:
 
 ```bash
-python -m experiments.zeroshot.local_models.llavamed.run_zeroshot_llavamed \
+python -m experiments.zeroshot.local_models.llavamed.run_zeroshot_llavamed_smu_hmc \
   --test-set /path/to/test_set_single.json \
-  --data-root /path/to/ReportData_ROI \
+  --data-root /path/to/extracted/SMU-HMC \
   --model-path /path/to/llava-med-v1.5-mistral-7b \
   --output experiments/outputs/zeroshot/smu_hmc_llavamed.json
 
-python -m experiments.zeroshot.local_models.llavamed.run_zeroshot_llavamed_usdata \
+python -m experiments.zeroshot.local_models.llavamed.run_zeroshot_llavamed_kmve \
   --test-set /path/to/new_Thyroid2.json \
   --image-root /path/to/Thyroid_report \
   --model-path /path/to/llava-med-v1.5-mistral-7b \
@@ -138,17 +121,17 @@ python -m experiments.zeroshot.local_models.llavamed.translate_reports_to_cn \
 Final dataset-specific entries:
 
 ```text
-local_models/medgemma/run_zeroshot_medgemma.py
-local_models/medgemma/run_zeroshot_usdata.py
-local_models/medgemma/run_zeroshot_medgemma_center353.py
+local_models/medgemma/run_zeroshot_medgemma_smu_hmc.py
+local_models/medgemma/run_zeroshot_medgemma_kmve.py
+local_models/medgemma/run_zeroshot_medgemma_zjh_ts.py
 ```
 
 Example:
 
 ```bash
-python -m experiments.zeroshot.local_models.medgemma.run_zeroshot_medgemma \
+python -m experiments.zeroshot.local_models.medgemma.run_zeroshot_medgemma_smu_hmc \
   --test-set /path/to/test_set_single.json \
-  --data-root /path/to/ReportData_ROI \
+  --data-root /path/to/extracted/SMU-HMC \
   --model-path /path/to/medgemma-1.5-4b-it \
   --output experiments/outputs/zeroshot/smu_hmc_medgemma.json
 ```
@@ -173,20 +156,19 @@ python -m experiments.zeroshot.local_models.kmve.run_kmve_on_smu_hmc \
   --technical-words /path/to/key_technical_words.txt \
   --annotation "$KMVE_ANNOTATION" \
   --test-set /path/to/test_set_single.json \
-  --image-root /path/to/ReportData_ROI \
+  --image-root /path/to/extracted/SMU-HMC \
   --max-cases 2 \
   --output experiments/outputs/zeroshot/smu_hmc_kmve.json
 
 python -m experiments.zeroshot.local_models.kmve.run_kmve_on_zjh_ts \
   --technical-words /path/to/key_technical_words.txt \
   --annotation "$KMVE_ANNOTATION" \
-  --manifest /path/to/rebased_center353_manifest.csv \
-  --report-ids experiments/manifests/zjh_ts_150_report_ids.txt \
+  --manifest /path/to/prepared_zjh_ts_manifest.csv \
   --max-cases 2 \
   --output experiments/outputs/zeroshot/zjh_ts_kmve.json
 ```
 
-## Validation
+## Matrix check
 
 ```bash
 python -m experiments.zeroshot.matrix
@@ -198,6 +180,6 @@ exists in the release.
 Dataset migration helpers are also included:
 
 ```bash
-python -m experiments.zeroshot.pack_inhouse_test_cases --help
-python -m experiments.zeroshot.rebase_center353_manifest --help
+python -m experiments.zeroshot.pack_smu_hmc_test_cases --help
+python -m experiments.zeroshot.prepare_zjh_ts_manifest --help
 ```

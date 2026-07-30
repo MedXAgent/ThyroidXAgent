@@ -13,7 +13,7 @@ from .common import build_transform, generate_report, load_runtime, select_and_p
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run the KMVE model on Center353/ZJH-TS.")
+    parser = argparse.ArgumentParser(description="Run the KMVE model on ZJH-TS.")
     parser.add_argument("--kmve-code-root", default=os.environ.get("KMVE_CODE_ROOT", ""))
     parser.add_argument("--model-path", default=os.environ.get("KMVE_MODEL_PATH", ""))
     parser.add_argument("--technical-words", required=True)
@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Checkpoint-matched tokenizer annotation, typically new_thyroid_kmve.json (not new_Thyroid2.json).",
     )
-    parser.add_argument("--manifest", required=True, help="Rebased Center353 manifest with raw_image_paths.")
+    parser.add_argument("--manifest", required=True, help="Prepared ZJH-TS manifest with raw_image_paths.")
     parser.add_argument("--report-ids", default="", help="Optional fixed 150-report ID list for ZJH-TS.")
     parser.add_argument("--output", default="generated_reports_kmve_zjh_ts.json")
     parser.add_argument("--device", default="cuda")

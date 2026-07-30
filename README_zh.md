@@ -102,25 +102,31 @@ cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 | 变量 | 内容 |
 |---|---|
 | `DATASET_ROOT` | 下载后的 ThyroidOpenDB 仓库目录 |
-| `INHOUSE_DATA_ROOT` | 解压后的 SMU-HMC 目录，内部包含 `Batch*` |
+| `SMU_HMC_DATA_ROOT` | 解压后的 SMU-HMC 目录，内部包含 `Batch*` |
 | `KMVE_DATA_ROOT` | 解压后的 KMVE 目录，内部包含 `new_Thyroid2.json` 和 `Thyroid_report/` |
-| `CENTER353_IMAGE_ROOT` | 解压后的 ZJH-TS 目录，内部包含 `Case_*/Report_*` |
+| `ZJH_TS_IMAGE_ROOT` | 解压后的 ZJH-TS 目录，内部包含 `Case_*/Report_*` |
 | `OUTPUT_ROOT` | 新实验输出目录 |
 | `PYTHON_BIN` | `thyroid_agent` 环境的 Python |
-| `PHASE1_GPU` | 医学工具使用的 GPU |
+| `REPORT_GENERATION_GPU` | Agent 医学工具执行使用的 GPU |
 | `GPT_OSS_TRANSFORMERS_MODEL` | 本地 GPT-OSS-20B 权重目录 |
 | `MEDGEMMA_MODEL` | MedGemma 权重目录 |
 | `KMVE_CODE_ROOT` | KMVE_RG 源码目录 |
 | `POE_API_KEY` | Poe zero-shot 与默认 ThyClin 使用的 API key |
 
-检查代码、模型路径、报告模板、模型矩阵和发布表格：
+检查运行环境、模型路径、报告模板和 zero-shot 模型矩阵：
 
 ```bash
 bash experiments/scripts/00_verify_release.sh
 ```
 
-以下两个入口都会完成“原始图像 → Phase 1 → 最终报告”，并保留评价和工具消融所需的
-Phase 1 contexts：
+以下两个入口都会完成完整报告生成流程：
+
+```text
+超声图像 -> Agent 医学工具调用 -> 结构化诊断证据
+         -> 模板检索与填充 -> 最终报告
+```
+
+结构化诊断证据会被保留，用于后续评价和工具消融。
 
 推荐使用进程内 Transformers GPT-OSS：
 
@@ -152,7 +158,6 @@ REPORT_GENERATION_RUNTIME="vllm"
 | `08_nlg_evaluation.sh` | BLEU、METEOR、ROUGE-L 和 Bootstrap 95% CI |
 | `09_thyclin_evaluation.sh` | ThyClin 结构化评价和 Bootstrap 95% CI |
 | `10_tool_ablation.sh` | 工具消融 |
-| `11_verify_tables.sh` | 最终 CSV、TSV 和 Overleaf 表格校验 |
 
 ThyClin 默认使用 Poe GPT-4o-mini。使用本地结构化模型时配置：
 

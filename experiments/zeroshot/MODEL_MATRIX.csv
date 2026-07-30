@@ -1,24 +1,24 @@
 dataset,model,implementation,entry,final_note
-SMU-HMC,GPT-4o,Poe,poe/poe_zeroshot_inhouse.py,Final comparison model
-SMU-HMC,GPT-5,Poe,poe/poe_zeroshot_inhouse.py,Final comparison model
-SMU-HMC,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_inhouse.py,Final comparison model
-SMU-HMC,Qwen3.5 Plus,Poe,poe/poe_zeroshot_inhouse.py,Uses qwen3.5-397b-a17b
-SMU-HMC,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_inhouse.py,Final comparison model
-SMU-HMC,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed.py,Translate output to Chinese
-SMU-HMC,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma.py,Final comparison model
+SMU-HMC,GPT-4o,Poe,poe/poe_zeroshot_smu_hmc.py,Comparison model
+SMU-HMC,GPT-5,Poe,poe/poe_zeroshot_smu_hmc.py,Comparison model
+SMU-HMC,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_smu_hmc.py,Comparison model
+SMU-HMC,Qwen3.5 Plus,Poe,poe/poe_zeroshot_smu_hmc.py,Uses qwen3.5-397b-a17b
+SMU-HMC,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_smu_hmc.py,Comparison model
+SMU-HMC,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_smu_hmc.py,Translate output to Chinese
+SMU-HMC,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_smu_hmc.py,Comparison model
 SMU-HMC,KMVE,Local,local_models/kmve/run_kmve_on_smu_hmc.py,Requires KMVE_RG and checkpoint
 KMVE,GPT-4o,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
 KMVE,GPT-5,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
 KMVE,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
 KMVE,Qwen3.5 Plus,Poe,poe/poe_zeroshot_kmve.py,Uses qwen3.5-397b-a17b
 KMVE,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
-KMVE,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_usdata.py,Translate output to Chinese
-KMVE,MedGemma,Local,local_models/medgemma/run_zeroshot_usdata.py,Final comparison model
-ZJH-TS,GPT-4o,Poe,poe/poe_zeroshot_center353.py,Use fixed 150-report subset for final table
-ZJH-TS,GPT-5,Poe,poe/poe_zeroshot_center353.py,Use fixed 150-report subset for final table
-ZJH-TS,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_center353.py,Use fixed 150-report subset for final table
-ZJH-TS,Qwen3.5 Plus,Poe,poe/poe_zeroshot_center353.py,Final table uses rerun02
-ZJH-TS,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_center353.py,Use fixed 150-report subset for final table
-ZJH-TS,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_center353.py,Translate output to Chinese; use fixed 150-report subset
-ZJH-TS,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_center353.py,Use fixed 150-report subset
+KMVE,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_kmve.py,Translate output to Chinese
+KMVE,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_kmve.py,Comparison model
+ZJH-TS,GPT-4o,Poe,poe/poe_zeroshot_zjh_ts.py,Public 150-case test set
+ZJH-TS,GPT-5,Poe,poe/poe_zeroshot_zjh_ts.py,Public 150-case test set
+ZJH-TS,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_zjh_ts.py,Public 150-case test set
+ZJH-TS,Qwen3.5 Plus,Poe,poe/poe_zeroshot_zjh_ts.py,Uses qwen3.5-397b-a17b
+ZJH-TS,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_zjh_ts.py,Public 150-case test set
+ZJH-TS,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_zjh_ts.py,Translate output to Chinese
+ZJH-TS,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_zjh_ts.py,Public 150-case test set
 ZJH-TS,KMVE,Local,local_models/kmve/run_kmve_on_zjh_ts.py,Requires KMVE_RG and checkpoint

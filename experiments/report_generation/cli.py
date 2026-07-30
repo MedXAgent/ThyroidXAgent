@@ -14,21 +14,27 @@ from thyrgagent.runtime import build_tool_client
 from thyrgagent.tool_clients.tage_config import build_tage_tool_config
 
 from .datasets import (
-    DEFAULT_CENTER353_LOCAL_ROOT,
-    load_center353_cases,
-    load_inhouse_cases,
-    load_usdata_cases,
+    DEFAULT_ZJH_TS_LOCAL_ROOT,
+    load_kmve_cases,
+    load_smu_hmc_cases,
+    load_zjh_ts_cases,
 )
 from .runner import BatchExperimentRunner, ExperimentRunConfig
 from .static_controller import StaticControllerToolClient
 from .transformers_client import TransformersExperimentToolClient
 
 
-DATASETS = ("inhouse", "usdata", "center353")
+DATASETS = ("smu_hmc", "kmve", "zjh_ts")
+DATASET_ALIASES = {
+    "smu_hmc": "smu_hmc",
+    "kmve": "kmve",
+    "zjh_ts": "zjh_ts",
+}
 LLM_RUNTIMES = ("openai_compatible", "transformers")
 
 
 def main_for_dataset(dataset: str, argv: list[str] | None = None) -> int:
+    dataset = _normalize_dataset(dataset)
     parser = _dataset_parser(dataset, static=False)
     args = parser.parse_args(argv)
     return _run(args, dataset=dataset, static=False)
@@ -60,15 +66,21 @@ def _dataset_parser(dataset: str, *, static: bool) -> argparse.ArgumentParser:
 def _add_common_arguments(parser: argparse.ArgumentParser, *, static: bool) -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument(
-        "--phase1-contexts-dir",
+        "--structured-evidence-dir",
+        dest="structured_evidence_dir",
         type=Path,
         default=None,
-        help="Optional cache directory used by --resume or --skip-phase1.",
+        help="Optional structured diagnostic evidence cache used by resume or report-only mode.",
     )
     parser.add_argument("--report-template-profile", choices=sorted(PROFILE_DEFINITIONS), default="default")
     parser.add_argument("--max-cases", type=int, default=None)
     parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--skip-phase1", action="store_true")
+    parser.add_argument(
+        "--skip-evidence-generation",
+        dest="skip_evidence_generation",
+        action="store_true",
+        help="Generate reports from cached structured diagnostic evidence without rerunning tools.",
+    )
     parser.add_argument("--fail-fast", action="store_true")
     parser.add_argument("--session-id", default="report-generation-experiment")
     if not static:
@@ -93,29 +105,41 @@ def _add_common_arguments(parser: argparse.ArgumentParser, *, static: bool) -> N
 
 
 def _add_all_dataset_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--inhouse-test-set", type=Path)
-    parser.add_argument("--inhouse-data-root", type=Path)
-    parser.add_argument("--usdata-test-set", type=Path)
-    parser.add_argument("--usdata-data-root", type=Path)
-    parser.add_argument("--usdata-split", default="test")
-    parser.add_argument("--usdata-label-filter", type=int, nargs="+")
-    parser.add_argument("--center353-manifest", type=Path)
-    parser.add_argument("--center353-local-raw-root", default=DEFAULT_CENTER353_LOCAL_ROOT)
-    parser.add_argument("--center353-server-raw-root")
+    parser.add_argument("--smu-hmc-test-set", dest="smu_hmc_test_set", type=Path)
+    parser.add_argument("--smu-hmc-data-root", dest="smu_hmc_data_root", type=Path)
+    parser.add_argument("--kmve-test-set", dest="kmve_test_set", type=Path)
+    parser.add_argument("--kmve-data-root", dest="kmve_data_root", type=Path)
+    parser.add_argument("--kmve-split", dest="kmve_split", default="test")
+    parser.add_argument(
+        "--kmve-label-filter",
+        dest="kmve_label_filter",
+        type=int,
+        nargs="+",
+    )
+    parser.add_argument("--zjh-ts-manifest", dest="zjh_ts_manifest", type=Path)
+    parser.add_argument(
+        "--zjh-ts-local-raw-root",
+        dest="zjh_ts_local_raw_root",
+        default=DEFAULT_ZJH_TS_LOCAL_ROOT,
+    )
+    parser.add_argument(
+        "--zjh-ts-server-raw-root",
+        dest="zjh_ts_server_raw_root",
+    )
 
 
 def _add_dataset_arguments(parser: argparse.ArgumentParser, dataset: str, *, required: bool) -> None:
-    if dataset == "inhouse":
+    if dataset == "smu_hmc":
         parser.add_argument("--test-set", type=Path, required=required)
         parser.add_argument("--data-root", type=Path, required=required)
-    elif dataset == "usdata":
+    elif dataset == "kmve":
         parser.add_argument("--test-set", type=Path, required=required)
         parser.add_argument("--data-root", type=Path, required=required)
         parser.add_argument("--split", default="test")
         parser.add_argument("--label-filter", type=int, nargs="+")
-    elif dataset == "center353":
+    elif dataset == "zjh_ts":
         parser.add_argument("--manifest", type=Path, required=required)
-        parser.add_argument("--local-raw-root", default=DEFAULT_CENTER353_LOCAL_ROOT)
+        parser.add_argument("--local-raw-root", default=DEFAULT_ZJH_TS_LOCAL_ROOT)
         parser.add_argument("--server-raw-root")
     else:
         raise ValueError(f"unsupported dataset: {dataset}")
@@ -159,7 +183,7 @@ def _run(args: argparse.Namespace, *, dataset: str, static: bool) -> int:
     config = ExperimentRunConfig(
         dataset=dataset,
         output_dir=args.output_dir,
-        phase1_contexts_dir=args.phase1_contexts_dir,
+        structured_evidence_dir=args.structured_evidence_dir,
         report_template_profile=args.report_template_profile,
         session_id=args.session_id,
         controller_mode=controller_mode,
@@ -167,7 +191,7 @@ def _run(args: argparse.Namespace, *, dataset: str, static: bool) -> int:
         llm_model=llm_model,
         llm_runtime="none" if static else llm_runtime,
         resume=args.resume,
-        skip_phase1=args.skip_phase1,
+        skip_evidence_generation=args.skip_evidence_generation,
         fail_fast=args.fail_fast,
     )
     result = BatchExperimentRunner(tools, config).run(cases)
@@ -203,36 +227,36 @@ def _set_llm_backend(value: str) -> None:
 
 def _load_cases(args: argparse.Namespace, dataset: str, *, static: bool):
     if static:
-        if dataset == "inhouse":
-            _require(args.inhouse_test_set, "--inhouse-test-set")
-            _require(args.inhouse_data_root, "--inhouse-data-root")
-            return load_inhouse_cases(args.inhouse_test_set, args.inhouse_data_root)
-        if dataset == "usdata":
-            _require(args.usdata_test_set, "--usdata-test-set")
-            _require(args.usdata_data_root, "--usdata-data-root")
-            return load_usdata_cases(
-                args.usdata_test_set,
-                args.usdata_data_root,
-                split=args.usdata_split,
-                label_filter=args.usdata_label_filter,
+        if dataset == "smu_hmc":
+            _require(args.smu_hmc_test_set, "--smu-hmc-test-set")
+            _require(args.smu_hmc_data_root, "--smu-hmc-data-root")
+            return load_smu_hmc_cases(args.smu_hmc_test_set, args.smu_hmc_data_root)
+        if dataset == "kmve":
+            _require(args.kmve_test_set, "--kmve-test-set")
+            _require(args.kmve_data_root, "--kmve-data-root")
+            return load_kmve_cases(
+                args.kmve_test_set,
+                args.kmve_data_root,
+                split=args.kmve_split,
+                label_filter=args.kmve_label_filter,
             )
-        _require(args.center353_manifest, "--center353-manifest")
-        return load_center353_cases(
-            args.center353_manifest,
-            local_raw_root=args.center353_local_raw_root,
-            server_raw_root=args.center353_server_raw_root,
+        _require(args.zjh_ts_manifest, "--zjh-ts-manifest")
+        return load_zjh_ts_cases(
+            args.zjh_ts_manifest,
+            local_raw_root=args.zjh_ts_local_raw_root,
+            server_raw_root=args.zjh_ts_server_raw_root,
         )
 
-    if dataset == "inhouse":
-        return load_inhouse_cases(args.test_set, args.data_root)
-    if dataset == "usdata":
-        return load_usdata_cases(
+    if dataset == "smu_hmc":
+        return load_smu_hmc_cases(args.test_set, args.data_root)
+    if dataset == "kmve":
+        return load_kmve_cases(
             args.test_set,
             args.data_root,
             split=args.split,
             label_filter=args.label_filter,
         )
-    return load_center353_cases(
+    return load_zjh_ts_cases(
         args.manifest,
         local_raw_root=args.local_raw_root,
         server_raw_root=args.server_raw_root,
@@ -242,3 +266,10 @@ def _load_cases(args: argparse.Namespace, dataset: str, *, static: bool):
 def _require(value, option: str) -> None:
     if value is None:
         raise SystemExit(f"{option} is required for the selected dataset")
+
+
+def _normalize_dataset(dataset: str) -> str:
+    normalized = DATASET_ALIASES.get(str(dataset).strip().lower())
+    if normalized is None:
+        raise ValueError(f"unsupported dataset: {dataset}")
+    return normalized

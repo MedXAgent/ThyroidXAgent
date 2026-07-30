@@ -1,4 +1,4 @@
-"""Shared dataset binding for the historical zero-shot entry names."""
+"""Shared dataset binding for the zero-shot entrypoints."""
 
 from __future__ import annotations
 

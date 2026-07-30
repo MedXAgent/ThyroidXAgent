@@ -18,51 +18,36 @@ class DatasetSpec:
     key: str
     label: str
     expected_count: int
-    phase1_contexts: str
+    structured_evidence: str
     report_profile: str
-    selected_ids: str | None = None
 
 
 DATASET_SPECS: dict[str, DatasetSpec] = {
-    "inhouse": DatasetSpec(
-        key="inhouse",
+    "smu_hmc": DatasetSpec(
+        key="smu_hmc",
         label="SMU-HMC",
         expected_count=400,
-        phase1_contexts="inputs/phase1_contexts/inhouse",
+        structured_evidence="inputs/structured_diagnostic_evidence/smu_hmc",
         report_profile="default",
     ),
     "kmve": DatasetSpec(
         key="kmve",
         label="KMVE",
         expected_count=492,
-        phase1_contexts="inputs/phase1_contexts/kmve",
+        structured_evidence="inputs/structured_diagnostic_evidence/kmve",
         report_profile="KMVE",
-    ),
-    "center353": DatasetSpec(
-        key="center353",
-        label="ZJH-TS-159",
-        expected_count=159,
-        phase1_contexts="inputs/phase1_contexts/center353",
-        report_profile="default",
     ),
     "zjh_ts": DatasetSpec(
         key="zjh_ts",
         label="ZJH-TS",
         expected_count=150,
-        phase1_contexts="inputs/phase1_contexts/center353",
+        structured_evidence="inputs/structured_diagnostic_evidence/zjh_ts",
         report_profile="default",
-        selected_ids="manifests/zjh_ts_150_report_ids.txt",
     ),
 }
 
 DATASET_ALIASES = {
-    "smu-hmc": "inhouse",
-    "smu_hmc": "inhouse",
-    "in-house": "inhouse",
-    "center353_159": "center353",
-    "center353-159": "center353",
-    "center353_150": "zjh_ts",
-    "center353-150": "zjh_ts",
+    "smu-hmc": "smu_hmc",
     "zjh-ts": "zjh_ts",
 }
 
@@ -83,21 +68,14 @@ class ReproductionConfig:
             choices = ", ".join(DATASET_SPECS)
             raise ValueError(f"unknown dataset {key!r}; choices: {choices}") from exc
 
-    def private_path(self, relative: str | Path) -> Path:
+    def data_path(self, relative: str | Path) -> Path:
         return _resolve_relative(self.data_root, relative)
-
-    def public_path(self, relative: str | Path) -> Path:
-        return _resolve_relative(self.experiments_root, relative)
 
     def output_path(self, relative: str | Path) -> Path:
         return _resolve_relative(self.output_root, relative)
 
-    def phase1_dir(self, key: str) -> Path:
-        return self.private_path(self.dataset(key).phase1_contexts)
-
-    def selected_ids_path(self, key: str) -> Path | None:
-        relative = self.dataset(key).selected_ids
-        return self.public_path(relative) if relative else None
+    def structured_evidence_dir(self, key: str) -> Path:
+        return self.data_path(self.dataset(key).structured_evidence)
 
 
 def load_reproduction_config(path: str | Path | None = None) -> ReproductionConfig:
@@ -114,7 +92,7 @@ def load_reproduction_config(path: str | Path | None = None) -> ReproductionConf
     output_value = payload.get("output_root") or os.environ.get("THYRG_EXPERIMENT_OUTPUT_ROOT")
 
     data_root = _resolve_config_path(
-        data_value or PROJECT_ROOT / "private_repro",
+        data_value or EXPERIMENTS_ROOT / "inputs",
         base=config_path.parent if config_path else PROJECT_ROOT,
     )
     output_root = _resolve_config_path(

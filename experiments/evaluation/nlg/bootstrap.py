@@ -1,4 +1,4 @@
-"""Bootstrap archived NLG per-case scores without rerunning pycocoevalcap."""
+"""Bootstrap existing NLG per-case scores without rerunning pycocoevalcap."""
 
 from __future__ import annotations
 

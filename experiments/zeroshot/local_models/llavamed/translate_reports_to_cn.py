@@ -6,7 +6,7 @@
 
 用法:
     python translate_reports_to_cn.py
-    python translate_reports_to_cn.py --input generated_reports_llavamed_zeroshot_usdata.json --output generated_reports_llavamed_zeroshot_usdata_cn.json
+    python translate_reports_to_cn.py --input generated_reports_llavamed_zeroshot_kmve.json --output generated_reports_llavamed_zeroshot_kmve_cn.json
 """
 
 import json

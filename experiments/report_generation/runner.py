@@ -1,4 +1,4 @@
-"""Shared two-phase runner for released report-generation experiments."""
+"""Shared runner for agent evidence extraction and final report generation."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from .datasets import ExperimentCase
 class ExperimentRunConfig:
     dataset: str
     output_dir: Path
-    phase1_contexts_dir: Path | None = None
+    structured_evidence_dir: Path | None = None
     report_template_profile: str = "default"
     session_id: str = "report-generation-experiment"
     controller_mode: str = "llm_planner_react_executor"
@@ -31,21 +31,21 @@ class ExperimentRunConfig:
     llm_model: str = ""
     llm_runtime: str = "openai_compatible"
     resume: bool = False
-    skip_phase1: bool = False
+    skip_evidence_generation: bool = False
     fail_fast: bool = False
 
 
 class BatchExperimentRunner:
-    """Run preprocessing/execution once, cache contexts, then generate reports."""
+    """Run medical tools once, cache structured evidence, then generate reports."""
 
     def __init__(self, tool_client: Any, config: ExperimentRunConfig):
         self.tools = tool_client
         self.config = config
         self.output_dir = Path(config.output_dir).resolve()
-        self.contexts_dir = self.output_dir / "phase1_contexts"
+        self.contexts_dir = self.output_dir / "structured_diagnostic_evidence"
         self.contexts_source_dir = (
-            Path(config.phase1_contexts_dir).resolve()
-            if config.phase1_contexts_dir is not None
+            Path(config.structured_evidence_dir).resolve()
+            if config.structured_evidence_dir is not None
             else self.contexts_dir
         )
         self.progress_path = self.output_dir / "progress.log"
@@ -56,29 +56,29 @@ class BatchExperimentRunner:
         self.contexts_dir.mkdir(parents=True, exist_ok=True)
         self._log(f"start dataset={self.config.dataset} cases={len(selected)}")
 
-        needs_phase1 = self._needs_phase1(selected)
-        prepare_phase1 = getattr(self.tools, "prepare_phase1", None)
-        finish_phase1 = getattr(self.tools, "finish_phase1", None)
-        if needs_phase1 and callable(prepare_phase1):
-            self._log("preparing shared Phase 1 LLM runtime")
-            prepare_phase1()
+        needs_evidence = self._needs_evidence(selected)
+        prepare_structured_evidence = getattr(self.tools, "prepare_structured_evidence", None)
+        finish_structured_evidence = getattr(self.tools, "finish_structured_evidence", None)
+        if needs_evidence and callable(prepare_structured_evidence):
+            self._log("preparing shared LLM runtime for structured evidence generation")
+            prepare_structured_evidence()
         try:
-            contexts, phase1_failures = self._run_phase1(selected)
+            contexts, evidence_failures = self._run_evidence(selected)
         finally:
-            if needs_phase1 and callable(finish_phase1):
-                self._log("releasing shared Phase 1 LLM runtime")
-                finish_phase1()
-        results = self._run_phase2(selected, contexts)
-        payload = self._write_outputs(selected, contexts, phase1_failures, results)
+            if needs_evidence and callable(finish_structured_evidence):
+                self._log("releasing shared structured-evidence LLM runtime")
+                finish_structured_evidence()
+        results = self._generate_reports(selected, contexts)
+        payload = self._write_outputs(selected, contexts, evidence_failures, results)
         self._log(
             "finished "
             f"success={payload['successful_cases']} failed={payload['failed_cases']} "
-            f"phase1_failed={len(phase1_failures)}"
+            f"evidence_failed={len(evidence_failures)}"
         )
         return payload
 
-    def _needs_phase1(self, cases: list[ExperimentCase]) -> bool:
-        if self.config.skip_phase1:
+    def _needs_evidence(self, cases: list[ExperimentCase]) -> bool:
+        if self.config.skip_evidence_generation:
             return False
         return any(
             not (
@@ -88,7 +88,7 @@ class BatchExperimentRunner:
             for case in cases
         )
 
-    def _run_phase1(
+    def _run_evidence(
         self,
         cases: list[ExperimentCase],
     ) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]]]:
@@ -98,14 +98,14 @@ class BatchExperimentRunner:
         for index, case in enumerate(cases, start=1):
             source_path = self._context_path(case.case_id, source=True)
             output_path = self._context_path(case.case_id)
-            if (self.config.resume or self.config.skip_phase1) and source_path.is_file():
+            if (self.config.resume or self.config.skip_evidence_generation) and source_path.is_file():
                 contexts[case.case_id] = _read_json(source_path)
-                self._log(f"phase1 {index}/{len(cases)} {case.case_id} cached")
+                self._log(f"evidence {index}/{len(cases)} {case.case_id} cached")
                 continue
-            if self.config.skip_phase1:
+            if self.config.skip_evidence_generation:
                 message = f"cached context not found: {source_path}"
-                failures.append({"case_id": case.case_id, "phase": "phase1", "error": message})
-                self._log(f"phase1 {index}/{len(cases)} {case.case_id} missing-cache")
+                failures.append({"case_id": case.case_id, "phase": "structured_evidence", "error": message})
+                self._log(f"evidence {index}/{len(cases)} {case.case_id} missing-cache")
                 if self.config.fail_fast:
                     raise FileNotFoundError(message)
                 continue
@@ -144,21 +144,21 @@ class BatchExperimentRunner:
                     context.setdefault(key, _to_jsonable(value))
                 output_path.write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
                 contexts[case.case_id] = context
-                self._log(f"phase1 {index}/{len(cases)} {case.case_id} ok")
+                self._log(f"evidence {index}/{len(cases)} {case.case_id} ok")
             except Exception as exc:
-                failures.append({"case_id": case.case_id, "phase": "phase1", "error": str(exc)})
-                self._log(f"phase1 {index}/{len(cases)} {case.case_id} error={exc}")
+                failures.append({"case_id": case.case_id, "phase": "structured_evidence", "error": str(exc)})
+                self._log(f"evidence {index}/{len(cases)} {case.case_id} error={exc}")
                 traceback.print_exc()
                 if self.config.fail_fast:
                     raise
 
-        (self.output_dir / "phase1_failures.json").write_text(
+        (self.output_dir / "structured_evidence_failures.json").write_text(
             json.dumps(failures, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
         return contexts, failures
 
-    def _run_phase2(
+    def _generate_reports(
         self,
         cases: list[ExperimentCase],
         contexts: dict[str, dict[str, Any]],
@@ -193,7 +193,7 @@ class BatchExperimentRunner:
                         **_result_metadata(case.metadata),
                     }
                 )
-                self._log(f"phase2 {index}/{len(contexts)} {case_id} ok")
+                self._log(f"report {index}/{len(contexts)} {case_id} ok")
             except Exception as exc:
                 results.append(
                     {
@@ -214,7 +214,7 @@ class BatchExperimentRunner:
                         **_result_metadata(case.metadata),
                     }
                 )
-                self._log(f"phase2 {index}/{len(contexts)} {case_id} error={exc}")
+                self._log(f"report {index}/{len(contexts)} {case_id} error={exc}")
                 traceback.print_exc()
                 if self.config.fail_fast:
                     raise
@@ -224,7 +224,7 @@ class BatchExperimentRunner:
         self,
         cases: list[ExperimentCase],
         contexts: dict[str, dict[str, Any]],
-        phase1_failures: list[dict[str, str]],
+        evidence_failures: list[dict[str, str]],
         results: list[dict[str, Any]],
     ) -> dict[str, Any]:
         successful = sum(1 for item in results if item.get("success"))
@@ -238,11 +238,11 @@ class BatchExperimentRunner:
             "llm_runtime": self.config.llm_runtime,
             "report_template_profile": self.config.report_template_profile,
             "total_cases": len(cases),
-            "phase1_successful_cases": len(contexts),
-            "phase1_failed_cases": len(phase1_failures),
+            "structured_evidence_successful_cases": len(contexts),
+            "structured_evidence_failed_cases": len(evidence_failures),
             "successful_cases": successful,
-            "failed_cases": len(results) - successful + len(phase1_failures),
-            "failure_summary": summarize_failures(results, contexts, phase1_failures),
+            "failed_cases": len(results) - successful + len(evidence_failures),
+            "failure_summary": summarize_failures(results, contexts, evidence_failures),
             "results": results,
         }
         static = self.config.controller_mode == "rule_planner_static_executor"
@@ -277,8 +277,8 @@ class BatchExperimentRunner:
         summary = {key: value for key, value in batch_payload.items() if key != "results"}
         summary["batch_results"] = str(batch_path)
         summary["generated_reports"] = str(generated_path)
-        summary["phase1_contexts"] = str(self.contexts_dir)
-        summary["phase1_contexts_source"] = str(self.contexts_source_dir)
+        summary["structured_diagnostic_evidence"] = str(self.contexts_dir)
+        summary["structured_diagnostic_evidence_source"] = str(self.contexts_source_dir)
         (self.output_dir / "run_summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2),
             encoding="utf-8",
@@ -334,7 +334,7 @@ def collect_tool_status(context: dict[str, Any]) -> dict[str, Any]:
 def summarize_failures(
     results: list[dict[str, Any]],
     contexts: dict[str, dict[str, Any]],
-    phase1_failures: list[dict[str, str]],
+    evidence_failures: list[dict[str, str]],
 ) -> dict[str, Any]:
     tool_failed_cases = []
     error_counts: Counter[str] = Counter()
@@ -346,8 +346,8 @@ def summarize_failures(
             tool_failed_cases.append(case_id)
             error_counts.update(status["errors"])
     return {
-        "phase1_failures": phase1_failures,
-        "phase2_failed_case_ids": [item["case_id"] for item in results if not item.get("success")],
+        "evidence_failures": evidence_failures,
+        "report_failed_case_ids": [item["case_id"] for item in results if not item.get("success")],
         "tool_failed_case_ids": tool_failed_cases,
         "planned_tool_counts": dict(planned_counts),
         "tool_error_counts": dict(error_counts),

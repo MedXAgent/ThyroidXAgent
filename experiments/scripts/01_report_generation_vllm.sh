@@ -29,7 +29,7 @@ run_dataset() {
   shift 3
   local out="${runtime_root}/${dataset}"
   run_cmd mkdir -p "${out}"
-  run_cmd env CUDA_VISIBLE_DEVICES="${PHASE1_GPU}" "${PYTHON_BIN}" -m "${module}" \
+  run_cmd env CUDA_VISIBLE_DEVICES="${REPORT_GENERATION_GPU}" "${PYTHON_BIN}" -m "${module}" \
     --tool-backend local \
     --llm-runtime openai_compatible \
     --report-template-profile "${profile}" \
@@ -39,34 +39,27 @@ run_dataset() {
     "${LIMIT_ARGS[@]}" \
     "$@"
 
-  if [[ "${PHASE1_COMPARE:-1}" == "1" ]]; then
-    run_cmd "${PYTHON_BIN}" -m experiments.report_generation.compare_phase1 \
-      --reference-dir "${EXPERIMENT_DATA_ROOT}/inputs/phase1_contexts/${dataset}" \
-      --candidate-dir "${out}/phase1_contexts" \
-      "${LIMIT_ARGS[@]}" \
-      --output "${out}/phase1_comparison.json"
-  fi
 }
 
-if dataset_enabled inhouse "${PHASE1_DATASETS}"; then
-  require_file "${INHOUSE_TEST_SET}"
-  require_dir "${INHOUSE_DATA_ROOT}"
-  run_dataset inhouse experiments.report_generation.run_inhouse default \
-    --test-set "${INHOUSE_TEST_SET}" --data-root "${INHOUSE_DATA_ROOT}"
+if dataset_enabled smu_hmc "${REPORT_GENERATION_DATASETS}"; then
+  require_file "${SMU_HMC_TEST_SET}"
+  require_dir "${SMU_HMC_DATA_ROOT}"
+  run_dataset smu_hmc experiments.report_generation.run_smu_hmc default \
+    --test-set "${SMU_HMC_TEST_SET}" --data-root "${SMU_HMC_DATA_ROOT}"
 fi
 
-if dataset_enabled kmve "${PHASE1_DATASETS}"; then
+if dataset_enabled kmve "${REPORT_GENERATION_DATASETS}"; then
   require_file "${KMVE_TEST_SET}"
   require_dir "${KMVE_DATA_ROOT}"
-  run_dataset kmve experiments.report_generation.run_usdata KMVE \
+  run_dataset kmve experiments.report_generation.run_kmve KMVE \
     --test-set "${KMVE_TEST_SET}" --data-root "${KMVE_DATA_ROOT}" --split test
 fi
 
-if dataset_enabled center353 "${PHASE1_DATASETS}"; then
-  ensure_center353_manifest
-  run_dataset center353 experiments.report_generation.run_center353 default \
-    --manifest "${CENTER353_MANIFEST_REBASED}"
+if dataset_enabled zjh_ts "${REPORT_GENERATION_DATASETS}"; then
+  ensure_zjh_ts_manifest
+  run_dataset zjh_ts experiments.report_generation.run_zjh_ts default \
+    --manifest "${ZJH_TS_MANIFEST_PREPARED}"
 fi
 
 log "vLLM report-generation experiment complete"
-echo "Phase 1 contexts and final reports are under: ${runtime_root}"
+echo "Structured diagnostic evidence and final reports are under: ${runtime_root}"

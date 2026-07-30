@@ -1,10 +1,16 @@
 # Report Template Profiles
 
-This directory contains frozen, selectable phase-to-report generators.
+This directory contains the selectable template-retrieval profiles that convert structured
+diagnostic evidence into final thyroid ultrasound reports.
 
-- `default`: default In-house/Center353 profile. It uses `nodule_template_bank_v6.json` and retains `impression_template_bank.json` as the legacy fallback after clause-level impression retrieval.
-- `KMVE`: finalized KMVE profile with its center-specific tokenizer, bank schema, placeholders, and report assembly logic.
+- `default`: report style used for SMU-HMC and ZJH-TS. It retrieves nodule descriptions and
+  impression clauses from the default template banks, with whole-impression retrieval retained as
+  a fallback.
+- `KMVE`: report style used for KMVE, including its tokenizer, bank schema, placeholders, and
+  report-assembly rules.
 
-Do not merge the internal bank schemas or edit the frozen generator files in place. Add new datasets as new profile directories and adapters, then validate them against fixed phase contexts and exact expected reports.
+Each profile keeps its own code and template-bank schema. New reporting styles should be added as
+independent profile directories and adapters, then validated with structured diagnostic evidence
+generated from the corresponding public dataset.
 
-The stable runtime interface is implemented by `thyrgagent.report_profiles.ReportProfileRegistry`.
+The stable runtime interface is `thyrgagent.report_profiles.ReportProfileRegistry`.

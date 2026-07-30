@@ -17,11 +17,6 @@ source "${CONFIG_FILE}"
 
 export PROJECT_ROOT
 export PYTHONPATH="${PROJECT_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
-if [[ -n "${EXPERIMENT_DATA_ROOT:-}" ]]; then
-  export THYRG_EXPERIMENT_DATA_ROOT="${EXPERIMENT_DATA_ROOT}"
-else
-  unset THYRG_EXPERIMENT_DATA_ROOT || true
-fi
 export THYRG_EXPERIMENT_OUTPUT_ROOT="${OUTPUT_ROOT}"
 export THYRG_MODEL_ROOT="${MODEL_ROOT}"
 export THYRG_TAGE_CONFIG_JSON="${AGENT_CONFIG}"
@@ -89,15 +84,15 @@ ensure_output_root() {
   run_cmd mkdir -p "${OUTPUT_ROOT}"
 }
 
-ensure_center353_manifest() {
-  require_file "${CENTER353_MANIFEST_SOURCE}"
-  require_dir "${CENTER353_IMAGE_ROOT}"
-  if [[ "${DRY_RUN}" == "1" || ! -f "${CENTER353_MANIFEST_REBASED}" ]]; then
-    run_cmd mkdir -p "$(dirname "${CENTER353_MANIFEST_REBASED}")"
-    run_cmd "${PYTHON_BIN}" -m experiments.zeroshot.rebase_center353_manifest \
-      --input "${CENTER353_MANIFEST_SOURCE}" \
-      --output "${CENTER353_MANIFEST_REBASED}" \
-      --image-root "${CENTER353_IMAGE_ROOT}"
+ensure_zjh_ts_manifest() {
+  require_file "${ZJH_TS_MANIFEST_SOURCE}"
+  require_dir "${ZJH_TS_IMAGE_ROOT}"
+  if [[ "${DRY_RUN}" == "1" || ! -f "${ZJH_TS_MANIFEST_PREPARED}" ]]; then
+    run_cmd mkdir -p "$(dirname "${ZJH_TS_MANIFEST_PREPARED}")"
+    run_cmd "${PYTHON_BIN}" -m experiments.zeroshot.prepare_zjh_ts_manifest \
+      --input "${ZJH_TS_MANIFEST_SOURCE}" \
+      --output "${ZJH_TS_MANIFEST_PREPARED}" \
+      --image-root "${ZJH_TS_IMAGE_ROOT}"
   fi
 }
 

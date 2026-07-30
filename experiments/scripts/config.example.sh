@@ -16,7 +16,7 @@ MEDGEMMA_PYTHON="python"
 KMVE_PYTHON="python"
 
 # GPU IDs visible to each process.
-PHASE1_GPU="0"
+REPORT_GENERATION_GPU="0"
 LLAVAMED_GPU="0"
 MEDGEMMA_GPU="0"
 KMVE_GPU="0"
@@ -27,17 +27,14 @@ THYCLIN_GPU="0"
 MODEL_ROOT="${PROJECT_ROOT}/model_weights"
 AGENT_CONFIG="${PROJECT_ROOT}/agent_config.json"
 DATASET_ROOT="/path/to/ThyroidOpenDB"
-# Optional article-supplement directory containing frozen historical contexts and outputs.
-# It is not required for raw-data experiment reproduction.
-EXPERIMENT_DATA_ROOT=""
 OUTPUT_ROOT="${PROJECT_ROOT}/experiments/outputs/reproduction"
 HF_HOME="/path/to/hf_cache"
 
 # ---------- Raw datasets ----------
 # Extract the three archives downloaded from ThyroidOpenDB, then set these paths.
 # SMU-HMC: directory containing Batch*/case folders.
-INHOUSE_DATA_ROOT="/path/to/extracted/SMU-HMC"
-INHOUSE_TEST_SET="${DATASET_ROOT}/MedXAgentDatasets/SMU-HMC/test_set_single.json"
+SMU_HMC_DATA_ROOT="/path/to/extracted/SMU-HMC"
+SMU_HMC_TEST_SET="${DATASET_ROOT}/MedXAgentDatasets/SMU-HMC/test_set_single.json"
 
 # KMVE: directory containing new_Thyroid2.json and Thyroid_report/.
 KMVE_DATA_ROOT="/path/to/extracted/KMVE"
@@ -45,11 +42,11 @@ KMVE_TEST_SET="${KMVE_DATA_ROOT}/new_Thyroid2.json"
 KMVE_IMAGE_ROOT="${KMVE_DATA_ROOT}/Thyroid_report"
 
 # ZJH-TS: public fixed 150-case manifest. Scripts derive raw_image_paths from data_dir/Images.
-CENTER353_MANIFEST_SOURCE="${DATASET_ROOT}/MedXAgentDatasets/ZJH-TS/test_150cases_manifest.csv"
-CENTER353_IMAGE_ROOT="/path/to/extracted/ZJH-TS"
-CENTER353_MANIFEST_REBASED="${OUTPUT_ROOT}/manifests/zjh_ts_150_rebased.csv"
+ZJH_TS_MANIFEST_SOURCE="${DATASET_ROOT}/MedXAgentDatasets/ZJH-TS/test_150cases_manifest.csv"
+ZJH_TS_IMAGE_ROOT="/path/to/extracted/ZJH-TS"
+ZJH_TS_MANIFEST_PREPARED="${OUTPUT_ROOT}/prepared_inputs/zjh_ts_manifest.csv"
 
-# ---------- Phase 1 LLM backbones ----------
+# ---------- Agent LLM backbones ----------
 # OpenAI-compatible mode also supports DeepSeek by changing these four values.
 EXPERIMENT_LLM_PROVIDER="openai_compatible"
 EXPERIMENT_LLM_BASE_URL="http://127.0.0.1:8001/v1"
@@ -61,9 +58,7 @@ EXPERIMENT_LLM_TIMEOUT=300
 GPT_OSS_TRANSFORMERS_MODEL="${GPT_OSS_TRANSFORMERS_MODEL:-/path/to/gpt-oss-20b}"
 
 # Dataset sets. Remove names when reproducing only selected cohorts.
-PHASE1_DATASETS="inhouse kmve center353"
-# Set to 1 only when EXPERIMENT_DATA_ROOT contains frozen Phase 1 contexts.
-PHASE1_COMPARE=0
+REPORT_GENERATION_DATASETS="smu_hmc kmve zjh_ts"
 
 # ---------- Zero-shot API models ----------
 POE_API_KEY="${POE_API_KEY:-}"
@@ -91,15 +86,10 @@ KMVE_ANNOTATION="${MODEL_ROOT}/kmve_rag/new_thyroid_kmve.json"
 REPORT_GENERATION_RUNTIME="${REPORT_GENERATION_RUNTIME:-transformers}"
 REPORT_GENERATION_RESULT_ROOT="${OUTPUT_ROOT}/report_generation/${REPORT_GENERATION_RUNTIME}"
 EVAL_MODEL_NAME="ThyroidXAgent"
-NLG_INPUT_INHOUSE="${REPORT_GENERATION_RESULT_ROOT}/inhouse/generated_reports_thyrgagent_inhouse.json"
-NLG_INPUT_KMVE="${REPORT_GENERATION_RESULT_ROOT}/kmve/generated_reports_thyrgagent_usdata.json"
-NLG_INPUT_CENTER353="${REPORT_GENERATION_RESULT_ROOT}/center353/generated_reports_thyrgagent_center353.json"
-NLG_INPUT_ZJH_TS="${REPORT_GENERATION_RESULT_ROOT}/center353/generated_reports_thyrgagent_center353.json"
-NLG_DATASETS="inhouse kmve zjh_ts"
-# Raw-data runs store the SMU-HMC reference report in each generated JSON item.
-# Set to inhouse_csv only with the optional historical reference supplement.
-NLG_INHOUSE_GT_POLICY="${NLG_INHOUSE_GT_POLICY:-embedded}"
-
+NLG_INPUT_SMU_HMC="${REPORT_GENERATION_RESULT_ROOT}/smu_hmc/generated_reports_thyrgagent_smu_hmc.json"
+NLG_INPUT_KMVE="${REPORT_GENERATION_RESULT_ROOT}/kmve/generated_reports_thyrgagent_kmve.json"
+NLG_INPUT_ZJH_TS="${REPORT_GENERATION_RESULT_ROOT}/zjh_ts/generated_reports_thyrgagent_zjh_ts.json"
+NLG_DATASETS="smu_hmc kmve zjh_ts"
 # Fresh ThyClin structuring. Poe GPT-4o-mini remains the default.
 THYCLIN_STRUCTURING_BACKEND="${THYCLIN_STRUCTURING_BACKEND:-poe}"  # poe | local_transformers
 THYCLIN_MODEL="GPT-4o-mini"
@@ -107,11 +97,11 @@ THYCLIN_BASE_URL="https://api.poe.com/v1"
 THYCLIN_LOCAL_MODEL="${THYCLIN_LOCAL_MODEL:-/path/to/Qwen2.5-3B-Instruct}"
 THYCLIN_LOCAL_MAX_NEW_TOKENS=2048
 THYCLIN_LOCAL_DEVICE_MAP="auto"
-THYCLIN_DATASETS="inhouse kmve zjh_ts"
+THYCLIN_DATASETS="smu_hmc kmve zjh_ts"
 THYCLIN_MAX_CONCURRENT=5
 THYCLIN_REQUESTS_PER_MINUTE=30
 THYCLIN_FORCE_REFRESH=0
 
 # ---------- Ablation and static baseline ----------
-ABLATION_DATASETS="inhouse kmve zjh_ts"
+ABLATION_DATASETS="smu_hmc kmve zjh_ts"
 RUN_STATIC_NLG=1

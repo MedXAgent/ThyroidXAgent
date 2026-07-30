@@ -20,7 +20,6 @@ def evaluate_ablation(
     datasets: list[str],
     configs: list[str],
     bootstrap_samples: int,
-    inhouse_gt_policy: str = "embedded",
 ) -> list[dict[str, Any]]:
     reproduction = load_reproduction_config(config_path)
     source_root = input_root or reproduction.output_path("ablation")
@@ -39,7 +38,6 @@ def evaluate_ablation(
                 dataset=spec.label,
                 model=config_name,
                 output_dir=target_root / spec.key / config_name,
-                gt_policy=inhouse_gt_policy if spec.key == "inhouse" else "embedded",
                 bootstrap_samples=bootstrap_samples,
             )
             summary["dataset_key"] = spec.key
@@ -61,15 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--dataset",
         nargs="+",
-        default=["inhouse", "kmve", "center353", "zjh_ts"],
+        default=["smu_hmc", "kmve", "zjh_ts"],
     )
     parser.add_argument("--configs", nargs="+", default=list(ABLATION_CONFIGS))
     parser.add_argument("--bootstrap-samples", type=int, default=10_000)
-    parser.add_argument(
-        "--inhouse-gt-policy",
-        choices=["embedded", "inhouse_csv"],
-        default="embedded",
-    )
     return parser
 
 
@@ -82,7 +75,6 @@ def main(argv: list[str] | None = None) -> int:
         datasets=args.dataset,
         configs=args.configs,
         bootstrap_samples=args.bootstrap_samples,
-        inhouse_gt_policy=args.inhouse_gt_policy,
     )
     print(f"evaluated {len(rows)} dataset/config runs")
     return 0

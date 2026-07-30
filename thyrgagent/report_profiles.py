@@ -1,4 +1,4 @@
-"""Pluggable adapters for finalized phase-to-report template profiles."""
+"""Pluggable adapters for structured-evidence-to-report template profiles."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ PROFILE_DEFINITIONS = {
     "default": ReportTemplateProfile(
         name="default",
         label="Default",
-        center_scope="In-house / Center353",
+        center_scope="SMU-HMC / ZJH-TS",
         description="Default findings and impression generation with clause-level impression retrieval.",
         output_style="Structured findings plus ultrasound impression",
     ),
@@ -115,7 +115,7 @@ class _DefaultReportAdapter:
     def __init__(self, root: Path):
         required = _required_files(root.parent, "default")
         _require_files("default", required)
-        self.module = _load_module("thyrg_default", root / "code" / "step8_generate_report_v6.py")
+        self.module = _load_module("thyrg_default", root / "code" / "generate_report.py")
         import jieba
 
         jieba.load_userdict(str(root / "assets" / "key_technical_words.txt"))
@@ -148,20 +148,20 @@ class _KMVEReportAdapter:
         _require_files("KMVE", required)
         code_root = root / "code"
         with _KMVE_IMPORT_LOCK:
-            previous = sys.modules.get("step1_build_template_bank")
-            step1 = _load_module("step1_build_template_bank", code_root / "step1_build_template_bank.py")
-            sys.modules["step1_build_template_bank"] = step1
+            previous = sys.modules.get("build_template_bank")
+            builder = _load_module("build_template_bank", code_root / "build_template_bank.py")
+            sys.modules["build_template_bank"] = builder
             try:
-                self.module = _load_module("thyrg_KMVE", code_root / "step2_generate_report.py")
+                self.module = _load_module("thyrg_KMVE", code_root / "generate_report.py")
             finally:
                 if previous is None:
-                    sys.modules.pop("step1_build_template_bank", None)
+                    sys.modules.pop("build_template_bank", None)
                 else:
-                    sys.modules["step1_build_template_bank"] = previous
-        self.template_bank = _read_json(root / "banks" / "usdata_template_bank.json")
+                    sys.modules["build_template_bank"] = previous
+        self.template_bank = _read_json(root / "banks" / "template_bank.json")
 
     def generate(self, context: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-        report, debug = self.module.build_report_usdata(context, self.template_bank)
+        report, debug = self.module.build_report_kmve(context, self.template_bank)
         return report, debug if isinstance(debug, dict) else {}
 
 
@@ -169,7 +169,7 @@ def _required_files(profile_root: Path, name: str) -> list[Path]:
     root = profile_root / name
     if name == "default":
         return [
-            root / "code" / "step8_generate_report_v6.py",
+            root / "code" / "generate_report.py",
             root / "banks" / "template_bank_v5.json",
             root / "banks" / "nodule_template_bank_v6.json",
             root / "banks" / "impression_template_bank.json",
@@ -178,9 +178,9 @@ def _required_files(profile_root: Path, name: str) -> list[Path]:
         ]
     if name == "KMVE":
         return [
-            root / "code" / "step1_build_template_bank.py",
-            root / "code" / "step2_generate_report.py",
-            root / "banks" / "usdata_template_bank.json",
+            root / "code" / "build_template_bank.py",
+            root / "code" / "generate_report.py",
+            root / "banks" / "template_bank.json",
         ]
     return []
 

@@ -1,8 +1,8 @@
 """
-Qwen3.5 Zero-shot 甲状腺超声报告生成脚本 (ReportData_ROI 数据集)
+Qwen3.5 zero-shot thyroid ultrasound report generation for SMU-HMC.
 
-通过 Poe API 调用 qwen3.5-397b-a17b 进行 zero-shot 超声报告生成。
-数据格式: test_set_single.json + ReportData_ROI (每个病例有 Images/ 子文件夹)
+The source is retained to preserve the finalized prompt used through the Poe API.
+Each case in the SMU-HMC test set contains an Images/ directory.
 
 Usage:
     python run_zeroshot_qwen35.py
@@ -35,9 +35,9 @@ import fastapi_poe as fp
 API_KEY = os.environ.get("POE_API_KEY", "")
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPORT_ROOT = SCRIPT_DIR.parent
-DATA_ROOT = REPORT_ROOT / "InHouse" / "测试数据" / "Report_ROI_testset"
+DATA_ROOT = Path(os.environ.get("SMU_HMC_DATA_ROOT", REPORT_ROOT / "SMU-HMC"))
 TEST_SET_FILE = DATA_ROOT / "test_set_single.json"
-OUTPUT_DIR = REPORT_ROOT / "InHouse"
+OUTPUT_DIR = REPORT_ROOT / "SMU-HMC"
 
 MODEL_REGISTRY = {
     "qwen3.5-397b-a17b": "qwen3.5-397b-a17b",
