@@ -21,10 +21,6 @@ templates, MCP/REST interfaces, and reproducible experiment code.
 git clone https://github.com/MedXAgent/ThyroidXAgent.git
 cd ThyroidXAgent
 
-# Optional on servers with limited home-directory quota.
-export PIP_CACHE_DIR=/path/to/pip-cache
-export XDG_CACHE_HOME=/path/to/cache
-
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .
@@ -45,6 +41,12 @@ cd ..
 
 Download the `model_weights` folder from
 [Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) and place it in the project root:
+
+The repository uses manual access approval. Request access on the model page, then authenticate once:
+
+```bash
+hf auth login
+```
 
 ```bash
 hf download MedXAgent/ThyroidXAgent \
@@ -84,6 +86,8 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 
 Download the complete experiment data from the
 [dataset link](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) and extract it, for example:
+
+The dataset also uses manual access approval. Request access on the dataset page and use the same authenticated Hugging Face account for downloading.
 
 ```text
 /data/ThyroidOpenDB

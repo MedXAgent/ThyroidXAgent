@@ -20,10 +20,6 @@ LangGraph 工作流、医学视觉工具、报告模板、MCP/REST 接口以及�
 git clone https://github.com/MedXAgent/ThyroidXAgent.git
 cd ThyroidXAgent
 
-# HOME 目录配额较小时，可将缓存放到空间充足的磁盘。
-export PIP_CACHE_DIR=/path/to/pip-cache
-export XDG_CACHE_HOME=/path/to/cache
-
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .
@@ -43,6 +39,12 @@ cd ..
 
 从 [Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) 下载
 `model_weights` 文件夹，并放到项目根目录：
+
+该仓库采用人工审批访问。先在模型页面申请访问权限，再登录 Hugging Face：
+
+```bash
+hf auth login
+```
 
 ```bash
 hf download MedXAgent/ThyroidXAgent \
@@ -82,6 +84,8 @@ python -m thyrgagent.gpu_service --check-config
 
 从页面顶部的 [数据集链接](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB)
 下载完整实验数据，并解压到任意目录，例如：
+
+数据集同样采用人工审批访问。请先在数据集页面申请权限，并使用已获批的同一 Hugging Face 账号下载。
 
 ```text
 /data/ThyroidOpenDB
