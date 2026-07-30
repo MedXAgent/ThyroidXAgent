@@ -45,7 +45,7 @@ LLAVAMED_PYTHON="/path/to/condaenv/llava_med/bin/python"
 
 An exported snapshot records an installed state; it does not guarantee that a fresh dependency
 resolver can recreate that state in one transaction. The curated YAML files prioritize installability.
-After recreation, run the repository tests and real-GPU validation cases.
+After recreation, run the release-asset verification and real-GPU validation cases.
 
 YAML syntax, release inventory, and critical-version separation are tested. This development
 container cannot reach the Conda channels, so a complete fresh `conda env create` solve remains a

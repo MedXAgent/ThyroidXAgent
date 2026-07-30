@@ -54,7 +54,7 @@ LLAVAMED_PYTHON="/path/to/condaenv/llava_med/bin/python"
 
 完整导出快照记录的是“服务器当前能运行的安装集合”，不保证 pip 新解析器一次安装即可重建。
 例如主环境中的 AutoGluon 与后装 `timm==1.0.24` 存在声明约束差异。精简 YAML 优先保证可安装；
-复现后仍应运行项目测试与少量真实 GPU 病例。
+复现后仍应运行发布资产校验与少量真实 GPU 病例。
 
 本次已完成 YAML 语法、文件清单和关键版本隔离测试；当前开发容器无法联网求解 Conda channel，
 因此尚未在全新环境中完整执行 `conda env create`。首次创建验收应在实验服务器完成。

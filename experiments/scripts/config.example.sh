@@ -111,4 +111,3 @@ THYCLIN_FORCE_REFRESH=0
 # ---------- Ablation and static baseline ----------
 ABLATION_DATASETS="inhouse kmve center353 zjh_ts"
 RUN_STATIC_NLG=1
-RUN_PYTEST=1

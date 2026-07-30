@@ -177,14 +177,6 @@ THYCLIN_LOCAL_MODEL="/path/to/Qwen2.5-3B-Instruct"
 
 See [the experiment script guide](experiments/scripts/README.md) for script-specific configuration.
 
-## Testing
-
-```bash
-pytest -q
-```
-
-Current regression result: **226 passed**.
-
 ## Documentation
 
 - [Environment configuration](environments/README.md)

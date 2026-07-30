@@ -177,14 +177,6 @@ THYCLIN_LOCAL_MODEL="/path/to/Qwen2.5-3B-Instruct"
 
 完整实验脚本说明见 [实验脚本指南](experiments/scripts/README_zh.md)。
 
-## 测试
-
-```bash
-pytest -q
-```
-
-当前回归结果：**226 passed**。
-
 ## 文档
 
 - [环境配置](environments/README_zh.md)

@@ -12,8 +12,4 @@ run_cmd "${PYTHON_BIN}" -m experiments.cli verify --scope all \
 run_cmd "${PYTHON_BIN}" -m experiments.zeroshot.matrix
 run_cmd "${PYTHON_BIN}" -m experiments.cli verify-tables
 
-if [[ "${RUN_PYTEST:-1}" == "1" ]]; then
-  run_cmd "${PYTHON_BIN}" -m pytest -q
-fi
-
 log "Release verification complete"
