@@ -52,11 +52,14 @@ Example for ZJH-TS Qwen:
 ```bash
 export POE_API_KEY='...'
 
+python -m experiments.zeroshot.rebase_center353_manifest \
+  --input /path/to/ThyroidOpenDB/MedXAgentDatasets/ZJH-TS/test_150cases_manifest.csv \
+  --image-root /path/to/extracted/ZJH-TS \
+  --output experiments/outputs/manifests/zjh_ts_150_rebased.csv
+
 python -m experiments.cli zeroshot-poe \
   --dataset center353 \
-  --manifest "$THYRG_EXPERIMENT_DATA_ROOT/inputs/zero_shot_manifests/center353/center353_159_manifest.csv" \
-  --local-raw-root 'D:\path\stored\in\manifest\[353]ReportData' \
-  --server-raw-root /path/to/Center353_images \
+  --manifest experiments/outputs/manifests/zjh_ts_150_rebased.csv \
   --model-key qwen3.5-397b-a17b \
   --seed 42 \
   --output experiments/outputs/zeroshot/zjh_ts_qwen.json

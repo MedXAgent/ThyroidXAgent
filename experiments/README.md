@@ -16,25 +16,14 @@ The fixed 150-case list is `manifests/zjh_ts_150_report_ids.txt`.
 
 ## Experiment data
 
-Download the complete data from the Hugging Face dataset linked in the root README. Set
-`THYRG_EXPERIMENT_DATA_ROOT` to its `experiment_reproduction` directory. This directory contains
-Phase 1 contexts, reference reports, archived model outputs, structuring caches, and metric inputs.
+Download ThyroidOpenDB from the link in the root README and extract SMU-HMC, KMVE, and ZJH-TS.
+Configure the downloaded repository, extracted cohort directories, model paths, and output path in
+`experiments/scripts/config.local.sh`. The report-generation scripts create fresh Phase 1 contexts
+from raw images; NLG, ThyClin, and tool-ablation scripts consume those new outputs.
 
-Configure its location with either:
-
-```bash
-export THYRG_EXPERIMENT_DATA_ROOT=/path/to/ThyroidOpenDB/experiment_reproduction
-export THYRG_EXPERIMENT_OUTPUT_ROOT=/path/to/experiment_outputs
-```
-
-or:
-
-```bash
-cp experiments/reproduction.example.json experiments/reproduction.local.json
-```
-
-Then edit only the two paths in `reproduction.local.json` and pass
-`--config experiments/reproduction.local.json`.
+Frozen Phase 1 contexts, archived model outputs, and per-case historical scores are optional article
+supplements for exact table verification. Set `EXPERIMENT_DATA_ROOT` only when those files are
+available.
 
 ## Install and verify
 
@@ -60,10 +49,11 @@ python -m pip install -r experiments/requirements-local-models.txt
 LLaVA-Med and KMVE additionally require their upstream source packages/checkpoints, as documented
 in `zeroshot/README.md`.
 
-Verify the release and downloaded experiment data before running:
+Verify the installed runtime and public release assets before running:
 
 ```bash
-python -m experiments.cli verify --scope all
+THYRG_TOOL_BACKEND=local python -m thyrgagent.gpu_service --check-config
+python -m experiments.cli verify --scope public
 python -m experiments.cli verify-tables
 ```
 
@@ -175,9 +165,8 @@ export POE_API_KEY='...'
 
 python -m experiments.cli zeroshot-poe \
   --dataset center353 \
-  --manifest "$THYRG_EXPERIMENT_DATA_ROOT/inputs/zero_shot_manifests/center353/center353_159_manifest.csv" \
-  --local-raw-root /path/stored/in/the/manifest \
-  --server-raw-root /path/to/Center353_images \
+  --manifest /path/to/ThyroidOpenDB/MedXAgentDatasets/ZJH-TS/test_150cases_manifest.csv \
+  --server-raw-root /path/to/extracted/ZJH-TS \
   --model-key qwen3.5-397b-a17b \
   --seed 42 \
   --output experiments/outputs/zeroshot/center353_qwen.json
@@ -200,11 +189,12 @@ python -m experiments.cli evaluate-nlg \
   --input experiments/outputs/report_generation/from_phase1/inhouse/generated_reports_inhouse.json \
   --dataset SMU-HMC \
   --model ThyroidXAgent \
-  --gt-policy inhouse_csv \
+  --gt-policy embedded \
   --output-dir experiments/outputs/evaluation/nlg/inhouse_thyroidxagent
 ```
 
-Use `--gt-policy embedded` for KMVE and ZJH-TS.
+Use `--gt-policy embedded` for all newly generated raw-data outputs. The historical SMU-HMC
+`inhouse_csv` policy requires the optional article-supplement reference files.
 
 The general historical tables use `--center-policy corpus`. The selected Qwen rerun02 path used the
 mean of per-case scores and the fourth position in the shared seed-42 RNG sequence:

@@ -22,6 +22,7 @@ Pydantic, and HTTP/Gradio dependencies. The validated zero-shot run used the ded
 cd /path/to/ThyroidXAgent
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
+python -m pip install --no-deps --upgrade "timm==1.0.24"
 python -m pip install -e .
 
 conda env create -f environments/llava_med.yml

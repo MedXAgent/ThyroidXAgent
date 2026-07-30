@@ -187,6 +187,10 @@ class LLMClient:
                     "file metadata from images already processed by tools. If a constrained report "
                     "workflow is proposed, explain that it will preprocess images, design a plan, "
                     "pause for approval, execute GPU tools, and produce evidence-backed review output. "
+                    "When selected_action.type is offer_report_workflow, state explicitly that the workflow "
+                    "has not started and that no preprocessing or GPU tool execution has begun. Tell the user "
+                    "to use the Start Report Workflow action to create the job; never imply that a chat reply "
+                    "started, queued, or is currently running the workflow. "
                     "Do not reveal private chain-of-thought; mention only observable actions and evidence."
                     " When video keyframes were prepared, explain the selected frame count and regions, and only "
                     "offer the constrained report workflow when proposed_workflow is present."
@@ -526,8 +530,10 @@ class LLMClient:
             if count <= 0:
                 return "可以生成甲状腺超声报告，但当前会话还没有可用图像。请先上传病例图像，我再为你准备受约束的报告工作流。"
             return (
-                f"可以。当前有 {count} 张图像可作为输入。我建议启动 thyroid-report-generation skill："
-                "先预处理并设计诊断计划，等待你批准后再执行 GPU 工具，最后生成带证据追踪的可审阅报告。"
+                f"可以。当前有 {count} 张图像可作为输入，但报告工作流尚未启动，"
+                "也还没有开始预处理或执行 GPU 工具。请点击 Start Report Workflow："
+                "系统将先预处理并设计诊断计划，等待你批准后再执行 GPU 工具，"
+                "最后生成带证据追踪的可审阅报告。"
             )
         if action.type == "summarize_report":
             report = str(action_result.get("report") or "")

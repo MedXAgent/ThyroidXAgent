@@ -23,7 +23,7 @@ run_static() {
 
   if [[ "${RUN_STATIC_NLG:-1}" == "1" ]]; then
     local gt_policy="embedded"
-    [[ "${dataset}" == "inhouse" ]] && gt_policy="inhouse_csv"
+    [[ "${dataset}" == "inhouse" ]] && gt_policy="${NLG_INHOUSE_GT_POLICY:-embedded}"
     run_cmd "${PYTHON_BIN}" -m experiments.cli evaluate-nlg \
       --input "${out}/generated_reports_static_rule_controller_${dataset}.json" \
       --dataset "${label}" \
@@ -45,7 +45,7 @@ run_static usdata KMVE KMVE \
   --usdata-test-set "${KMVE_TEST_SET}" --usdata-data-root "${KMVE_DATA_ROOT}" --usdata-split test
 
 ensure_center353_manifest
-run_static center353 default ZJH-TS-159 \
+run_static center353 default ZJH-TS \
   --center353-manifest "${CENTER353_MANIFEST_REBASED}"
 
 log "Static Rule Controller experiment complete"

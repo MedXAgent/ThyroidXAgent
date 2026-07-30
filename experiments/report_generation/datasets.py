@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
@@ -12,6 +13,15 @@ from typing import Any, Iterable
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 DEFAULT_CENTER353_LOCAL_ROOT = os.getenv("THYRG_CENTER353_LOCAL_ROOT") or None
+
+
+def canonical_center353_report_id(value: str) -> str:
+    """Normalize public ZJH-TS IDs to the historical experiment identifier."""
+
+    report_id = str(value or "").strip()
+    if report_id.lower().startswith("case_"):
+        return f"Center353_{report_id}"
+    return report_id
 
 
 @dataclass(frozen=True)
@@ -157,25 +167,30 @@ def load_center353_cases(
     local_raw_root: str | None = DEFAULT_CENTER353_LOCAL_ROOT,
     server_raw_root: str | None = None,
 ) -> list[ExperimentCase]:
-    """Load Center353 and remap the Windows paths stored in its manifest."""
+    """Load historical Center353 manifests or the public ZJH-TS manifest."""
 
     cases: list[ExperimentCase] = []
-    with Path(manifest).open("r", encoding="utf-8-sig", newline="") as handle:
+    manifest_path = Path(manifest)
+    with manifest_path.open("r", encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
-            report_id = str(row.get("report_id") or "").strip()
+            report_id = canonical_center353_report_id(row.get("report_id") or "")
             if not report_id:
                 continue
-            paths = [
-                _remap_center353_path(value, local_raw_root, server_raw_root)
-                for value in _split_semicolon_paths(row.get("raw_image_paths") or "")
-            ]
-            image_paths = [path for path in paths if path.is_file()]
+            image_paths = _center353_image_paths(
+                row,
+                manifest_path=manifest_path,
+                local_raw_root=local_raw_root,
+                server_raw_root=server_raw_root,
+            )
             if not image_paths:
                 _warn(f"no usable images for Center353 report_id={report_id}")
                 continue
 
-            rel_path = f"{row.get('case_id', '')}/Report_{row.get('report_no', '')}"
-            ground_truth = str(row.get("ground_truth") or "")
+            rel_path = str(row.get("data_dir") or "").strip() or (
+                f"{row.get('case_id', '')}/Report_{row.get('report_no', '')}"
+            )
+            ground_truth = _center353_ground_truth(row)
+            case_id, report_no = _center353_case_parts(row, rel_path)
             cases.append(
                 ExperimentCase(
                     case_id=report_id,
@@ -185,8 +200,8 @@ def load_center353_cases(
                     metadata={
                         "rel_path": rel_path,
                         "case_dir": str(image_paths[0].parent),
-                        "manifest_case_id": row.get("case_id"),
-                        "report_no": row.get("report_no"),
+                        "manifest_case_id": case_id,
+                        "report_no": report_no,
                     },
                 )
             )
@@ -206,6 +221,59 @@ def _list_images(directory: Path) -> list[Path]:
 
 def _split_semicolon_paths(value: str) -> list[str]:
     return [part.strip() for part in str(value).split(";") if part.strip()]
+
+
+def _center353_image_paths(
+    row: dict[str, str],
+    *,
+    manifest_path: Path,
+    local_raw_root: str | None,
+    server_raw_root: str | None,
+) -> list[Path]:
+    raw_paths = _split_semicolon_paths(row.get("raw_image_paths") or "")
+    if raw_paths:
+        paths = [
+            _remap_center353_path(value, local_raw_root, server_raw_root)
+            for value in raw_paths
+        ]
+        return [path for path in paths if path.is_file()]
+
+    data_dir = str(row.get("data_dir") or "").strip()
+    if not data_dir:
+        return []
+    root = Path(server_raw_root or local_raw_root or manifest_path.parent)
+    case_dir = root / Path(data_dir.replace("\\", "/"))
+    image_dir = case_dir / "Images"
+    if not image_dir.is_dir():
+        image_dir = case_dir
+    return _list_images(image_dir) if image_dir.is_dir() else []
+
+
+def _center353_ground_truth(row: dict[str, str]) -> str:
+    ground_truth = str(row.get("ground_truth") or "").strip()
+    if ground_truth:
+        return ground_truth
+    findings = str(row.get("findings") or "").strip()
+    impression = str(row.get("impression") or "").strip()
+    parts = []
+    if findings:
+        parts.append(f"超声所见：{findings}")
+    if impression:
+        parts.append(f"超声提示：{impression}")
+    return "\n".join(parts)
+
+
+def _center353_case_parts(row: dict[str, str], rel_path: str) -> tuple[str, str]:
+    case_id = str(row.get("case_id") or "").strip()
+    report_no = str(row.get("report_no") or "").strip()
+    normalized = rel_path.replace("\\", "/")
+    if not case_id:
+        match = re.search(r"(?:^|/)(Case_[^/]+)(?:/|$)", normalized, flags=re.IGNORECASE)
+        case_id = match.group(1) if match else ""
+    if not report_no:
+        match = re.search(r"(?:^|/)Report_([^/]+)(?:/|$)", normalized, flags=re.IGNORECASE)
+        report_no = match.group(1) if match else ""
+    return case_id, report_no
 
 
 def _remap_center353_path(

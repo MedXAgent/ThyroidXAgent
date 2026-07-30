@@ -28,7 +28,7 @@ evaluate_dataset() {
 }
 
 if dataset_enabled inhouse "${NLG_DATASETS}"; then
-  evaluate_dataset inhouse "${NLG_INPUT_INHOUSE}" SMU-HMC inhouse_csv
+  evaluate_dataset inhouse "${NLG_INPUT_INHOUSE}" SMU-HMC "${NLG_INHOUSE_GT_POLICY:-embedded}"
 fi
 if dataset_enabled kmve "${NLG_DATASETS}"; then
   evaluate_dataset kmve "${NLG_INPUT_KMVE}" KMVE embedded

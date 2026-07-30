@@ -5,12 +5,13 @@ channels:
 dependencies:
   - python=3.10
   - nodejs=20
-  - pip
+  - pip=25.2
   - setuptools=80.9.0
   - pip:
       - torch==2.9.1
       - torchvision==0.24.1
       - accelerate==1.11.0
+      - albumentations==2.0.8
       - autogluon.multimodal==1.5.0
       - bitsandbytes==0.49.0
       - einops==0.8.1
@@ -30,12 +31,14 @@ dependencies:
       - pillow==11.3.0
       - pycocoevalcap==1.2
       - pycocotools==2.0.11
+      - pyradiomics==3.0.1
       - pydantic==2.12.3
       - python-multipart==0.0.21
       - safetensors==0.6.2
       - scikit-learn==1.7.2
       - scipy==1.15.3
       - sentencepiece==0.2.1
+      - simpleitk==2.5.3
       - tqdm==4.67.1
       - transformers==4.56.2
       - uvicorn==0.40.0

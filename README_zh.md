@@ -22,6 +22,7 @@ cd ThyroidXAgent
 
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
+python -m pip install --no-deps --upgrade "timm==1.0.24"
 python -m pip install -e .
 ```
 
@@ -40,7 +41,7 @@ cd ..
 从 [Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) 下载
 `model_weights` 文件夹，并放到项目根目录：
 
-该仓库采用人工审批访问。先在模型页面申请访问权限，再登录 Hugging Face：
+模型仓库和数据集仓库均采用人工审批访问。先在对应 Hugging Face 页面申请访问权限，再登录：
 
 ```bash
 hf auth login
@@ -65,10 +66,11 @@ ThyroidXAgent/
 ```bash
 export THYRG_MODEL_ROOT="$PWD/model_weights"
 export THYRG_TAGE_CONFIG_JSON="$PWD/agent_config.json"
+export THYRG_TOOL_BACKEND=local
 python -m thyrgagent.gpu_service --check-config
 ```
 
-`model_root`、`tage_config_json` 和 `tage_runtime_root` 均应为 `exists`。
+`model_root`、`tage_config_json`、`tage_runtime_root` 和 `dinov3_backbone` 均应为 `exists`。
 
 ## Demo
 
@@ -80,69 +82,45 @@ python -m thyrgagent.gpu_service --check-config
 
 ## 实验复现
 
-### 1. 下载数据
+下载 [ThyroidOpenDB](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB)，并解压
+SMU-HMC、KMVE 和 ZJH-TS 三个数据压缩包：
 
-从页面顶部的 [数据集链接](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB)
-下载完整实验数据，并解压到任意目录，例如：
-
-数据集同样采用人工审批访问。请先在数据集页面申请权限，并使用已获批的同一 Hugging Face 账号下载。
-
-```text
-/data/ThyroidOpenDB
+```bash
+hf download MedXAgent/ThyroidOpenDB \
+  --repo-type dataset \
+  --local-dir /path/to/ThyroidOpenDB
 ```
 
-### 2. 创建实验配置
+创建本地实验配置：
 
 ```bash
 cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 ```
 
-编辑 `experiments/scripts/config.local.sh`：
+在 `config.local.sh` 中配置：
 
 | 变量 | 内容 |
 |---|---|
-| `DATASET_ROOT` | 下载并解压后的完整数据集根目录 |
-| `EXPERIMENT_DATA_ROOT` | `$DATASET_ROOT/experiment_reproduction`，包含 Phase 1 contexts、参考报告、归档模型输出和评价输入 |
-| `MODEL_ROOT` | 项目中的 `model_weights` 目录 |
-| `OUTPUT_ROOT` | 新实验结果保存目录 |
-| `HF_HOME` | Hugging Face 缓存目录 |
+| `DATASET_ROOT` | 下载后的 ThyroidOpenDB 仓库目录 |
+| `INHOUSE_DATA_ROOT` | 解压后的 SMU-HMC 目录，内部包含 `Batch*` |
+| `KMVE_DATA_ROOT` | 解压后的 KMVE 目录，内部包含 `new_Thyroid2.json` 和 `Thyroid_report/` |
+| `CENTER353_IMAGE_ROOT` | 解压后的 ZJH-TS 目录，内部包含 `Case_*/Report_*` |
+| `OUTPUT_ROOT` | 新实验输出目录 |
 | `PYTHON_BIN` | `thyroid_agent` 环境的 Python |
-| `PHASE1_GPU` | 报告生成医学工具使用的 GPU |
+| `PHASE1_GPU` | 医学工具使用的 GPU |
 | `GPT_OSS_TRANSFORMERS_MODEL` | 本地 GPT-OSS-20B 权重目录 |
 | `MEDGEMMA_MODEL` | MedGemma 权重目录 |
 | `KMVE_CODE_ROOT` | KMVE_RG 源码目录 |
-| `POE_API_KEY` | 运行 Poe zero-shot、翻译或默认 ThyClin 时需要 |
+| `POE_API_KEY` | Poe zero-shot 与默认 ThyClin 使用的 API key |
 
-推荐配置形式：
-
-```bash
-DATASET_ROOT="/data/ThyroidOpenDB"
-EXPERIMENT_DATA_ROOT="${DATASET_ROOT}/experiment_reproduction"
-
-MODEL_ROOT="${PROJECT_ROOT}/model_weights"
-OUTPUT_ROOT="${PROJECT_ROOT}/experiments/outputs/reproduction"
-HF_HOME="/data/hf_cache"
-
-PYTHON_BIN="/path/to/condaenv/thyroid_agent/bin/python"
-MEDGEMMA_PYTHON="${PYTHON_BIN}"
-KMVE_PYTHON="${PYTHON_BIN}"
-
-GPT_OSS_TRANSFORMERS_MODEL="/path/to/gpt-oss-20b"
-MEDGEMMA_MODEL="/path/to/medgemma-1.5-4b-it"
-KMVE_CODE_ROOT="/path/to/KMVE_RG"
-```
-
-`EXPERIMENT_DATA_ROOT` 对应下载数据中的实验复现目录。运行前检查：
+检查代码、模型路径、报告模板、模型矩阵和发布表格：
 
 ```bash
 bash experiments/scripts/00_verify_release.sh
 ```
 
-该命令会检查三中心 Phase 1 contexts、参考文件、归档输出、固定 150 病例名单、报告模板和最终表格。
-
-### 3. 报告生成实验
-
-以下两个入口都会完成“原始图像 → Phase 1 → 最终报告”，并保存 Phase 1 contexts 和报告文件。
+以下两个入口都会完成“原始图像 → Phase 1 → 最终报告”，并保留评价和工具消融所需的
+Phase 1 contexts：
 
 推荐使用进程内 Transformers GPT-OSS：
 
@@ -162,7 +140,7 @@ bash experiments/scripts/01_report_generation_vllm.sh
 REPORT_GENERATION_RUNTIME="vllm"
 ```
 
-### 4. 其他实验
+其他实验脚本：
 
 | 脚本 | 实验 |
 |---|---|

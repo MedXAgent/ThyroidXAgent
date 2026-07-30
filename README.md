@@ -23,6 +23,7 @@ cd ThyroidXAgent
 
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
+python -m pip install --no-deps --upgrade "timm==1.0.24"
 python -m pip install -e .
 ```
 
@@ -42,7 +43,8 @@ cd ..
 Download the `model_weights` folder from
 [Hugging Face](https://huggingface.co/MedXAgent/ThyroidXAgent) and place it in the project root:
 
-The repository uses manual access approval. Request access on the model page, then authenticate once:
+The model and dataset repositories use manual access approval. Request access on their Hugging Face
+pages, then authenticate once:
 
 ```bash
 hf auth login
@@ -67,10 +69,11 @@ Verify the paths:
 ```bash
 export THYRG_MODEL_ROOT="$PWD/model_weights"
 export THYRG_TAGE_CONFIG_JSON="$PWD/agent_config.json"
+export THYRG_TOOL_BACKEND=local
 python -m thyrgagent.gpu_service --check-config
 ```
 
-`model_root`, `tage_config_json`, and `tage_runtime_root` must report `exists`.
+`model_root`, `tage_config_json`, `tage_runtime_root`, and `dinov3_backbone` must report `exists`.
 
 ## Demo
 
@@ -82,71 +85,45 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 
 ## Experiment Reproduction
 
-### 1. Download Data
+Download [ThyroidOpenDB](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB), then extract the
+SMU-HMC, KMVE, and ZJH-TS archives:
 
-Download the complete experiment data from the
-[dataset link](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) and extract it, for example:
-
-The dataset also uses manual access approval. Request access on the dataset page and use the same authenticated Hugging Face account for downloading.
-
-```text
-/data/ThyroidOpenDB
+```bash
+hf download MedXAgent/ThyroidOpenDB \
+  --repo-type dataset \
+  --local-dir /path/to/ThyroidOpenDB
 ```
 
-### 2. Configure Paths
+Create the local experiment configuration:
 
 ```bash
 cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 ```
 
-Edit `experiments/scripts/config.local.sh`:
+Set these paths in `config.local.sh`:
 
 | Variable | Value |
 |---|---|
-| `DATASET_ROOT` | Root of the downloaded dataset |
-| `EXPERIMENT_DATA_ROOT` | `$DATASET_ROOT/experiment_reproduction`, containing Phase 1 contexts, references, archived outputs, and evaluation inputs |
-| `MODEL_ROOT` | Project `model_weights` directory |
-| `OUTPUT_ROOT` | Directory for newly generated results |
-| `HF_HOME` | Hugging Face cache |
-| `PYTHON_BIN` | Python from `thyroid_agent` |
-| `PHASE1_GPU` | GPU used by report-generation medical tools |
+| `DATASET_ROOT` | Downloaded ThyroidOpenDB repository |
+| `INHOUSE_DATA_ROOT` | Extracted SMU-HMC directory containing `Batch*` |
+| `KMVE_DATA_ROOT` | Extracted KMVE directory containing `new_Thyroid2.json` and `Thyroid_report/` |
+| `CENTER353_IMAGE_ROOT` | Extracted ZJH-TS directory containing `Case_*/Report_*` |
+| `OUTPUT_ROOT` | New experiment output directory |
+| `PYTHON_BIN` | `thyroid_agent` Python executable |
+| `PHASE1_GPU` | Medical-tool GPU |
 | `GPT_OSS_TRANSFORMERS_MODEL` | Local GPT-OSS-20B checkpoint |
 | `MEDGEMMA_MODEL` | MedGemma checkpoint |
 | `KMVE_CODE_ROOT` | KMVE_RG source directory |
-| `POE_API_KEY` | Required for Poe zero-shot, translation, and default ThyClin |
+| `POE_API_KEY` | Poe zero-shot and default ThyClin API key |
 
-Example:
-
-```bash
-DATASET_ROOT="/data/ThyroidOpenDB"
-EXPERIMENT_DATA_ROOT="${DATASET_ROOT}/experiment_reproduction"
-
-MODEL_ROOT="${PROJECT_ROOT}/model_weights"
-OUTPUT_ROOT="${PROJECT_ROOT}/experiments/outputs/reproduction"
-HF_HOME="/data/hf_cache"
-
-PYTHON_BIN="/path/to/condaenv/thyroid_agent/bin/python"
-MEDGEMMA_PYTHON="${PYTHON_BIN}"
-KMVE_PYTHON="${PYTHON_BIN}"
-
-GPT_OSS_TRANSFORMERS_MODEL="/path/to/gpt-oss-20b"
-MEDGEMMA_MODEL="/path/to/medgemma-1.5-4b-it"
-KMVE_CODE_ROOT="/path/to/KMVE_RG"
-```
-
-Validate the downloaded experiment files:
+Verify code, model paths, report profiles, model matrix, and released tables:
 
 ```bash
 bash experiments/scripts/00_verify_release.sh
 ```
 
-The command verifies all three Phase 1 cohorts, references, archived outputs, the fixed 150-case
-list, report profiles, and final tables.
-
-### 3. Report Generation
-
-Both entrypoints run raw images through Phase 1 and final report generation while retaining all
-Phase 1 contexts.
+Run raw images through Phase 1 and final report generation. Both entries retain all Phase 1
+contexts for evaluation and ablation:
 
 Recommended process-local Transformers GPT-OSS:
 
@@ -162,7 +139,7 @@ bash experiments/scripts/01_report_generation_vllm.sh
 
 Set `REPORT_GENERATION_RUNTIME="vllm"` before evaluating vLLM outputs.
 
-### 4. Other Experiments
+Other experiment scripts:
 
 | Script | Experiment |
 |---|---|

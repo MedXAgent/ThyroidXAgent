@@ -451,10 +451,35 @@ def _validate_config(settings: Settings) -> dict[str, Any]:
         checks.append(_path_check("model_root", settings.model_root, required=True))
         checks.append(_path_check("tage_config_json", settings.tage_config_json, required=True))
         checks.append(_path_check("tage_runtime_root", _default_legacy_root(), required=True))
+        checks.append(_dinov3_check())
     elif settings.tool_backend == "replay":
         checks.append(_path_check("replay_dir", settings.replay_dir, required=True))
     ok = all(check["status"] == "exists" for check in checks if check["required"])
     return {"ok": ok, "checks": checks}
+
+
+def _dinov3_check() -> dict[str, Any]:
+    model_name = "vit_small_patch16_dinov3.lvd1689m"
+    try:
+        import timm
+
+        available = bool(timm.is_model(model_name))
+        version = str(getattr(timm, "__version__", "unknown"))
+        error = None
+    except Exception as exc:
+        available = False
+        version = None
+        error = f"{type(exc).__name__}: {exc}"
+    check = {
+        "name": "dinov3_backbone",
+        "required": True,
+        "status": "exists" if available else "missing",
+        "model": model_name,
+        "timm_version": version,
+    }
+    if error:
+        check["error"] = error
+    return check
 
 
 def _path_check(name: str, path: Path | None, *, required: bool) -> dict[str, Any]:
