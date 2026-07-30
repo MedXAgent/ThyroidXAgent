@@ -21,6 +21,10 @@ templates, MCP/REST interfaces, and reproducible experiment code.
 git clone https://github.com/MedXAgent/ThyroidXAgent.git
 cd ThyroidXAgent
 
+# Optional on servers with limited home-directory quota.
+export PIP_CACHE_DIR=/path/to/pip-cache
+export XDG_CACHE_HOME=/path/to/cache
+
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .

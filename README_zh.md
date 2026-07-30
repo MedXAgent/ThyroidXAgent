@@ -20,6 +20,10 @@ LangGraph 工作流、医学视觉工具、报告模板、MCP/REST 接口以及�
 git clone https://github.com/MedXAgent/ThyroidXAgent.git
 cd ThyroidXAgent
 
+# HOME 目录配额较小时，可将缓存放到空间充足的磁盘。
+export PIP_CACHE_DIR=/path/to/pip-cache
+export XDG_CACHE_HOME=/path/to/cache
+
 conda env create -f environments/thyroid_agent.yml
 conda activate thyroid_agent
 python -m pip install -e .
