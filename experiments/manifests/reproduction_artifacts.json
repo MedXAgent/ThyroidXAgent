@@ -3,11 +3,11 @@
   "public_authority": [
     {
       "path": "tables/authority/final_results.csv",
-      "sha256": "a5b68bfb0f14f899b25689c5c82a4dbe6a73cdd881254627bc95d2f75dd33ab7"
+      "sha256": "167cd44d3ab34fc4a700aef6288194e4c69530ccec50a5e244572e0c44f887c0"
     },
     {
       "path": "tables/authority/final_results.tsv",
-      "sha256": "d282547cf69d247a1858e9c46a02eacb667b723f62c17a796e02b6fccfb0a456"
+      "sha256": "a211d4d67376daded19d802b3efea39fde9fc13e47c481ce463752ba74b9a92e"
     },
     {
       "path": "tables/authority/overleaf_tables.tex",
@@ -15,7 +15,7 @@
     },
     {
       "path": "manifests/zjh_ts_150_report_ids.txt",
-      "sha256": "fdd3623a1b09db8c2b359daad60d06998881c6dac1645bf42e46cd05a97fff6c"
+      "sha256": "21a58599b404ff386fbc09ddeed99d68ad13427b6a24327ed1d5bff39469d068"
     },
     {
       "path": "validation/qwen_rerun02_nlg_e2e.json",
