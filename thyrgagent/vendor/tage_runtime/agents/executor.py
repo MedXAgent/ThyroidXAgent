@@ -1004,7 +1004,7 @@ Start with the first stage now.
             summary_results = []
             for r in results:
                 if r.get('success'):
-                    features = r.get('features', {})
+                    features = r.get('classifications') or r.get('features') or {}
                     # 只保留每个特征的分类结果名称
                     simple_features = {}
                     for task_key, task_result in features.items():
