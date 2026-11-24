@@ -72,7 +72,7 @@ Configure the LLaVA-Med interpreter, checkpoint, and GPU in
 LLAVAMED_PYTHON="/path/to/condaenv/llava_med/bin/python"
 LLAVAMED_MODEL="/path/to/llava-med-v1.5-mistral-7b"
 LLAVAMED_GPU="0"
-TRANSLATE_LLAVAMED=0
+TRANSLATE_LLAVAMED=1
 ```
 
 Run all three datasets with the release script:
@@ -80,6 +80,12 @@ Run all three datasets with the release script:
 ```bash
 bash experiments/scripts/05_zeroshot_llavamed.sh
 ```
+
+LLaVA-Med receives an English version of the prompt and writes English reports (`*_en.json`).
+With `TRANSLATE_LLAVAMED=1` (the default), the script translates each report into Chinese with
+GPT-4o-mini through Poe (`POE_API_KEY` required) and writes `smu_hmc_cn.json`, `kmve_cn.json` and
+`zjh_ts_cn.json`. The LLaVA-Med results in the paper were computed on these Chinese translations;
+point the NLG and ThyClinScore inputs to the `*_cn.json` files when evaluating LLaVA-Med.
 
 Dataset-specific Python entries are:
 

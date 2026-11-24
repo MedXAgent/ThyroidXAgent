@@ -20,6 +20,7 @@ cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 - `GPT_OSS_TRANSFORMERS_MODEL`、`LLAVAMED_MODEL`、`MEDGEMMA_MODEL`：本地模型路径。
 - `KMVE_CODE_ROOT`：KMVE_RG 源码目录。
 - `POE_API_KEY`：API 实验使用的 Poe key。
+- `TRANSLATE_LLAVAMED`：`1`（默认）经 Poe 把 LLaVA-Med 报告译成中文；论文中 LLaVA-Med 的结果按这些 `*_cn.json` 评分。
 - `REPORT_GENERATION_GPU`、`LLAVAMED_GPU`、`MEDGEMMA_GPU`、`KMVE_GPU`、`THYCLIN_GPU`：GPU 编号。
 
 `MAX_CASES` 留空时运行完整数据集；设置为正整数时限制每个数据集的病例数。

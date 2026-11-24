@@ -68,7 +68,8 @@ POE_REQUESTS_PER_MINUTE=30
 
 # ---------- Local zero-shot models ----------
 LLAVAMED_MODEL="/path/to/llava-med-v1.5-mistral-7b"
-TRANSLATE_LLAVAMED=0            # 1: translate all three English outputs through Poe
+TRANSLATE_LLAVAMED=1            # 1: translate the English outputs to Chinese through Poe (GPT-4o-mini);
+                                # the paper evaluates these *_cn.json files. 0 skips translation.
 
 MEDGEMMA_MODEL="/path/to/medgemma-1.5-4b-it"
 MEDGEMMA_NO_QUANTIZATION=0      # 1: disable bitsandbytes 4-bit loading

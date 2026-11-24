@@ -20,6 +20,8 @@ Edit `config.local.sh` and set:
 - `GPT_OSS_TRANSFORMERS_MODEL`, `LLAVAMED_MODEL`, `MEDGEMMA_MODEL`: local model paths.
 - `KMVE_CODE_ROOT`: KMVE_RG source directory.
 - `POE_API_KEY`: Poe API key for API-based experiments.
+- `TRANSLATE_LLAVAMED`: `1` (default) translates the LLaVA-Med reports into Chinese through Poe; the
+  paper evaluates LLaVA-Med on these `*_cn.json` files.
 - `REPORT_GENERATION_GPU`, `LLAVAMED_GPU`, `MEDGEMMA_GPU`, `KMVE_GPU`, `THYCLIN_GPU`: GPU IDs.
 
 Leave `MAX_CASES` empty for the complete datasets. Set a positive value to limit each run.
