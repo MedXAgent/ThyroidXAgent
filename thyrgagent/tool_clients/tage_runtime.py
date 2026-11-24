@@ -30,7 +30,7 @@ class TAgeRuntime:
     def preprocess(self, image_paths: list[str]) -> dict[str, Any]:
         self._ensure_components()
         image_infos = self._preprocessing.process(image_paths, parallel=True)
-        self._save_preprocessing_results(image_infos)
+        self._save_preprocessing_results(image_infos, image_paths)
         return _to_plain(image_infos)
 
     def create_plan(self, image_infos: dict[str, Any]) -> dict[str, Any]:
@@ -214,8 +214,10 @@ class TAgeRuntime:
             return plan
         return self._execution_plan_cls.from_dict(dict(plan or {}))
 
-    def _save_preprocessing_results(self, image_infos: dict[str, Any]) -> None:
-        output_path = Path(getattr(self.config, "TEMP_DIR", ".")) / "preprocessing_results.json"
+    def _save_preprocessing_results(self, image_infos: dict[str, Any], image_paths: list[str]) -> None:
+        from preprocessing.pipeline import case_artifact_dir
+
+        output_path = case_artifact_dir(getattr(self.config, "TEMP_DIR", "."), image_paths) / "preprocessing_results.json"
         output_path.parent.mkdir(parents=True, exist_ok=True)
         if hasattr(self._preprocessing, "save_results"):
             self._preprocessing.save_results(image_infos, str(output_path))

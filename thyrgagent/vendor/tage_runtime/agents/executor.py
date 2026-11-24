@@ -15,6 +15,23 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import ToolConfig, ImageInfo, ExecutionPlan
 
 
+def _case_mask_dir(config, image_infos, image_ids) -> str:
+    """分割掩码写入该病例的临时目录（与 ROI 图同在 TEMP_DIR/cases/<键>/ 下），避免不同病例的同名掩码互相覆盖；
+    图像不在病例目录中时用 TEMP_DIR/masks。"""
+    for image_id in image_ids:
+        info = (image_infos or {}).get(image_id)
+        if info is None:
+            continue
+        path = info.path if hasattr(info, 'path') else info.get('path')
+        if not path:
+            continue
+        roi_dir = os.path.dirname(os.path.abspath(path))
+        case_dir = os.path.dirname(roi_dir)
+        if os.path.basename(roi_dir) == 'roi_images' and os.path.basename(os.path.dirname(case_dir)) == 'cases':
+            return os.path.join(case_dir, 'masks')
+    return os.path.join(config.TEMP_DIR, 'masks')
+
+
 class StaticExecutorAgent:
     """
     Static Executor Agent - 按阶段静态执行计划
@@ -286,7 +303,7 @@ class StaticExecutorAgent:
         else:
             target_images = list(image_infos.keys())
 
-        output_dir = os.path.join(self.config.TEMP_DIR, 'masks')
+        output_dir = _case_mask_dir(self.config, image_infos, target_images)
         items = []
         for image_id in target_images:
             if image_id in image_infos:
@@ -792,7 +809,7 @@ Start with the first stage now.
     def _run_segment_batch(self, tool, image_ids: List[str]) -> List[Dict]:
         """运行批量分割"""
         image_infos = self.context['image_infos']
-        output_dir = os.path.join(self.config.TEMP_DIR, 'masks')
+        output_dir = _case_mask_dir(self.config, image_infos, image_ids)
 
         items = []
         for image_id in image_ids:

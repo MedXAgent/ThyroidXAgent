@@ -5,6 +5,7 @@
 import os
 import sys
 import json
+import hashlib
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -17,6 +18,14 @@ from preprocessing.roi_preprocessor import ROIPreprocessor
 from preprocessing.cdfi_detector import CDFIDetector
 from preprocessing.region_classifier import RegionClassifier
 from preprocessing.nodule_exists_classifier import NoduleExistsClassifier
+
+
+def case_artifact_dir(temp_dir, image_paths) -> Path:
+    """每个病例的临时目录 TEMP_DIR/cases/<键>：键取输入图像绝对路径（排序后）的 SHA-256 前 16 位。
+    同一病例重跑用回同一目录；不同病例的 ROI 图、分割掩码与预处理结果互不覆盖。"""
+    joined = "\n".join(sorted(os.path.abspath(str(p)) for p in image_paths))
+    key = hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]
+    return Path(temp_dir) / "cases" / key
 
 
 class PreprocessingPipeline:
@@ -55,14 +64,15 @@ class PreprocessingPipeline:
         print("="*70)
         print(f"输入图像数量: {len(image_paths)}")
 
-        # 创建输出目录
-        self.roi_output_dir.mkdir(parents=True, exist_ok=True)
+        # 创建输出目录：按病例分目录，避免不同病例的同名 ROI 图互相覆盖
+        roi_output_dir = case_artifact_dir(self.temp_dir, image_paths) / "roi_images"
+        roi_output_dir.mkdir(parents=True, exist_ok=True)
 
         # ===== 阶段1: ROI提取 (串行) =====
         print("\n[阶段1] ROI提取...")
         roi_results = self.roi_preprocessor.process_batch(
             image_paths,
-            str(self.roi_output_dir)
+            str(roi_output_dir)
         )
 
         # 过滤成功的结果
