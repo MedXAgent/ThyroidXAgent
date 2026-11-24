@@ -43,7 +43,7 @@ PROFILE_DEFINITIONS = {
         name="KMVE",
         label="KMVE",
         center_scope="KMVE",
-        description="Finalized KMVE report style with its original tokenizer, placeholders, and assembly rules.",
+        description="KMVE findings style: slot templates built from KMVE training reports and filled from tool evidence.",
         output_style="KMVE-style findings text",
     ),
 }

@@ -6,8 +6,11 @@ diagnostic evidence into final thyroid ultrasound reports.
 - `default`: report style used for SMU-HMC and ZJH-TS. It retrieves nodule descriptions and
   impression clauses from the default template banks, with whole-impression retrieval retained as
   a fallback.
-- `KMVE`: report style used for KMVE, including its tokenizer, bank schema, placeholders, and
-  report-assembly rules.
+- `KMVE`: report style used for KMVE. Its template bank is built from the KMVE training reports
+  after excluding 406 reports that are near-duplicates of test reports (`banks/excluded_training_uids.json`),
+  with the same procedure as the default library: nodule sentences become slot templates filled from
+  the tool evidence, and gland sentences are selected by the gland size, parenchymal echo and
+  vascularity reported by the gland-captioning tool. Nodule sizes stay masked as in the KMVE reports.
 
 Each profile keeps its own code and template-bank schema. New reporting styles should be added as
 independent profile directories and adapters, then validated with structured diagnostic evidence
