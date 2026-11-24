@@ -1,0 +1,22 @@
+{
+  "description": "Plausible ranges (mm) for gland dimensions used by the safety policy: the P0.5-P99.5 range of physician-reported values in the SMU-HMC development corpus. Values outside the range are withheld from safety drafts.",
+  "band": "P0.5-P99.5",
+  "ranges_mm": {
+    "length": [
+      18.0,
+      86.7
+    ],
+    "width": [
+      6.0,
+      37.7
+    ],
+    "thickness": [
+      6.0,
+      37.0
+    ],
+    "isthmus": [
+      1.0,
+      11.0
+    ]
+  }
+}

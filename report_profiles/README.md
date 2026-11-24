@@ -14,3 +14,19 @@ independent profile directories and adapters, then validated with structured dia
 generated from the corresponding public dataset.
 
 The stable runtime interface is `thyrgagent.report_profiles.ReportProfileRegistry`.
+
+## Safety review (default profile)
+
+For the `default` profile, `ReportProfileRegistry.generate` also attaches a safety review to the
+generation debug output (`report_generation_debug["safety"]`); the report text is unchanged. The
+safety review contains the draft written by the generator's safety policy (`policy="safety"`, which
+writes only statements supported by the tool outputs), a colour for every sentence (red: mandatory
+review; yellow: focused check; grey: to be completed by the physician; green: no safety rule
+triggered), the review level of the case (full review, focused check or routine review), and links
+from report keywords to the frames and tool outputs behind them.
+The rules in `thyrgagent/safety_review.py` were frozen on 2026-10-29 for the physician safety study.
+
+In the web demo, the **Safety review** switch of the Review Dashboard shows this draft. Keywords,
+sentences and the full text can be edited, and selecting a keyword, a sentence or a frame opens its
+evidence. Set `THYRG_SAFETY_REVIEW=0` to skip the computation. The `KMVE` profile has no safety
+review.

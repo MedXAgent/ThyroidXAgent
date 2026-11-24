@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ast
+import copy
 import importlib.util
 import json
+import os
 import sys
 import threading
 from dataclasses import asdict, dataclass
@@ -126,17 +128,46 @@ class _DefaultReportAdapter:
         self.nodule_bank = _read_json(banks / "nodule_template_bank_v6.json")
         self.impression_bank = _read_json(banks / "impression_template_bank.json")
         self.impression_clause_bank = _read_json(banks / "impression_clause_bank.json")
+        ranges = root / "assets" / "gland_plausible_ranges.json"
+        self.plausible_ranges = _read_json(ranges).get("ranges_mm") if ranges.is_file() else None
 
     def generate(self, context: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        # The report itself is always generated with the legacy policy, which reproduces the published
+        # reports exactly. The safety review is attached alongside it for the Review Dashboard.
         report, debug = self.module.build_report(
-            context,
+            copy.deepcopy(context),
             self.template_bank,
             self.nodule_bank,
             self.impression_bank,
             self.impression_clause_bank,
             use_template_imp=True,
         )
-        return report, debug if isinstance(debug, dict) else {}
+        debug = debug if isinstance(debug, dict) else {}
+        if _safety_review_enabled():
+            debug = {**debug, "safety": self._safety_review(context)}
+        return report, debug
+
+    def _safety_review(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Safety-policy draft with sentence-level review marks (see thyrgagent.safety_review)."""
+        if not self.plausible_ranges:
+            return {"error": "safety review unavailable: assets/gland_plausible_ranges.json is missing"}
+        try:
+            from thyrgagent.safety_review import annotate
+
+            ctx = copy.deepcopy(context)
+            text, debug = self.module.build_report(
+                ctx,
+                self.template_bank,
+                self.nodule_bank,
+                self.impression_bank,
+                self.impression_clause_bank,
+                use_template_imp=True,
+                policy="safety",
+                plausible=self.plausible_ranges,
+            )
+            return annotate(ctx, text, debug, self.module)
+        except Exception as exc:  # the safety view must never block the report itself
+            return {"error": f"safety review failed: {type(exc).__name__}: {exc}"}
 
 
 _KMVE_IMPORT_LOCK = threading.Lock()
@@ -183,6 +214,11 @@ def _required_files(profile_root: Path, name: str) -> list[Path]:
             root / "banks" / "template_bank.json",
         ]
     return []
+
+
+def _safety_review_enabled() -> bool:
+    """The safety review is computed by default; set THYRG_SAFETY_REVIEW=0 to skip it."""
+    return os.environ.get("THYRG_SAFETY_REVIEW", "1").strip().lower() not in ("0", "false", "no", "off")
 
 
 def _require_files(profile: str, paths: list[Path]) -> None:

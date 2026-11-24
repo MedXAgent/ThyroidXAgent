@@ -1,6 +1,7 @@
 import React from 'react';
 import { Boxes, Brain, FileSearch, Ruler, ScanSearch, ShieldCheck } from 'lucide-react';
 import { buildStaticImageUrl } from '../config';
+import { SafetyInspector } from './SafetyReview';
 
 const toArray = (value) => (Array.isArray(value) ? value : []);
 const asPercent = (value) => (typeof value === 'number' && !Number.isNaN(value) ? `${(value * 100).toFixed(1)}%` : '-');
@@ -27,7 +28,7 @@ function KeyValue({ name, value }) {
   );
 }
 
-export default function EvidencePanel({ reportData, activeHighlight }) {
+export default function EvidencePanel({ reportData, activeHighlight, review }) {
   if (!reportData) return null;
 
   const imageInfos = reportData.image_infos || {};
@@ -48,6 +49,7 @@ export default function EvidencePanel({ reportData, activeHighlight }) {
         <span>Evidence & Tool Traces</span>
       </div>
       <div className="evidence-body">
+        {review?.active && review.ready && <SafetyInspector review={review} />}
         <Section id="preprocess" title="Preprocessing Artifacts" icon={<Boxes size={16} />} active={activeHighlight === 'preprocess'}>
           <div className="evidence-detail-block">
             <KeyValue name="ROI images" value={imageList.length} />

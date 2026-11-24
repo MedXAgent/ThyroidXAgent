@@ -53,6 +53,7 @@ import {
 import { buildStaticImageUrl } from './config';
 import EvidencePanel from './components/EvidencePanel';
 import ReportViewer from './components/ReportViewer';
+import { useSafetyReview } from './components/SafetyReview';
 
 const INITIAL_MESSAGES = [
   {
@@ -753,6 +754,7 @@ function WorkspaceSidebar({ activeWorkspace, collapsed, onCollapse, onNavigate, 
 }
 
 function ReviewDashboard({ reportData, job, imageCount, activeHighlight, onHighlightHover, onBackToChat }) {
+  const review = useSafetyReview(reportData);
   if (!reportData) {
     return (
       <main className="review-layout workspace-page">
@@ -804,10 +806,10 @@ function ReviewDashboard({ reportData, job, imageCount, activeHighlight, onHighl
 
       <section className="review-panels">
         <div className="review-left">
-          <ReportViewer reportData={reportData} onHighlightHover={onHighlightHover} />
+          <ReportViewer reportData={reportData} onHighlightHover={onHighlightHover} review={review} />
         </div>
         <div className="review-right">
-          <EvidencePanel reportData={reportData} activeHighlight={activeHighlight} />
+          <EvidencePanel reportData={reportData} activeHighlight={activeHighlight} review={review} />
         </div>
       </section>
     </main>

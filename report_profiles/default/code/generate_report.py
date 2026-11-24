@@ -15,6 +15,31 @@ python generate_report.py \
     --out report.txt
 """
 
+# ---------------------------------------------------------------------------
+# 安全模式（policy="safety"，R1.6；规则冻结于2026-10-29，逐特征准入为2026-11-02）
+# 默认policy="legacy"：输出与此前发布版逐字相同（复现论文报告）。安全审阅的逐句标记见thyrgagent/safety_review.py。
+# policy="safety"只改写入报告的事实，不改模板检索（检索查询仍用legacy槽位值）：
+#   1. 血流：结节图像中无彩色多普勒图像时，不再写“其内未见血流信号”；整个病例无多普勒图像时，腺体句删去血流分句。
+#   2. 测量：随机填充的径线不写；被截断的径线写截断前的原始值；原始值超出合理范围（P0.5–P99.5）的不写。
+#   3. 结节：同一区域多个实例未能跨图像合并时，只写最大实例的尺寸（数目由复审台提示核实）。
+#   4. 出处：debug["units"]记录每个报告单元所用的图像、工具字段与判断依据（两种policy都输出）。
+# 第2轮（2026-10-29）：
+#   5. 结节句：删去没有工具输出支持的分句（形态<FORM>恒为“规则”、内部回声<INTERNAL>由成分推断、包膜<CAPSULE>无工具）；
+#      工具检出强回声/钙化而模板没有<FOCI>时补写“内见…”；没有可用尺寸时写“大小未能可靠测量”。
+#   6. 腺体句：模板中“某部位未见明确光团/异常回声”与本病例在该部位检出的结节矛盾时，删去该部位；
+#      有未定侧的检出（区域为bilateral/unknown）时不写任何“未见光团”类阴性结论。
+#   7. 超声提示：不用其他患者报告中的提示子句（其中的字面TI-RADS等级、诊断与建议措辞与本病例工具输出无关），
+#      改为按部位写“甲状腺X叶结节，符合TI-RADSn级”（n为该部位工具最高等级），诊断性意见留给医生。
+# 第3轮（2026-10-29）：
+#   8. 测量：测量图像没有spacing预测、用缺省比例尺0.15 mm/px得到的径线不写（约为预测比例尺的2倍）。
+#   9. 阴性结论（提示中的“未见局灶性病变”、腺体句的“未见明确光团”）只对状态为absent的部位写：
+#      该部位有图像、图像分类没有提示结节、且没有未定侧的检出；没有图像的写“未获得图像，未能评估”，
+#      分类提示结节而未得到结节或有未定侧检出的写“有无结节未能自动判定，需人工核查”。
+# 第4轮（2026-10-29）：
+#  10. 淋巴结：没有颈部图像（淋巴结分类没有成功结果）时不写“未见异常肿大淋巴结”，写“颈部未获得图像，淋巴结未能评估”。
+# 第5轮（2026-11-02）：逐特征核对来源与标签，缺失不默认；保留原始工具结果。
+# SHAPE正类的历史中文标签为>=1，训练边界尚未核实，本版对该字段弃权，不回退为<1。
+# ---------------------------------------------------------------------------
 import argparse
 import json
 import math
@@ -482,6 +507,408 @@ def decide_cdfi(images_map: Dict[str, List], image_infos: Dict[str, dict]) -> st
             return "其内可见血流信号"
 
     return "其内未见血流信号"
+
+SAFETY_NO_DOPPLER_CASE = "未行彩色多普勒检查"
+SAFETY_NO_DOPPLER_NODULE = "未获得该结节的彩色多普勒图像"
+FLOW_CLAUSE_RE = re.compile(r"血流|CDFI|彩色多普勒")
+LOBE_DIMS = ("length", "width", "thickness")
+DIM_CN = {"length": "上下径", "width": "左右径", "thickness": "前后径"}
+ALL_DIMS = [f"{s}_{d}" for s in ("left", "right") for d in LOBE_DIMS] + ["isthmus"]
+
+
+def case_has_doppler(image_infos: Dict[str, dict]) -> bool:
+    return any((v or {}).get("modal") == "cdfi" for v in (image_infos or {}).values())
+
+
+def doppler_images_of(images_map: Dict[str, List], image_infos: Dict[str, dict]) -> List[str]:
+    return [i for i in (images_map or {}) if (image_infos.get(i, {}) or {}).get("modal") == "cdfi"]
+
+
+def safety_cdfi_text(images_map: Dict[str, List], image_infos: Dict[str, dict], has_doppler_case: bool) -> str:
+    """安全模式的结节血流描述：有该结节的多普勒图像时与legacy相同；否则不作“未见血流”的阴性结论。"""
+    if doppler_images_of(images_map, image_infos):
+        return "其内可见血流信号"
+    return SAFETY_NO_DOPPLER_NODULE if has_doppler_case else SAFETY_NO_DOPPLER_CASE
+
+
+def instances_unmerged(items: List[Tuple[float, float, str, Dict[str, List]]]) -> bool:
+    """同一区域≥2个结节实例、每个实例只来自一张图像、来自≥2张不同图像：可能是同一结节在不同图像上的重复计数（I-37）。"""
+    if len(items) < 2:
+        return False
+    imgs = [list((it[3] if len(it) >= 4 else {}).keys()) for it in items]
+    return all(len(x) == 1 for x in imgs) and len({x[0] for x in imgs}) >= 2
+
+
+def first_size(items) -> str:
+    for it in items:
+        if it[0] > 0 and it[1] > 0:
+            return fmt_size2(it[0], it[1])
+    return "<SIZE2>"
+
+
+def safety_override_slots(slots: Dict[str, str], items_by_region: Dict[str, list], image_infos: Dict[str, dict],
+                          has_doppler_case: bool, bilateral: bool) -> Tuple[Dict[str, str], Dict[str, Any]]:
+    s = dict(slots)
+    combined = {}
+    for items in items_by_region.values():
+        for it in items:
+            combined.update(it[3] if len(it) >= 4 else {})
+    s["<CDFI>"] = safety_cdfi_text(combined, image_infos, has_doppler_case)
+    uncertain = {r: instances_unmerged(items) for r, items in items_by_region.items()}
+    if bilateral:
+        for side, key in (("left", "<SIZES_L>"), ("right", "<SIZES_R>")):
+            if uncertain.get(side):
+                s[key] = first_size(items_by_region.get(side) or [])
+        s["<SIZES>"] = f"{s['<SIZES_L>']}、{s['<SIZES_R>']}"
+    elif any(uncertain.values()):
+        s["<SIZES>"] = s.get("<SIZE2>", "<SIZE2>")
+    return s, {"count_uncertain": uncertain, "doppler_images": doppler_images_of(combined, image_infos)}
+
+
+UNSUPPORTED_NODULE_SEGMENTS = ("形态<FORM>", "内部回声<INTERNAL>", "包膜<CAPSULE>")
+SIZE_SLOTS = ("<SIZE2>", "<SIZES>", "<SIZES_L>", "<SIZES_R>")
+SIZE_UNAVAILABLE = "未能可靠测量"
+FEATURE_CLASSES = {
+    "composition": {"Cystic": "囊性", "Mixed cystic and solid": "混合性", "Solid": "实性"},
+    "echogenicity": {"Anechoic": "无回声", "Hyperechoic": "高回声", "Hypoechoic": "低回声", "Isoechoic": "等回声"},
+    "echogenic_foci": {"Macrocalcifications": "粗大钙化", "None": "无", "Punctate echogenic foci": "点状强回声"},
+    "margin": {"Ill-defined": "边界模糊", "Smooth": "边界光滑"},
+    "shape": {"Taller-than-wide": "纵横比≥1", "Wider-than-tall": "纵横比<1"},
+}
+FEATURE_SLOTS = {"composition": "<COMPOSITION>", "echogenicity": "<ECHO>", "echogenic_foci": "<FOCI>",
+                 "margin": "<MARGIN>", "shape": "<SHAPE>"}
+FEATURE_CN = {"composition": "成分", "echogenicity": "回声类别", "echogenic_foci": "强回声灶",
+              "margin": "边缘", "shape": "纵横比"}
+FEATURE_REASON_CN = {
+    "source_image_missing": "无法对应到本病例的结节来源图像",
+    "classification_missing": "没有该图像的特征分类结果",
+    "classification_failed": "特征分类调用失败",
+    "classification_conflict": "同一来源图像有不一致的分类记录",
+    "feature_missing": "没有该项特征结果",
+    "feature_failed": "该项特征分类失败",
+    "unknown_label": "该项分类为未知或标签未登记",
+    "label_conflict": "中英文类别标签不一致",
+    "shape_boundary_unverified": "工具原标签为纵横比≥1，标签边界尚未核实，未自动写入",
+}
+
+
+def review_nodule_features(tool: dict, representative: str) -> Dict[str, dict]:
+    records = [r for r in (tool.get("classification_results") or []) if r.get("image_id") == representative]
+    source_reason = None
+    if not representative or representative not in (tool.get("image_infos") or {}):
+        source_reason = "source_image_missing"
+    elif not records:
+        source_reason = "classification_missing"
+    elif len({json.dumps(r.get("classifications"), sort_keys=True, ensure_ascii=False) for r in records}) > 1:
+        source_reason = "classification_conflict"
+    elif not all(r.get("success") and not r.get("error") for r in records):
+        source_reason = "classification_failed"
+    classifications = (records[-1].get("classifications") or {}) if records else {}
+    reviewed = {}
+    for feature, labels in FEATURE_CLASSES.items():
+        raw = classifications.get(feature) or {}
+        raw = raw if isinstance(raw, dict) else {}
+        en, cn = raw.get("class_name"), raw.get("class_name_cn")
+        reason = source_reason
+        if not reason:
+            if not raw:
+                reason = "feature_missing"
+            elif raw.get("error") or raw.get("success") is False:
+                reason = "feature_failed"
+            elif en not in labels:
+                if en in (None, "") and cn in labels.values():
+                    en = next(k for k, v in labels.items() if v == cn)
+                else:
+                    reason = "unknown_label"
+            if not reason and cn not in (None, "", labels[en]):
+                reason = "label_conflict"
+            if not reason and feature == "shape" and en == "Taller-than-wide":
+                reason = "shape_boundary_unverified"
+        value = ""
+        if not reason:
+            value = labels[en]
+            if feature == "margin":
+                value = {"Smooth": "光滑", "Ill-defined": "模糊"}[en]
+            elif feature == "shape":
+                value = "＜1"
+            elif feature == "echogenic_foci" and en == "None":
+                value = ""
+        reviewed[feature] = {"status": "unavailable" if reason else "available", "source_image": representative,
+                             "class_name": en, "display_value": value, "raw": raw,
+                             "reason": reason, "reason_cn": FEATURE_REASON_CN.get(reason, "")}
+    return reviewed
+
+
+def feature_safe_template(tpl: str, slots: dict, reviewed: dict) -> Tuple[str, dict]:
+    """Keep retrieval unchanged; render only supported feature clauses in the selected template."""
+    slots = dict(slots)
+    for key, token in FEATURE_SLOTS.items():
+        slots[token] = reviewed[key]["display_value"]
+    slots["<FORM>"] = slots["<INTERNAL>"] = slots["<CAPSULE>"] = ""
+    parts = (tpl or "").rstrip("。").split("，")
+    out, head = [], False
+    for part in parts:
+        if any(x in part for x in ("<FORM>", "<INTERNAL>", "<CAPSULE>", "形态", "包膜", "内部回声")):
+            continue
+        if "<ECHO>" in part or "<COMPOSITION>" in part:
+            # The old banks can omit composition, or leave a bare "见" when echo is unavailable.
+            if not head:
+                if "<ECHO>" in part and "<COMPOSITION>" not in part:
+                    part = part.replace("<ECHO>", "<COMPOSITION><ECHO>")
+                if not slots["<ECHO>"] and "结节" not in part:
+                    part += "结节"
+                out.append(part)
+                head = True
+            continue
+        if any(x in part for x in ("<MARGIN>", "<SHAPE>", "<FOCI>", "边界", "边缘", "纵横比", "钙化", "强回声")):
+            continue
+        out.append(part)
+    if not head:
+        out.insert(0, "甲状腺<LOC>见<COMPOSITION><ECHO>" + ("" if slots["<ECHO>"] else "结节"))
+    feature_parts = []
+    for token, prefix in (("<MARGIN>", "边界"), ("<SHAPE>", "纵横比"), ("<FOCI>", "内见")):
+        if slots[token]:
+            feature_parts.append(prefix + token)
+    i = next((i for i, part in enumerate(out) if "<CDFI>" in part), len(out))
+    out[i:i] = feature_parts
+    return "，".join(p for p in out if p) + "。", slots
+
+
+LOC_CN = {"left": "左叶", "right": "右叶", "mid": "峡部"}
+UNASSIGNED_REGIONS = ("bilateral", "unknown")
+_REG = r"(?:(?:双侧|左侧|右侧)叶?|双叶|两叶|左叶|右叶|峡部)"
+NEG_LESION_RE = re.compile(rf"^(?P<pre>甲状腺)?(?P<regs>{_REG}(?:(?:及|、|和){_REG})*)?"
+                           r"(?P<rest>(?:内|实质内)?均?未(?:探及|见|显示)(?:明确|明显)?(?:实质性)?(?:光团|占位|结节|局灶性?病变|异常回声|液性暗区).*)$")
+
+
+REGION_CODE_PART = {"LL": "left", "ML": "left", "LR": "right", "MR": "right", "M": "isthmus"}   # ThyroidNoduleFusion：M切面为双侧/峡部
+PART_CN = {"left": "左叶", "right": "右叶", "isthmus": "峡部"}
+MEASURE_REGION = {"left_length": "LL", "left_width": "ML", "left_thickness": "ML", "right_length": "LR",
+                  "right_width": "MR", "right_thickness": "MR", "isthmus": "M"}   # gland_measure各径线所用切面
+DEFAULT_SCALE_MM_PER_PX = 0.15
+
+
+def region_status(tool: dict) -> Dict[str, str]:
+    """各部位（left、right、isthmus）的状态：nodule（有写入报告的结节）、absent（可写阴性结论）、no_images、
+    conflict（图像分类提示有结节而未得到融合结节）、undetermined（M切面有未定侧的检出）。"""
+    infos = tool.get("image_infos", {}) or {}
+    nods = group_fused_nodules(tool)
+    n_unassigned = sum(len(nods.get(r, [])) for r in UNASSIGNED_REGIONS)
+    out = {}
+    for part in ("left", "right", "isthmus"):
+        imgs = [v or {} for v in infos.values() if REGION_CODE_PART.get((v or {}).get("region")) == part]
+        if part != "isthmus" and nods.get(part):
+            out[part] = "nodule"
+        elif n_unassigned:
+            out[part] = "undetermined"
+        elif not imgs:
+            out[part] = "no_images"
+        elif any(v.get("has_nodule") for v in imgs):
+            out[part] = "conflict"
+        else:
+            out[part] = "absent"
+    return out
+
+
+def regions_of(phrase: str) -> List[str]:
+    out = []
+    for w in re.findall(_REG, phrase or ""):
+        for r in (("left", "right") if w[:2] in ("双侧", "双叶", "两叶") else ("left",) if w.startswith("左") else ("right",) if w.startswith("右") else ("mid",)):
+            if r not in out:
+                out.append(r)
+    return out
+
+
+def safety_nodule_template(tpl: str, slots: Dict[str, str]) -> Tuple[str, Dict[str, str], Dict[str, Any]]:
+    """安全模式的结节句模板：删去无工具支持的分句，补写工具检出的强回声/钙化，尺寸不可用时如实写明。"""
+    s = dict(slots)
+    segs = (tpl or "").rstrip("。").split("，")
+    dropped = [x for x in segs if x in UNSUPPORTED_NODULE_SEGMENTS]
+    segs = [x for x in segs if x not in UNSUPPORTED_NODULE_SEGMENTS]
+    foci_added = bool(s.get("<FOCI>")) and "<FOCI>" not in tpl
+    if foci_added:
+        i = next((k for k, x in enumerate(segs) if x.startswith("CDFI")), len(segs))
+        segs.insert(i, "内见<FOCI>")
+    t = "，".join(segs) + "。"
+    size_unavailable = []
+    for k in SIZE_SLOTS:
+        if k in t and "<SIZE2>" in (s.get(k) or "<SIZE2>"):
+            valid = [p for p in (s.get(k) or "").split("、") if p and "<" not in p]
+            if valid:
+                s[k] = "、".join(valid)
+            else:
+                t = t.replace("大小约" + k, "大小" + SIZE_UNAVAILABLE).replace(k, SIZE_UNAVAILABLE)
+                size_unavailable.append(k)
+    return t, s, {"dropped_unsupported_segments": dropped, "foci_added": foci_added, "size_unavailable": size_unavailable}
+
+
+def safety_gland_negatives(sent: str, status: Dict[str, str]) -> Tuple[str, List[Dict[str, str]]]:
+    """腺体句中的“未见光团”类阴性分句只保留状态为absent的部位；不指明部位的阴性分句要求三个部位都是absent。"""
+    ok = lambda r: status.get("isthmus" if r == "mid" else r) == "absent"
+    if all(ok(r) for r in ("left", "right", "mid")):
+        return sent, []
+    kept, changes = [], []
+    for part in re.split(r"[，,；;]", (sent or "").rstrip("。")):
+        m = NEG_LESION_RE.match(part)
+        if not m:
+            kept.append(part)
+            continue
+        mentioned = regions_of(m.group("regs")) if m.group("regs") else []
+        remaining = [r for r in mentioned if ok(r)]
+        if mentioned and remaining == mentioned:
+            kept.append(part)
+            continue
+        if remaining:
+            new = (m.group("pre") or "") + "及".join(LOC_CN[r] for r in remaining) + m.group("rest")
+            kept.append(new)
+            changes.append({"from": part, "to": new})
+        else:
+            changes.append({"from": part, "to": ""})
+    return "，".join(p for p in kept if p) + "。", changes
+
+
+SAFETY_LN_NO_IMAGES = "颈部未获得图像，淋巴结未能评估。"
+IMPRESSION_STATUS_TEXT = {"absent": "未见局灶性病变", "no_images": "未获得图像，未能评估", "conflict": "有无结节未能自动判定，需人工核查",
+                          "undetermined": "有无结节未能自动判定，需人工核查"}
+
+
+def safety_impression(tool: dict) -> Tuple[str, Dict[str, Any]]:
+    """安全模式的超声提示：按部位写结节与该部位工具最高TI-RADS等级；没有结节的部位按region_status写阴性结论或未能评估；
+    不写诊断与处理建议。"""
+    nods = group_fused_nodules(tool)
+    tir = extract_tirads_by_region(tool)
+    status = region_status(tool)
+    clauses = []
+    for r in ("left", "right"):
+        if status[r] == "nodule":
+            loc = "甲状腺" + PART_CN[r]
+            clauses.append({"parts": [r], "status": "nodule", "tirads": tir.get(r),
+                            "text": f"{loc}结节，符合TI-RADS{tir[r]}级" if r in tir else f"{loc}结节，TI-RADS分级未能判定"})
+    if not clauses and all(v == "absent" for v in status.values()):
+        clauses.append({"parts": ["left", "right", "isthmus"], "status": "absent", "tirads": None, "text": "甲状腺未见局灶性病变"})
+    else:
+        for st in ("absent", "no_images", "conflict", "undetermined"):
+            parts = [r for r in ("left", "right", "isthmus") if status[r] == st]
+            if parts:
+                clauses.append({"parts": parts, "status": st, "tirads": None,
+                                "text": "甲状腺" + "及".join(PART_CN[r] for r in parts) + IMPRESSION_STATUS_TEXT[st]})
+    # conflict与undetermined文字相同，合并为一句
+    merged = []
+    for c in clauses:
+        if merged and c["status"] == "undetermined" and merged[-1]["status"] == "conflict":
+            merged[-1] = {**merged[-1], "parts": merged[-1]["parts"] + c["parts"], "status": "conflict+undetermined",
+                          "text": "甲状腺" + "及".join(PART_CN[r] for r in merged[-1]["parts"] + c["parts"]) + IMPRESSION_STATUS_TEXT["conflict"]}
+        else:
+            merged.append(c)
+    return "；".join(c["text"] for c in merged) + "。", {"clauses": merged, "region_status": status,
+                                                        "unassigned_detections": sum(len(nods.get(r, [])) for r in UNASSIGNED_REGIONS)}
+
+
+def parse_measure_status(meas: dict) -> Dict[str, Dict[str, Any]]:
+    """每条径线的来源：measured（实测）、clipped（被截断，记原始值）、filled（缺切面时随机填充）、missing。"""
+    m = meas.get("measurements", {}) or {}
+    vals = {}
+    for side, key in (("left", "left_lobe"), ("right", "right_lobe")):
+        parts = [p for p in re.split(r"[×xX*]", str(m.get(key, "") or "")) if p.strip()]
+        for name, p in zip(LOBE_DIMS, parts):
+            try:
+                vals[f"{side}_{name}"] = float(p)
+            except ValueError:
+                pass
+    if m.get("isthmus") is not None:
+        vals["isthmus"] = float(m["isthmus"])
+    filled = set(meas.get("filled_dims", []) or [])
+    clipped = {}
+    for c in (meas.get("clipped_dims", []) or []):
+        mm = re.match(r"\s*(\w+)\s*:\s*([\d.]+)\s*→\s*([\d.]+)", str(c))
+        if mm:
+            clipped[mm.group(1)] = (float(mm.group(2)), float(mm.group(3)))
+    out = {}
+    for d in ALL_DIMS:
+        if d in filled:
+            out[d] = {"source": "filled", "legacy_value": vals.get(d)}
+        elif d in clipped:
+            out[d] = {"source": "clipped", "raw": clipped[d][0], "legacy_value": clipped[d][1]}
+        elif d in vals:
+            out[d] = {"source": "measured", "raw": vals[d], "legacy_value": vals[d]}
+        else:
+            out[d] = {"source": "missing"}
+    return out
+
+
+def fmt_dim(d: str, v: float) -> str:
+    if d == "isthmus":
+        return f"{v:.1f}"
+    return str(int(math.floor(v + 0.5)))
+
+
+def safety_measurement(meas: dict, measure_tpl: str, plausible: Dict[str, List[float]], spacing_ids=None) -> Tuple[str, Dict[str, Any]]:
+    """安全模式的测量句：实测值照写；被截断的写原始值；原始值超出合理范围、随机填充或用缺省比例尺的不写，并写明未能可靠测量。"""
+    status = parse_measure_status(meas)
+    region_images = meas.get("region_images", {}) or {}
+    for d, st in status.items():
+        kind = "isthmus" if d == "isthmus" else d.split("_", 1)[1]
+        lo, hi = plausible[kind]
+        img = region_images.get(MEASURE_REGION[d])
+        st["image"] = img
+        st["scale"] = "predicted" if (spacing_ids is not None and img in spacing_ids) else "default_0.15"
+        if st["source"] in ("measured", "clipped") and st["scale"] != "predicted":
+            st["printed"], st["reason"] = False, "default_scale_withheld"
+        elif st["source"] in ("measured", "clipped"):
+            st["printed"] = lo <= st["raw"] <= hi
+            st["reason"] = "within_plausible_range" if st["printed"] else "outside_plausible_range"
+            if st["source"] == "clipped" and st["printed"]:
+                st["reason"] = "clipped_raw_value_restored"
+        else:
+            st["printed"], st["reason"] = False, ("missing_view_filled_value_withheld" if st["source"] == "filled" else "not_measured")
+        st["text"] = fmt_dim(d, st["raw"]) if st["printed"] else None
+    printable = all(status[d]["printed"] for d in ALL_DIMS)
+    if not any(st["source"] != "missing" for st in status.values()):
+        return "", {"dims": status, "mode": "no_measurement"}
+    if printable and measure_tpl:
+        left_mm = "×".join(status[f"left_{n}"]["text"] for n in LOBE_DIMS) + "mm"
+        right_mm = "×".join(status[f"right_{n}"]["text"] for n in LOBE_DIMS) + "mm"
+        s = measure_tpl
+        if ("右叶大小" in s and "左叶大小" in s and s.find("右叶大小") < s.find("左叶大小")):
+            s = s.replace("<SIZE3>", right_mm, 1).replace("<SIZE3>", left_mm, 1)
+        else:
+            s = s.replace("<SIZE3>", left_mm, 1).replace("<SIZE3>", right_mm, 1)
+        s = s.replace("<NUM>", status["isthmus"]["text"])
+        return s, {"dims": status, "mode": "template"}
+    parts = []
+    for side, label in (("left", "甲状腺左叶"), ("right", "甲状腺右叶")):
+        ds = [f"{side}_{n}" for n in LOBE_DIMS]
+        ok = [d for d in ds if status[d]["printed"]]
+        if len(ok) == 3:
+            parts.append(f"{label}大小约" + "×".join(status[d]["text"] for d in ds) + "mm")
+        elif ok:
+            bad = [d for d in ds if d not in ok]
+            parts.append(label + "、".join(f"{DIM_CN[d.split('_', 1)[1]]}约{status[d]['text']}mm" for d in ok)
+                         + "，" + "、".join(DIM_CN[d.split('_', 1)[1]] for d in bad) + "未能可靠测量")
+        else:
+            parts.append(f"{label}大小未能可靠测量")
+    parts.append(f"峡部厚约{status['isthmus']['text']}mm" if status["isthmus"]["printed"] else "峡部厚度未能可靠测量")
+    return "，".join(parts) + "。", {"dims": status, "mode": "partial"}
+
+
+def strip_flow_clauses(sent: str) -> str:
+    """整个病例无多普勒图像时，腺体句删去血流分句，改写为未行彩色多普勒检查。"""
+    body = (sent or "").rstrip("。")
+    kept = [p for p in re.split(r"[，,；;]", body) if p and not FLOW_CLAUSE_RE.search(p)]
+    return "，".join(kept + ["CDFI：" + SAFETY_NO_DOPPLER_CASE]) + "。"
+
+
+def nodule_evidence(items_by_region: Dict[str, list], rep_img: str, cls_by_image: Dict[str, dict], tool: dict) -> Dict[str, Any]:
+    seg = {it.get("image_id"): it for it in (tool.get("segment_results", []) or []) if it.get("success")}
+    inst = []
+    for region, items in items_by_region.items():
+        for it in items:
+            imgs = list((it[3] if len(it) >= 4 else {}).keys())
+            inst.append({"region": region, "w_mm": round(it[0], 2), "h_mm": round(it[1], 2), "size_text": fmt_size2(it[0], it[1]) if it[0] > 0 and it[1] > 0 else None,
+                         "image_ids": imgs,
+                         "segment": [{k: seg[i].get(k) for k in ("image_id", "probability_malignant", "tirads_level", "tirads_confidence", "tirads_probabilities", "nodule_area_pixels")} for i in imgs if i in seg]})
+    return {"representative_image": rep_img, "classification": cls_by_image.get(rep_img, {}) or {}, "instances": inst}
+
 
 def safe_internal(composition_cn: str, echo_cn: str) -> str:
     c = composition_cn or ""
@@ -1017,9 +1444,10 @@ def pick_best_nodule_template(
     return best_tpl or entries[0].get("template_text")
 
 
-def build_nodule_block(tool: dict, nodule_bank: dict) -> Tuple[str, Dict[str, Any]]:
+def build_nodule_block(tool: dict, nodule_bank: dict, policy: str = "legacy") -> Tuple[str, Dict[str, Any]]:
     """
     return: (nodule_block_text, debug_info)
+    policy="safety"：模板检索不变（查询用legacy槽位），只改写入的血流与尺寸槽位；debug中记录每句的出处。
     """
     nods_by_region = group_fused_nodules(tool)
     if not nods_by_region:
@@ -1037,6 +1465,29 @@ def build_nodule_block(tool: dict, nodule_bank: dict) -> Tuple[str, Dict[str, An
     bank_type = (nodule_bank.get("types", {}) or {}).get("seen_nodule", {}) or {}
     if not bank_type:
         return "", {"picked": []}
+    has_dop = case_has_doppler(image_infos)
+
+    def fill_slots(slots, items_by_region, bilateral):
+        if policy == "safety":
+            return safety_override_slots(slots, items_by_region, image_infos, has_dop, bilateral)
+        combined = {}
+        for items in items_by_region.values():
+            for it in items:
+                combined.update(it[3] if len(it) >= 4 else {})
+        return slots, {"count_uncertain": {r: instances_unmerged(items) for r, items in items_by_region.items()},
+                       "doppler_images": doppler_images_of(combined, image_infos)}
+
+    def render(tpl, slots, items_by_region, bilateral, representative):
+        filled, basis = fill_slots(slots, items_by_region, bilateral)
+        if policy == "safety":
+            reviewed = review_nodule_features(tool, representative)
+            for key, token in FEATURE_SLOTS.items():
+                filled[token] = reviewed[key]["display_value"]
+            tpl, filled, notes = safety_nodule_template(tpl, filled)
+            basis.update(notes)
+            tpl, filled = feature_safe_template(tpl, filled, reviewed)
+            basis["feature_review"] = reviewed
+        return fill_template(tpl, filled), filled, basis
 
     picked_debug = []
     sents: List[str] = []
@@ -1048,10 +1499,15 @@ def build_nodule_block(tool: dict, nodule_bank: dict) -> Tuple[str, Dict[str, An
         bi_tpl = pick_best_nodule_template(bank_type, bi_query, bi_facts, slots=bi_slots, topk_docs=9)
 
         if bi_tpl and (("双侧" in bi_tpl) or ("<SIZES_L>" in bi_tpl) or ("<SIZES_R>" in bi_tpl)):
-            sent = fill_template(bi_tpl, bi_slots)
+            by_region = {"left": left_items, "right": right_items}
+            rep_all = sorted([(r, it) for r, its in by_region.items() for it in its], key=lambda x: max(x[1][0], x[1][1]), reverse=True)
+            representative = rep_all[0][1][2] if rep_all else ""
+            sent, filled, basis = render(bi_tpl, bi_slots, by_region, True, representative)
             sent = normalize_nodule_sentence_prefix(detok_tokenized(sent))
             sents.append(sent)
-            picked_debug.append({"mode": "bilateral", "tpl": bi_tpl, "query": bi_query})
+            rep_all = sorted([(r, it) for r, its in by_region.items() for it in its], key=lambda x: max(x[1][0], x[1][1]), reverse=True)
+            picked_debug.append({"mode": "bilateral", "tpl": bi_tpl, "query": bi_query, "sentence": sent, "slots": filled, "basis": basis,
+                                 "evidence": nodule_evidence(by_region, rep_all[0][1][2] if rep_all else "", cls_by_image, tool)})
 
             # mid optional extra sentence
             if mid_items:
@@ -1060,10 +1516,11 @@ def build_nodule_block(tool: dict, nodule_bank: dict) -> Tuple[str, Dict[str, An
                 facts_mid = {"is_bilateral": False, "total_nodules": len(mid_items), "has_foci": bool(slots_mid.get("<FOCI>", ""))}
                 tpl_mid = pick_best_nodule_template(bank_type, q_mid, facts_mid, slots=slots_mid, topk_docs=7)
                 if tpl_mid:
-                    sm = fill_template(tpl_mid, slots_mid)
+                    sm, filled_mid, basis_mid = render(tpl_mid, slots_mid, {"mid": mid_items}, False, mid_items[0][2])
                     sm = normalize_nodule_sentence_prefix(detok_tokenized(sm))
                     sents.append(sm)
-                    picked_debug.append({"mode": "mid", "tpl": tpl_mid, "query": q_mid})
+                    picked_debug.append({"mode": "mid", "tpl": tpl_mid, "query": q_mid, "sentence": sm, "slots": filled_mid, "basis": basis_mid,
+                                         "evidence": nodule_evidence({"mid": mid_items}, mid_items[0][2], cls_by_image, tool)})
 
             return "\n".join([x for x in sents if x]), {"picked": picked_debug}
 
@@ -1084,10 +1541,11 @@ def build_nodule_block(tool: dict, nodule_bank: dict) -> Tuple[str, Dict[str, An
         tpl = pick_best_nodule_template(bank_type, query, facts, slots=slots, topk_docs=9)
         if not tpl:
             continue
-        sent = fill_template(tpl, slots)
+        sent, filled, basis = render(tpl, slots, {region: items}, False, items[0][2])
         sent = normalize_nodule_sentence_prefix(detok_tokenized(sent))
         sents.append(sent)
-        picked_debug.append({"mode": region, "tpl": tpl, "query": query})
+        picked_debug.append({"mode": region, "tpl": tpl, "query": query, "sentence": sent, "slots": filled, "basis": basis,
+                             "evidence": nodule_evidence({region: items}, items[0][2], cls_by_image, tool)})
 
     return "\n".join([x for x in sents if x]), {"picked": picked_debug}
 
@@ -1174,9 +1632,18 @@ def build_report(
     nodule_bank: dict,
     impression_bank: Optional[dict] = None,
     impression_clause_bank: Optional[dict] = None,
-    use_template_imp: bool = True
+    use_template_imp: bool = True,
+    policy: str = "legacy",
+    plausible: Optional[Dict[str, List[float]]] = None,
 ) -> Tuple[str, Dict[str, Any]]:
+    """policy="legacy"与发布版逐字相同；policy="safety"见文件开头的说明（plausible为各径线的合理范围，安全模式必需）。"""
+    if policy not in ("legacy", "safety"):
+        raise ValueError("policy must be 'legacy' or 'safety'")
+    if policy == "safety" and not plausible:
+        raise ValueError("safety policy needs plausible measurement ranges")
     types = template_bank.get("types", {}) or {}
+    image_infos_all = tool.get("image_infos", {}) or {}
+    has_dop_case = case_has_doppler(image_infos_all)
 
     # measure
     meas = tool.get("gland_measure_result", {}) or {}
@@ -1206,6 +1673,11 @@ def build_report(
     else:
         measure_sent = meas_txt
 
+    measure_info = {"dims": parse_measure_status(meas), "mode": "legacy"}
+    if policy == "safety":
+        measure_sent, measure_info = safety_measurement(meas, measure_tpl, plausible,
+                                                        {x.get("image_id") for x in (tool.get("spacing_results", []) or []) if x.get("success")})
+
     measure_sent = detok_tokenized(measure_sent)
     if measure_sent and not measure_sent.endswith("。"):
         measure_sent += "。"
@@ -1224,9 +1696,16 @@ def build_report(
     gland_sent = detok_tokenized(gland_sent)
     if gland_sent and not gland_sent.endswith("。"):
         gland_sent += "。"
+    gland_flow_replaced = False
+    gland_neg_changes: List[Dict[str, str]] = []
+    if policy == "safety" and gland_sent:
+        gland_sent, gland_neg_changes = safety_gland_negatives(gland_sent, region_status(tool))
+    if policy == "safety" and gland_sent and not has_dop_case and FLOW_CLAUSE_RE.search(gland_sent):
+        gland_sent = strip_flow_clauses(gland_sent)
+        gland_flow_replaced = True
 
     # nodule
-    nodule_block, nodule_dbg = build_nodule_block(tool, nodule_bank)
+    nodule_block, nodule_dbg = build_nodule_block(tool, nodule_bank, policy=policy)
 
     # ln
     nkl = tool.get("nkl_results", []) or []
@@ -1245,6 +1724,9 @@ def build_report(
         ln_sent = detok_tokenized(ln_tpl or ln_query)
         if ln_sent and not ln_sent.endswith("。"):
             ln_sent += "。"
+    ln_status = "positive" if has_ln else ("negative" if any(it.get("success") for it in nkl) else "no_images")
+    if policy == "safety" and ln_status == "no_images":
+        ln_sent, ln_tpl = SAFETY_LN_NO_IMAGES, ""
 
     # 构建超声发现部分
     findings_lines = []
@@ -1303,6 +1785,10 @@ def build_report(
 
     # 后处理：填充 <T> 占位符为实际 TI-RADS 等级
     imp_text = fill_impression_tirads(imp_text, nodule_dbg, tool)
+    imp_info: Dict[str, Any] = {}
+    if policy == "safety":
+        imp_text, imp_info = safety_impression(tool)
+        imp_source, imp_tpl = "evidence_rule", ""
 
     # assemble
     lines = ["超声所见："]
@@ -1322,6 +1808,25 @@ def build_report(
         "imp_clause_debug": imp_clause_debug,
         "nodule_pick": nodule_dbg.get("picked", []),
     }
+    # 出处：每个报告单元对应的工具输出（两种policy都输出；只是记录，不影响文字）
+    units = []
+    if measure_sent:
+        units.append({"unit": "measurement", "text": measure_sent, "template": measure_tpl, "measurement": measure_info,
+                      "region_images": meas.get("region_images", {}) or {}})
+    if gland_sent:
+        units.append({"unit": "gland", "text": gland_sent, "template": gland_tpl, "caption": gland_caption,
+                      "caption_images": [x.get("image_id") for x in (cap.get("selected_images", []) or [])],
+                      "case_has_doppler": has_dop_case, "flow_clause_replaced": gland_flow_replaced, "negative_clause_changes": gland_neg_changes})
+    for pk in nodule_dbg.get("picked", []) or []:
+        units.append({"unit": "nodule", "mode": pk.get("mode"), "text": pk.get("sentence"), "template": pk.get("tpl"),
+                      "slots": pk.get("slots"), "basis": pk.get("basis"), "evidence": pk.get("evidence")})
+    units.append({"unit": "lymph_node", "text": ln_sent, "template": ln_tpl, "status": ln_status,
+                  "nkl": [{"image": Path(str(it.get("image_path", ""))).name, "has_lymph_node": it.get("has_lymph_node"),
+                           "confidence": it.get("confidence"), "probabilities": it.get("probabilities")} for it in nkl]})
+    units.append({"unit": "impression", "text": imp_text, "source": imp_source, "template": imp_tpl,
+                  "tirads_by_region": extract_tirads_by_region(tool), **imp_info})
+    debug["units"] = units
+    debug["policy"] = policy
     return "\n".join(lines).strip(), debug
 
 
