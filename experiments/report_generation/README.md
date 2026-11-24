@@ -44,6 +44,16 @@ bash experiments/scripts/01_report_generation_vllm.sh
 Both modes use the same preprocessing, Planner, ReAct executor, medical tools, structured-evidence
 schema, and report profiles. They differ only in how GPT-OSS is loaded and served.
 
+## Static rule-controller baseline
+
+`bash experiments/scripts/03_static_rule_controller.sh` runs the static baseline
+(`static_controller.py`). It replaces only the LLM Planner and ReAct executor with fixed
+tool-calling rules. Preprocessing, medical tools, model weights and report profiles are the same as
+for ThyroidXAgent, because both build their tools from the same `THYRG_MODEL_ROOT` and tool
+configuration; this includes the TI-RADS feature classifier in `model_weights/tirads_classifier`,
+whose training data exclude the SMU-HMC test patients. The two workflows therefore differ only in
+how the tools are called.
+
 ## Dataset-specific commands
 
 SMU-HMC:
