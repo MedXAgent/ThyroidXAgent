@@ -148,8 +148,7 @@ def auto_mask_aliases(texts: Iterable[str], min_count: int = 5) -> tuple[list[li
     return aliases, report
 
 
-# Near-duplicates: character 3-grams after removing headings, punctuation and spaces; Jaccard >= threshold
-# (the method of the R1.5 revision analysis).
+# Near-duplicates: Jaccard similarity of character 3-grams, ignoring headings, punctuation and spaces.
 _HEADINGS = re.compile(r"超声\s*(所见|发现|提示)\s*[:：]?")
 _STRIP = re.compile(r"[\s，。；：、,.;:（）()！？!?“”\"'【】\[\]-]")
 

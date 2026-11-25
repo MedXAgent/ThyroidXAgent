@@ -1,12 +1,10 @@
 """Build a report-template profile from a corpus (see the package docstring).
 
-The build runs the original SMU-HMC steps in order:
-  tokenise (jieba + technical-word dictionary) -> completeness selection -> split sections -> split sentences
-  -> delexicalise -> sentence-type statistics -> template bank v4 (nodule and gland filters) -> v5 bank
-  (measurement, gland, lymph-node templates) -> nodule bank v6 -> impression bank -> impression-clause bank.
-Steps after the completeness selection call the original scripts' ``main()`` (``legacy/``) with file arguments.
-
-Run it in its own process (the command line does): the original tokenisation uses jieba's global tokenizer.
+The build follows the procedure that produced the SMU-HMC library: tokenise -> select reports by
+completeness -> split sections and sentences -> replace sizes and TI-RADS categories by slots ->
+classify sentences -> keep frequent templates of each type (measurement, gland, nodule, lymph node,
+impression) -> build the BM25 retrieval indexes. Steps after report selection run the original
+scripts in ``legacy/``. Run it in its own process: the original tokenisation uses jieba's global tokenizer.
 """
 
 from __future__ import annotations
@@ -96,7 +94,7 @@ _UNFILLABLE = re.compile(r"<LOC2>|<CAPSULE>|<NUM>|<SIZE3>")
 
 
 def _auto_curation(v4_path: Path, cfg: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Templates of the v5 types to exclude when there is no manual review (see DEFAULT_CONFIG["auto_curation"])."""
+    """Measurement, gland and lymph-node templates to exclude when there is no manual review."""
     if not cfg.get("enabled"):
         return {}
     min_count = int(cfg.get("min_count", 2))
@@ -191,7 +189,7 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     dups: dict[str, Any] = {}
     if nd_cfg.get("exclude") and test:
         status.update(stage="near_duplicates", message="checking near-duplicates of test reports", progress=0.05)
-        # on the original text (as in the R1.5 analysis; reproduces the 406 KMVE near-duplicates)
+        # compare the raw texts (before normalisation)
         dups = near_duplicates(raw, {r["report_id"]: compose(r) for r in test}, float(nd_cfg.get("threshold", 0.9)))
     stats["near_duplicates_excluded"] = len(dups)
     candidates = [r for r in used if r["report_id"] not in dups]

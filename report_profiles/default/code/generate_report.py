@@ -16,29 +16,17 @@ python generate_report.py \
 """
 
 # ---------------------------------------------------------------------------
-# 安全模式（policy="safety"，R1.6；规则冻结于2026-10-29，逐特征准入为2026-11-02）
-# 默认policy="legacy"：输出与此前发布版逐字相同（复现论文报告）。安全审阅的逐句标记见thyrgagent/safety_review.py。
-# policy="safety"只改写入报告的事实，不改模板检索（检索查询仍用legacy槽位值）：
-#   1. 血流：结节图像中无彩色多普勒图像时，不再写“其内未见血流信号”；整个病例无多普勒图像时，腺体句删去血流分句。
-#   2. 测量：随机填充的径线不写；被截断的径线写截断前的原始值；原始值超出合理范围（P0.5–P99.5）的不写。
-#   3. 结节：同一区域多个实例未能跨图像合并时，只写最大实例的尺寸（数目由复审台提示核实）。
-#   4. 出处：debug["units"]记录每个报告单元所用的图像、工具字段与判断依据（两种policy都输出）。
-# 第2轮（2026-10-29）：
-#   5. 结节句：删去没有工具输出支持的分句（形态<FORM>恒为“规则”、内部回声<INTERNAL>由成分推断、包膜<CAPSULE>无工具）；
-#      工具检出强回声/钙化而模板没有<FOCI>时补写“内见…”；没有可用尺寸时写“大小未能可靠测量”。
-#   6. 腺体句：模板中“某部位未见明确光团/异常回声”与本病例在该部位检出的结节矛盾时，删去该部位；
-#      有未定侧的检出（区域为bilateral/unknown）时不写任何“未见光团”类阴性结论。
-#   7. 超声提示：不用其他患者报告中的提示子句（其中的字面TI-RADS等级、诊断与建议措辞与本病例工具输出无关），
-#      改为按部位写“甲状腺X叶结节，符合TI-RADSn级”（n为该部位工具最高等级），诊断性意见留给医生。
-# 第3轮（2026-10-29）：
-#   8. 测量：测量图像没有spacing预测、用缺省比例尺0.15 mm/px得到的径线不写（约为预测比例尺的2倍）。
-#   9. 阴性结论（提示中的“未见局灶性病变”、腺体句的“未见明确光团”）只对状态为absent的部位写：
-#      该部位有图像、图像分类没有提示结节、且没有未定侧的检出；没有图像的写“未获得图像，未能评估”，
-#      分类提示结节而未得到结节或有未定侧检出的写“有无结节未能自动判定，需人工核查”。
-# 第4轮（2026-10-29）：
-#  10. 淋巴结：没有颈部图像（淋巴结分类没有成功结果）时不写“未见异常肿大淋巴结”，写“颈部未获得图像，淋巴结未能评估”。
-# 第5轮（2026-11-02）：逐特征核对来源与标签，缺失不默认；保留原始工具结果。
-# SHAPE正类的历史中文标签为>=1，训练边界尚未核实，本版对该字段弃权，不回退为<1。
+# Safety policy (policy="safety"), the version used in the safety study of the paper.
+# The default policy "legacy" reproduces the published reports exactly. The safety policy
+# changes only the facts written into the report, not template retrieval:
+#   - findings without tool support are withheld and stated as not assessed (vascularity without
+#     a Doppler image, unreliable or implausible measurements, features without a classifier
+#     output, lymph nodes without neck images); missing values are never filled with defaults;
+#   - negative conclusions are written only for regions that were imaged and showed no nodule;
+#   - the impression is written from the tool outputs (region and TI-RADS category), not from
+#     impression clauses of other reports;
+#   - debug["units"] records the evidence behind each sentence.
+# Sentence-level review flags are added in thyrgagent/safety_review.py.
 # ---------------------------------------------------------------------------
 import argparse
 import json

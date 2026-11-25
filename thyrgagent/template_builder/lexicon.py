@@ -33,7 +33,7 @@ WRAPPED = {"map_margin": "<MARGIN>", "map_form": "<FORM>", "safe_internal": "<IN
 
 
 def nodule_sentences(delex_jsonl: str | Path) -> list[str]:
-    """Findings sentences classified as nodule descriptions by the original step5 rules (de-tokenised)."""
+    """Findings sentences that the original sentence-type rules classify as nodule descriptions."""
     from .legacy.step5_stats import classify_seen
 
     out = []
