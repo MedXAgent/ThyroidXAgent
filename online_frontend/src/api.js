@@ -17,6 +17,28 @@ export async function getReportTemplateProfiles() {
   return parseResponse(await fetch(buildApiUrl('/api/report-template-profiles')));
 }
 
+// Experimental template-bank import (thyrgagent.template_builder)
+async function parseImportResponse(response) {
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(typeof payload?.detail === 'string' ? payload.detail : `Request failed: ${response.status}`);
+  }
+  return payload;
+}
+
+export async function importReportCorpus({ file, name, label, centerScope }) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('name', name);
+  form.append('label', label || '');
+  form.append('center_scope', centerScope || '');
+  return parseImportResponse(await fetch(buildApiUrl('/api/template-banks/import'), { method: 'POST', body: form }));
+}
+
+export async function getCorpusImportStatus(jobId) {
+  return parseImportResponse(await fetch(buildApiUrl(`/api/template-banks/import/${encodeURIComponent(jobId)}`)));
+}
+
 export async function sendChat({ sessionId, message, activeJobId, activeCaseId, selectedFiles }) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 70000);

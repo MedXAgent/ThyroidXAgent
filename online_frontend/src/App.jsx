@@ -47,7 +47,9 @@ import {
   getJob,
   getResult,
   getReportTemplateProfiles,
+  getCorpusImportStatus,
   getSessionFiles,
+  importReportCorpus,
   stageSessionFiles,
 } from './api';
 import { buildStaticImageUrl } from './config';
@@ -494,6 +496,7 @@ export default function App() {
         onCollapse={() => setSidebarCollapsed((value) => !value)}
         onNavigate={setActiveWorkspace}
         reportReady={Boolean(reportData)}
+        profileCount={reportTemplateProfiles.length}
       />
 
       <div className="workspace-content">
@@ -689,6 +692,9 @@ export default function App() {
             profiles={reportTemplateProfiles}
             selectedProfile={reportTemplateProfile}
             onSelect={setReportTemplateProfile}
+            onProfilesChanged={() => getReportTemplateProfiles()
+              .then((payload) => setReportTemplateProfiles(payload.profiles || []))
+              .catch((err) => setError(err.message))}
           />
         )}
       </div>
@@ -696,12 +702,12 @@ export default function App() {
   );
 }
 
-function WorkspaceSidebar({ activeWorkspace, collapsed, onCollapse, onNavigate, reportReady }) {
+function WorkspaceSidebar({ activeWorkspace, collapsed, onCollapse, onNavigate, reportReady, profileCount }) {
   const items = [
     { key: 'chat', label: 'Agent Chat', icon: MessageSquareText },
     { key: 'review', label: 'Review Dashboard', icon: ClipboardCheck, badge: reportReady ? 'Ready' : null },
     { key: 'database', label: 'OpenThyroidDB', icon: Database, badge: 'Preview' },
-    { key: 'templates', label: 'Template Banks', icon: LayoutTemplate, badge: '2' },
+    { key: 'templates', label: 'Template Banks', icon: LayoutTemplate, badge: String(profileCount || 2) },
   ];
   return (
     <aside className="workspace-sidebar">
@@ -824,7 +830,91 @@ const DATABASE_ROWS = [
   { id: 'OTD-000180', modality: 'Report', task: 'Structured reporting', source: 'KMVE', review: 'Corrected', quality: 92, updated: '2026-07-08' },
 ];
 
-function TemplateBanksPage({ profiles, selectedProfile, onSelect }) {
+function CorpusImportPanel({ onClose, onProfilesChanged }) {
+  const [file, setFile] = useState(null);
+  const [name, setName] = useState('');
+  const [label, setLabel] = useState('');
+  const [job, setJob] = useState(null);
+  const [error, setError] = useState('');
+  const running = job && (job.state === 'queued' || job.state === 'running');
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = window.setInterval(() => {
+      getCorpusImportStatus(job.job_id)
+        .then((next) => {
+          setJob(next);
+          if (next.state === 'succeeded') onProfilesChanged();
+        })
+        .catch((err) => setError(err.message));
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [running, job?.job_id]);
+
+  const start = () => {
+    setError('');
+    importReportCorpus({ file, name: name.trim(), label: label.trim() })
+      .then(setJob)
+      .catch((err) => setError(err.message));
+  };
+
+  return (
+    <section className="template-import-panel">
+      <div className="template-import-head">
+        <strong>Import report corpus</strong>
+        <span>Experimental</span>
+      </div>
+      <p>
+        Upload de-identified reports as JSONL, JSON or CSV with <code>report_id</code>, <code>findings</code>,
+        optional <code>impression</code> and <code>split</code>. Templates are built from the training reports with the
+        SMU-HMC procedure; report completeness is scored with ThyClinScore, which sends each training report to the
+        configured LLM endpoint.
+      </p>
+      <div className="template-import-form">
+        <label>
+          <span>Corpus file</span>
+          <input type="file" accept=".jsonl,.json,.csv" disabled={running} onChange={(event) => setFile(event.target.files?.[0] || null)} />
+        </label>
+        <label>
+          <span>Profile name</span>
+          <input type="text" value={name} placeholder="hospital_a" disabled={running} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label>
+          <span>Label</span>
+          <input type="text" value={label} placeholder="Hospital A" disabled={running} onChange={(event) => setLabel(event.target.value)} />
+        </label>
+      </div>
+      <div className="template-import-actions">
+        <button className="template-import-start" disabled={!file || !name.trim() || running} onClick={start}>
+          {running ? <Loader2 size={14} className="spin" /> : <UploadCloud size={14} />}
+          {running ? 'Building' : 'Build profile'}
+        </button>
+        <button className="template-import-close" disabled={running} onClick={onClose}>Close</button>
+      </div>
+      {job && (
+        <div className={`template-import-status ${job.state}`}>
+          <div>
+            {job.state === 'succeeded' ? <CheckCircle2 size={14} /> : running ? <Loader2 size={14} className="spin" /> : <Circle size={14} />}
+            <strong>{job.name}</strong>
+            <span>{job.state}{job.stage ? ` · ${job.stage}` : ''}</span>
+          </div>
+          {running && <progress max="1" value={job.progress || 0} />}
+          {job.message && <p>{job.message}</p>}
+          {job.state === 'succeeded' && job.result && (
+            <p>
+              {job.result.selected} reports selected; templates: {Object.entries(job.result.templates || {}).map(([key, value]) => `${key} ${value}`).join(', ')}.
+            </p>
+          )}
+          {job.state === 'succeeded' && job.result?.warnings?.length > 0 && <p>Warnings: {job.result.warnings.join('; ')}</p>}
+        </div>
+      )}
+      {error && <div className="template-import-status failed"><p>{error}</p></div>}
+    </section>
+  );
+}
+
+function TemplateBanksPage({ profiles, selectedProfile, onSelect, onProfilesChanged }) {
+  const [importOpen, setImportOpen] = useState(false);
   return (
     <main className="template-layout workspace-page">
       <header className="chat-header workspace-section-header">
@@ -835,11 +925,13 @@ function TemplateBanksPage({ profiles, selectedProfile, onSelect }) {
             <div className="chat-brand-sub">Select a center-specific phase-to-report generation profile</div>
           </div>
         </div>
-        <button className="ghost-btn" disabled title="Template Builder Skill is planned for a later phase">
+        <button className="ghost-btn" onClick={() => setImportOpen(true)} title="Build an experimental profile from your own reports">
           <UploadCloud size={16} />
           Import report corpus
         </button>
       </header>
+
+      {importOpen && <CorpusImportPanel onClose={() => setImportOpen(false)} onProfilesChanged={onProfilesChanged} />}
 
       <section className="template-intro">
         <div>
@@ -860,6 +952,7 @@ function TemplateBanksPage({ profiles, selectedProfile, onSelect }) {
                   <strong>{profile.label}</strong>
                   {profile.default && <span>Default</span>}
                   {profile.exact_profile && <span>Exact regression</span>}
+                  {profile.experimental && <span className="experimental">Experimental</span>}
                 </div>
                 <p>{profile.description}</p>
                 <dl>
@@ -885,8 +978,8 @@ function TemplateBanksPage({ profiles, selectedProfile, onSelect }) {
       <section className="template-builder-roadmap">
         <Brain size={20} />
         <div>
-          <strong>Template Builder Skill roadmap</strong>
-          <p>A future Skill will inspect imported report text structure, adapt a generic builder scaffold, build a versioned profile, and require structural plus exact-output validation before installation.</p>
+          <strong>Template Builder Skill (experimental)</strong>
+          <p>Imported corpora are built with the SMU-HMC template procedure and installed as experimental profiles; the build report lists the templates excluded automatically. Review generated reports before any clinical use. Experimental profiles have no safety review.</p>
         </div>
       </section>
     </main>

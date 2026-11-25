@@ -1384,3 +1384,144 @@ code,
     margin: 0 16px 16px;
   }
 }
+
+/* Experimental corpus import (Template Banks) */
+.template-import-panel {
+  width: min(1540px, 100%);
+  margin: 14px auto 0;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 8px;
+  background: var(--ui-surface-raised);
+  box-shadow: var(--ui-shadow-soft);
+  padding: 16px;
+}
+
+.template-import-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.template-import-head strong {
+  color: var(--ui-text-soft);
+  font-size: 14px;
+}
+
+.template-import-head span,
+.template-profile-copy > div:first-child span.experimental {
+  border-radius: 999px;
+  background: color-mix(in srgb, #d99a2b 16%, transparent);
+  padding: 4px 7px;
+  color: #c7861b;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.template-import-panel > p,
+.template-import-status p {
+  margin: 8px 0 0;
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.template-import-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(160px, 1fr) minmax(160px, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.template-import-form label {
+  display: grid;
+  gap: 5px;
+}
+
+.template-import-form label > span {
+  color: var(--ui-muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.template-import-form input {
+  min-width: 0;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 6px;
+  background: var(--ui-surface-subtle);
+  padding: 7px 9px;
+  color: var(--ui-text-soft);
+  font-size: 12px;
+}
+
+.template-import-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+:root[data-theme] button.template-import-start,
+:root[data-theme] button.template-import-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:root[data-theme] button.template-import-start {
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+}
+
+:root[data-theme] button.template-import-close {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-text-soft);
+}
+
+:root[data-theme] button.template-import-start:disabled,
+:root[data-theme] button.template-import-close:disabled {
+  opacity: 0.5;
+}
+
+.template-import-status {
+  margin-top: 12px;
+  border-top: 1px solid var(--ui-border-soft);
+  padding-top: 10px;
+}
+
+.template-import-status > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ui-text-soft);
+  font-size: 12px;
+}
+
+.template-import-status > div span {
+  color: var(--ui-muted);
+}
+
+.template-import-status.succeeded > div svg {
+  color: var(--ui-accent);
+}
+
+.template-import-status.failed p {
+  color: #d0533f;
+}
+
+.template-import-status progress {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--ui-accent);
+}
+
+@media (max-width: 760px) {
+  .template-import-form {
+    grid-template-columns: 1fr;
+  }
+}

@@ -141,6 +141,31 @@ def create_online_app(
     async def report_template_profiles():
         return {"default": DEFAULT_REPORT_TEMPLATE_PROFILE, "profiles": list_report_template_profiles()}
 
+    # Experimental: build a template profile from an uploaded report corpus (thyrgagent.template_builder).
+    from .report_profiles import user_report_profile_root
+    from .template_builder.jobs import TemplateBuildError, TemplateBuildJobs
+
+    template_builds = TemplateBuildJobs(settings.data_dir / "template_builds", user_report_profile_root())
+
+    @app.post("/api/template-banks/import")
+    async def import_report_corpus(
+        file: UploadFile = File(...),
+        name: str = Form(...),
+        label: str = Form(""),
+        center_scope: str = Form(""),
+    ):
+        try:
+            return template_builds.start(file.filename or "", await file.read(), name=name, label=label, center_scope=center_scope)
+        except TemplateBuildError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/template-banks/import/{job_id}")
+    async def import_report_corpus_status(job_id: str):
+        try:
+            return template_builds.status(job_id)
+        except TemplateBuildError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
     @app.post("/api/session-files/{session_id}")
     async def stage_session_files(session_id: str, files: list[UploadFile] = File(...)):
         try:
