@@ -1,0 +1,128 @@
+{
+ "_comment": "SMU-HMC reference configuration: reproduces the default profile banks from the SMU-HMC training reports (completeness scores precomputed; manual curation of 42 gland and 15 measurement templates written as template texts instead of indices).",
+ "use_splits": [
+  "train"
+ ],
+ "tokenizer": {
+  "userdict": "default"
+ },
+ "normalization": {
+  "sizes": false,
+  "size_aliases": [],
+  "text_replacements": []
+ },
+ "near_duplicates": {
+  "exclude": false
+ },
+ "completeness": {
+  "method": "precomputed",
+  "threshold": 0.9,
+  "sections": {
+   "thyroid_size": true,
+   "impression": true
+  },
+  "precomputed_path": null
+ },
+ "step5": {
+  "topn": 1000000000
+ },
+ "step7": {
+  "filter_nodule": true,
+  "filter_gland": true
+ },
+ "bank_v5": {
+  "gland_max_index": 400,
+  "measure_max_index": 40,
+  "ln_min_count": 20,
+  "gland_blacklist": [],
+  "measure_blacklist": [],
+  "exclude_texts": {
+   "seen_gland": [
+    "甲状腺左叶<SIZE3>，右叶<SIZE3>，峡部<NUM>mm。",
+    "CDFI：腺体内见少量纤细分枝状彩色血流信号。",
+    "甲状腺左叶大小约<NUM>mm×<NUM>mm×<NUM>mm，右叶大小约<NUM>mm×<NUM>mm×<NUM>mm，峡部厚约<NUM>mm。",
+    "甲状腺左叶大小:<SIZE2>，右叶大小:<SIZE2>，峡部厚<NUM>mm。",
+    "甲状腺术后。",
+    "CDFI：腺体内可探及较丰富血流信号。",
+    "甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>。",
+    "甲状腺部分切除术后。",
+    "CDFI：腺体内见血流信号轻度增多，呈点状或分枝状。",
+    "双侧甲状腺内可见多个无回声，大小约<SIZE2>、<SIZE2>、<SIZE2>等，内均可见一强回声光点，CDFI：其内未见明确血流信号。",
+    "甲状腺左叶约<SIZE3>，右叶大小约<SIZE3>，峡部约<NUM>mm。",
+    "甲状腺左侧叶大小:<SIZE3>，右侧叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "CDFI：腺体内见血管轻度增多，呈点状或分枝状。",
+    "甲状腺双侧叶见多个无回声，较大约<SIZE2>，边界清，暗区内见点状强回声，CDFI：其内未见血流信号。",
+    "甲状腺术后：左侧残留甲状腺大小约<SIZE3>，右侧残留甲状腺大小约<SIZE3>。",
+    "双侧甲状腺内可见多个无回声，大小约<SIZE2>、<SIZE2>、<SIZE2>，内均可见一强回声光点，CDFI：其内未见明确血流信号。",
+    "甲状腺右侧叶见多个无回声，较大约<SIZE2>，边界清，暗区内见点状强回声，CDFI：其内未见血流信号。",
+    "甲状腺左叶<SIZE3>，右叶<SIZE3>，峡部mm。",
+    "双侧甲状腺内可见多个无回声，大小约<SIZE2>、<SIZE2>，内均可见一强回声光点，CDFI：其内未见明确血流信号。",
+    "甲状腺术后：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>。",
+    "甲状腺右叶大小:<SIZE3>，左叶大小:<SIZE3>。",
+    "左侧残留甲状腺大小:<SIZE3>，右侧残留甲状腺大小:<SIZE3>。",
+    "CDFI：腺体内血管弥漫性明显增多。",
+    "CDFI于甲状腺腺体内可见极丰富血流信号显示，呈“火海样”。",
+    "腺体内血管弥漫性明显增多。",
+    "CDFI：腺体内可见较丰富血流信号显示，呈“火海样”。",
+    "甲状腺左叶另见强回声，大小约<SIZE2>。",
+    "CDFI：腺体内血流弥漫性明显增多，呈火海样。",
+    "甲状腺术后：左侧残留甲状腺大小:<SIZE3>，右侧残留甲状腺大小:<SIZE3>，峡部厚<NUM>mm。",
+    "双侧甲状腺见无回声，左侧较大者约<SIZE2>，右侧较大者约<SIZE2>，边界清，CDFI：其内未见血流信号。",
+    "甲状腺右叶见实质性光团，大小约<SIZE2>，CDFI：其内未见血流信号。",
+    "CDFI：腺体内血流信号弥漫性明显增多。",
+    "CDFI：腺体内血流信号稍丰富。",
+    "CDFI：腺体内可探及丰富血流信号。",
+    "CDFI：腺体内血流信号弥漫性增多。",
+    "甲状腺部分切除术后：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>。",
+    "甲状腺右叶探及实质性光团，大小约<SIZE2>、<SIZE2>，CDFI：其内未探及血流信号。",
+    "甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>。",
+    "左侧残留甲状腺大小约<SIZE3>，右侧残留甲状腺大小约<SIZE3>。",
+    "甲状腺左叶中部见强回声，大小约<SIZE2>。",
+    "甲状腺右叶中部见强回声后伴声影，大小约<SIZE2>。",
+    "甲状腺CA术后。"
+   ],
+   "seen_measure": [
+    "急诊超声检查：甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>，峡部厚约<NUM>mm。",
+    "甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚mm。",
+    "急诊超声检查：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "床旁超声检查，图像未能留存，结果仅供参考：甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>，峡部厚约<NUM>mm。",
+    "甲状腺部分切除术后：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "急诊彩超：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "床旁超声检查，图像未能留存，结果仅供参考：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "甲状腺术后：甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "甲状腺术后：甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>，峡部厚约<NUM>mm。",
+    "甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>，峡部厚mm。",
+    "急诊超声检查：甲状腺右叶大小:<SIZE3>，左叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "甲状腺部分切除术后：甲状腺右叶大小:<SIZE3>，左叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "急诊超声检查：甲状腺左叶大小约<SIZE3>，右叶大小约<SIZE3>，峡部<NUM>mm。",
+    "甲状腺左叶大小:×<SIZE2>，右叶大小:<SIZE3>，峡部厚<NUM>mm。",
+    "（甲状腺体积过大，测量欠满意）甲状腺左叶大小:<SIZE3>，右叶大小:<SIZE3>，峡部厚<NUM>mm。"
+   ],
+   "seen_ln": []
+  }
+ },
+ "auto_curation": {
+  "enabled": false
+ },
+ "nodule_bank": {
+  "min_count": 3,
+  "topn": 8000,
+  "max_docs_per_template": 50,
+  "extra_phrases": {},
+  "exclude_unfillable": false
+ },
+ "impression_bank": {
+  "min_count": 1
+ },
+ "impression_clause_bank": {
+  "min_count": 2,
+  "topn": 5000,
+  "max_docs_per_clause": 30
+ },
+ "lexicon": {
+  "mode": "none"
+ },
+ "sections": {
+  "impression": true
+ }
+}

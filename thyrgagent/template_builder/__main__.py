@@ -1,0 +1,98 @@
+"""Command line: python -m thyrgagent.template_builder {inspect,build} ...
+
+inspect  summary of a corpus (splits, sections, size/TI-RADS/CDFI forms, frequent sentence openings) for drafting a config
+build    build and install a profile into the user profile directory (THYRG_USER_REPORT_PROFILE_DIR or
+         <THYRG_DATA_DIR>/report_profiles); intermediate files with report text are deleted unless --keep-work
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+
+def _inspect(args: argparse.Namespace) -> None:
+    from .corpus import compose_text, load_corpus
+
+    records = load_corpus(args.corpus)
+    texts = [compose_text(r) for r in records]
+    sentences = Counter()
+    for r in records:
+        for sent in re.split(r"[。；]", r.get("findings") or r.get("report") or ""):
+            sent = sent.strip()
+            if sent:
+                sentences[re.sub(r"\d+(\.\d+)?", "N", sent)[:12]] += 1
+    out = {
+        "reports": len(records),
+        "splits": dict(Counter(r["split"] for r in records)),
+        "with_impression": sum(bool(r.get("impression")) or "超声提示" in (r.get("report") or "") for r in records),
+        "size_forms": dict(Counter(re.sub(r"\d+(\.\d+)?", "N", m.group(0))
+                                   for t in texts for m in re.finditer(r"\d+(\.\d+)?\s*(mm|cm)?\s*[×xX\*＊]\s*\d+(\.\d+)?\s*(mm|cm)?", t)).most_common(8)),
+        "tirads_forms": dict(Counter(re.sub(r"\d", "N", m.group(0)) for t in texts for m in re.finditer(r"TI.{0,3}RADS.{0,5}", t)).most_common(8)),
+        "mask_tokens": dict(Counter(m.group(0) for t in texts for m in re.finditer(r"_[A-Za-z0-9]+_", t)).most_common(12)),
+        "cdfi_markers": {"CDFI：": sum(t.count("CDFI：") + t.count("CDFI:") for t in texts), "CDFI示": sum(t.count("CDFI示") for t in texts)},
+        "frequent_sentence_openings": dict(sentences.most_common(25)),
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def _build(args: argparse.Namespace) -> None:
+    from thyrgagent.report_profiles import user_report_profile_root
+
+    from .config import load_config
+    from .pipeline import build
+
+    overrides = json.loads(args.overrides) if args.overrides else None
+    config = load_config(args.config, overrides)
+    out_root = Path(args.out_root) if args.out_root else user_report_profile_root()
+    out_root.mkdir(parents=True, exist_ok=True)
+    work = Path(args.work_dir) if args.work_dir else Path(tempfile.mkdtemp(prefix=f".work-{args.name}-", dir=out_root))
+    try:
+        result = build(args.corpus, args.name, out_root, config, work, label=args.label, description=args.description,
+                       center_scope=args.center_scope, job_dir=args.job_dir, overwrite=args.overwrite, log_fn=print)
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+    finally:
+        if not args.keep_work and not args.work_dir:
+            shutil.rmtree(work, ignore_errors=True)
+        if args.remove_corpus:  # web import: the uploaded corpus contains report text
+            Path(args.corpus).unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m thyrgagent.template_builder", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("inspect", help="summarise a corpus")
+    p.add_argument("--corpus", required=True)
+    p.set_defaults(func=_inspect)
+    b = sub.add_parser("build", help="build and install a profile")
+    b.add_argument("--corpus", required=True, help=".jsonl, .json or .csv (report_id, findings, impression[, patient_id, split])")
+    b.add_argument("--name", required=True)
+    b.add_argument("--label")
+    b.add_argument("--description")
+    b.add_argument("--center-scope")
+    b.add_argument("--config", help="JSON config file, or the name of a file in thyrgagent/template_builder/configs/")
+    b.add_argument("--overrides", help="JSON object merged into the config")
+    b.add_argument("--out-root", help="profile directory (default: user profile directory)")
+    b.add_argument("--work-dir", help="keep intermediate files here (contains report text)")
+    b.add_argument("--keep-work", action="store_true")
+    b.add_argument("--job-dir", help="write status.json here (web import)")
+    b.add_argument("--overwrite", action="store_true")
+    b.add_argument("--remove-corpus", action="store_true", help="delete the corpus file when the build ends")
+    b.set_defaults(func=_build)
+    args = parser.parse_args(argv)
+    try:
+        args.func(args)
+    except Exception as exc:
+        print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

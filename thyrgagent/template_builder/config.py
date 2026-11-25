@@ -1,0 +1,83 @@
+"""Build configuration: defaults for new corpora plus a loader for JSON config files."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+CONFIG_DIR = Path(__file__).resolve().parent / "configs"
+DEFAULT_USERDICT = Path(__file__).resolve().parents[2] / "report_profiles" / "default" / "assets" / "key_technical_words.txt"
+
+# Defaults for a new corpus. The SMU-HMC reference configuration (configs/smu_hmc.json) overrides the
+# options that were specific to that build (precomputed completeness, manual curation by template text).
+DEFAULT_CONFIG: dict[str, Any] = {
+    "use_splits": ["train"],               # rows without "split" count as train
+    "tokenizer": {"userdict": "default"},  # "default" = report_profiles/default/assets/key_technical_words.txt
+    "normalization": {
+        "sizes": True,                     # rewrite sizes such as "1.2cm×0.8cm" or "12x8mm" to the SMU-HMC form "12×8mm"
+        "size_aliases": "auto",            # "auto" (guess from context, see corpus.auto_mask_aliases) or a list:
+                                           # "_2DS_" (written as a 2-D size) or ["_3DS_", "1.0×1.0×1.0mm"]
+        "text_replacements": [],           # [[old, new], ...] applied before tokenisation, e.g. [["CDFI示", "CDFI："]]
+    },
+    "near_duplicates": {"exclude": True, "threshold": 0.9},  # training reports near-duplicate to a test report
+    "completeness": {
+        "method": "thyclinscore",          # "thyclinscore" (LLM structuring), "precomputed" or "none"
+        "threshold": 0.9,
+        "sections": "auto",                # "auto" or {"thyroid_size": bool, "impression": bool}
+        "precomputed_path": None,
+        "llm": {"api_key_env": "POE_API_KEY", "base_url": "https://api.poe.com/v1", "model": "GPT-4o-mini",
+                "max_concurrent": 10, "requests_per_minute": 120},
+    },
+    "step5": {"topn": 1_000_000_000},
+    "step7": {"filter_nodule": True, "filter_gland": True, "extra_nodule_bad_cues": [], "extra_gland_nodule_echo_cues": []},
+    "bank_v5": {
+        "gland_max_index": 400, "measure_max_index": 40, "ln_min_count": "auto",
+        "gland_blacklist": [], "measure_blacklist": [],
+        "exclude_texts": {"seen_gland": [], "seen_measure": [], "seen_ln": []},
+    },
+    # Automatic stand-in for the manual curation of the SMU-HMC build (no manual review in the web import):
+    # gland/measurement/lymph-node templates are excluded when they keep masks or numbers, contain review cues
+    # (postoperative, bedside ...), mix nodule descriptions into measurement or gland sentences, or occur once.
+    "auto_curation": {"enabled": True, "min_count": 2},
+    "nodule_bank": {"min_count": "auto", "topn": 8000, "max_docs_per_template": 50,  # auto: 3 (SMU-HMC) from 2,000 selected reports, else 2
+                    # drop templates with slots the generator cannot fill from tool outputs (<LOC2>, <CAPSULE>, <NUM>,
+                    # <SIZE3>) or with numbers/masks left; otherwise e.g. "大者位于<LOC2>" is written as "大者位于"
+                    "exclude_unfillable": True,
+                    # wordings the original slot lists split wrongly (e.g. 边界欠清晰 -> 边界<MARGIN>晰)
+                    "extra_phrases": {"MARGIN_PHRASES": ["欠清晰", "不清晰", "尚清晰"], "FORM_PHRASES": ["不规整"]}},
+    "impression_bank": {"min_count": 1},
+    "impression_clause_bank": {"min_count": 2, "topn": 5000, "max_docs_per_clause": 30},
+    "lexicon": {"mode": "auto"},           # "auto" (from the corpus), "none" (SMU-HMC wording) or {"slot_values": ..., "render_replacements": ...}
+    "sections": "auto",                    # or {"impression": bool}
+}
+
+
+def deep_merge(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
+    out = copy.deepcopy(base)
+    for key, value in (update or {}).items():
+        if isinstance(value, dict) and value and isinstance(out.get(key), dict):  # an empty dict replaces
+            out[key] = deep_merge(out[key], value)
+        else:
+            out[key] = copy.deepcopy(value)
+    return out
+
+
+def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load DEFAULT_CONFIG merged with a JSON file (a path or the name of a file in configs/) and overrides."""
+    config = copy.deepcopy(DEFAULT_CONFIG)
+    if path:
+        p = Path(path)
+        if not p.is_file() and (CONFIG_DIR / f"{path}.json").is_file():
+            p = CONFIG_DIR / f"{path}.json"
+        with p.open("r", encoding="utf-8") as handle:
+            config = deep_merge(config, json.load(handle))
+    if overrides:
+        config = deep_merge(config, overrides)
+    return config
+
+
+def userdict_path(config: dict[str, Any]) -> Path:
+    value = (config.get("tokenizer") or {}).get("userdict") or "default"
+    return DEFAULT_USERDICT if value == "default" else Path(value)
