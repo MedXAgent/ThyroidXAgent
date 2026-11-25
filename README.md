@@ -80,6 +80,7 @@ python -m thyrgagent.gpu_service --check-config
 The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is also supported.
 
 - [GPT-OSS-20B + vLLM / DeepSeek demo](docs/demo/README.md)
+- [Importing a report corpus](docs/demo/README.md#importing-a-report-corpus)
 - [MCP usage](docs/mcp-usage.md)
 - [REST API](docs/public-contract.md)
 

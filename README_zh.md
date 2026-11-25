@@ -77,6 +77,7 @@ python -m thyrgagent.gpu_service --check-config
 推荐使用本地 GPT-OSS-20B + vLLM。DeepSeek API 也可作为 LLM Backbone。
 
 - [GPT-OSS-20B + vLLM / DeepSeek Demo](docs/demo/README_zh.md)
+- [网页导入语料](docs/demo/README_zh.md#网页导入语料)
 - [MCP 使用](docs/mcp-usage.md)
 - [REST API](docs/public-contract.md)
 

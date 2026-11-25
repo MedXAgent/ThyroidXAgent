@@ -24,10 +24,12 @@ uses it unchanged. Built profiles are marked experimental and have no safety rev
    apply frequency thresholds, and build the four banks with their BM25 indexes.
 
 Additions for corpora other than SMU-HMC (all off in `configs/smu_hmc.json`):
-- surface forms of sizes and TI-RADS are normalised to the SMU-HMC forms before delexicalisation;
+- section headings (超声所见, 检查所见, 诊断意见 ...) and the surface forms of sizes and TI-RADS are normalised to the
+  SMU-HMC forms before delexicalisation; masking tokens (e.g. `_2DS_`) are mapped from their context;
 - training reports that are near-duplicates of test reports are excluded (character 3-gram Jaccard >= 0.9);
 - automatic curation replaces the manual review of the SMU-HMC build (masks or numbers left, postoperative or
-  bedside wording, nodule descriptions in measurement or gland sentences, templates seen once);
+  bedside wording, nodule descriptions in measurement or gland sentences, templates seen once); nodule templates and
+  impression sentences with slots the generator cannot fill from tool outputs are dropped;
 - a lexicon maps the slot wording of the default generator to the corpus' own wording (e.g. 边界清 -> 边界清晰).
 
 `configs/smu_hmc.json` reproduces the default profile banks exactly from the SMU-HMC training reports.
@@ -46,8 +48,10 @@ A `.jsonl`, `.json` (list) or `.csv` file, one report per record (`schemas/corpu
 | `split` | no | `train` (default), `val` or `test`; only `train` is used to build; `test` is used for the near-duplicate check |
 
 Reports must be de-identified. During the completeness step every training report is sent to the configured LLM
-endpoint (default: Poe, `POE_API_KEY`). Use a local endpoint (`completeness.llm.base_url`) when reports may not
-leave the site, or supply precomputed scores (`completeness.method = "precomputed"`).
+endpoint (default: Poe GPT-4o-mini, key in `POE_API_KEY`). Set `THYRG_TEMPLATE_BUILDER_LLM_BASE_URL`,
+`THYRG_TEMPLATE_BUILDER_LLM_MODEL` and `THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV` to use a local endpoint when reports
+may not leave the site (see `docs/demo/README.md`, "Importing a Report Corpus"), or supply precomputed scores
+(`completeness.method = "precomputed"`).
 
 LLM structuring at temperature 0 is not exactly repeatable across calls, so two builds of the same corpus can select
 a slightly different set of reports. For a reproducible profile, keep the scores of one build

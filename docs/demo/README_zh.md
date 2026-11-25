@@ -177,3 +177,38 @@ uvicorn thyrgagent.online_adapter:app --host 127.0.0.1 --port 8788
 curl http://127.0.0.1:8766/runtime/health | python -m json.tool
 curl http://127.0.0.1:8788/api/health | python -m json.tool
 ```
+
+## 网页导入语料
+
+Template Banks 页面可以用自己的报告建立报告模板（**Import report corpus**）。报告按 SMU-HMC 模板库的构建流程处理；新模板出现在页面上，在开始病例时选用。
+
+**输入**：`.jsonl`、`.json` 或 `.csv` 文件，每条记录一份去标识化的中文甲状腺超声报告：`report_id`、`findings`，可选 `impression` 与 `split`（`train`、`val` 或 `test`）。只用 `train` 报告建模板；`test` 报告用于剔除与之近重复的训练报告。需要几百份完整的训练报告。
+
+**完整度模型**：报告完整度（ThyClinScore 的完整度分项）在 LLM 把每份训练报告结构化之后计算，因此每份训练报告都会发送到这个接口。在在线 Agent 后端（终端 2）设置：
+
+| 变量 | 默认值 | 含义 |
+|---|---|---|
+| `THYRG_TEMPLATE_BUILDER_LLM_BASE_URL` | `https://api.poe.com/v1` | OpenAI 兼容接口 |
+| `THYRG_TEMPLATE_BUILDER_LLM_MODEL` | `GPT-4o-mini` | 结构化报告的模型 |
+| `THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV` | `POE_API_KEY` | 保存 API key 的环境变量名 |
+| `POE_API_KEY`（或上一行指定的变量） | | API key |
+
+报告不能外发时，改用本地模型，例如终端 0 的 vLLM 服务：
+
+```bash
+export THYRG_TEMPLATE_BUILDER_LLM_BASE_URL=http://127.0.0.1:8001/v1
+export THYRG_TEMPLATE_BUILDER_LLM_MODEL=gpt-oss-20b
+export THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV=THYRG_LLM_API_KEY
+```
+
+页面显示将使用的模型、接口以及 key 是否已配置；未配置时不能开始构建。key 本身不会显示，也不会发送到浏览器。
+
+**模板存放位置**：`THYRG_USER_REPORT_PROFILE_DIR`，默认 `$THYRG_DATA_DIR/report_profiles`。报告由 GPU Tool Service 生成，它的 `THYRG_DATA_DIR` 与后端不同，所以在终端 1 和终端 2 设置同一个目录：
+
+```bash
+export THYRG_USER_REPORT_PROFILE_DIR="$PROJECT_ROOT/.thyrgagent/report_profiles"
+```
+
+**保留哪些文件**：上传的文件和含报告原文的中间文件在构建结束后删除。模板目录保留模板库、用词表（`lexicon.json`）和 `build/`（构建报告与自动剔除的模板）。
+
+导入的模板标为 Experimental，不带安全审阅；实际使用前请审阅生成的报告。同样的构建也可以在命令行运行，或由 agent 按 [template-bank-builder skill](../../skills/template-bank-builder/SKILL.md) 执行。
