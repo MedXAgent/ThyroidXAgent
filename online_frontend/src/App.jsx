@@ -833,6 +833,7 @@ const DATABASE_ROWS = [
 
 function CorpusImportPanel({ onClose, onProfilesChanged }) {
   const [file, setFile] = useState(null);
+  const fileInput = useRef(null);
   const [name, setName] = useState('');
   const [label, setLabel] = useState('');
   const [job, setJob] = useState(null);
@@ -883,10 +884,15 @@ function CorpusImportPanel({ onClose, onProfilesChanged }) {
         </p>
       )}
       <div className="template-import-form">
-        <label>
+        <div className="template-import-field">
           <span>Corpus file</span>
-          <input type="file" accept=".jsonl,.json,.csv" disabled={running} onChange={(event) => setFile(event.target.files?.[0] || null)} />
-        </label>
+          {/* the native file control is drawn in the browser's language; use our own button and label instead */}
+          <div className="template-import-file">
+            <input ref={fileInput} type="file" accept=".jsonl,.json,.csv" hidden disabled={running} onChange={(event) => setFile(event.target.files?.[0] || null)} />
+            <button type="button" className="template-import-choose" disabled={running} onClick={() => fileInput.current?.click()}>Choose file</button>
+            <span className={file ? '' : 'empty'}>{file ? file.name : 'No file chosen'}</span>
+          </div>
+        </div>
         <label>
           <span>Profile name</span>
           <input type="text" value={name} placeholder="hospital_a" disabled={running} onChange={(event) => setName(event.target.value)} />

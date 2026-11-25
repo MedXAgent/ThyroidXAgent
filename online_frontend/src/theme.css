@@ -1543,3 +1543,61 @@ code,
 .template-import-panel > p.template-import-settings.missing {
   color: #d0533f;
 }
+
+.template-import-form .template-import-field {
+  display: grid;
+  gap: 5px;
+}
+
+.template-import-form .template-import-field > span {
+  color: var(--ui-muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.template-import-form input[type="text"],
+.template-import-file {
+  box-sizing: border-box;
+  height: 34px;
+}
+
+.template-import-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 6px;
+  background: var(--ui-surface-subtle);
+  padding: 3px 4px;
+}
+
+:root[data-theme] button.template-import-choose {
+  flex: none;
+  height: 26px;
+  min-height: 0;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 5px;
+  background: var(--ui-surface-raised);
+  padding: 3px 10px;
+  color: var(--ui-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:root[data-theme] button.template-import-choose:disabled {
+  opacity: 0.5;
+}
+
+.template-import-file > span {
+  overflow: hidden;
+  color: var(--ui-text-soft);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.template-import-file > span.empty {
+  color: var(--ui-muted);
+}
