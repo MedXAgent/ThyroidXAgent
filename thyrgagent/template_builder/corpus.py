@@ -83,13 +83,38 @@ def compose_text(record: dict[str, str]) -> str:
     return compose_report(record.get("findings", ""), record.get("impression", ""))
 
 
-FINDINGS_HEADINGS = re.compile(r"(超声所见|超声描述|超声表现|检查所见|超声检查所见)\s*[:：]")
-IMPRESSION_HEADINGS = re.compile(r"(诊断意见|超声诊断|超声意见|超声结论|检查结论|诊断结论)\s*[:：]")
+FINDINGS_HEADING_WORDS = ["超声检查所见", "超声检查描述", "超声所见", "超声描述", "超声表现", "检查所见", "检查描述",
+                          "影像所见", "影像表现", "彩超所见", "彩超描述", "声像图所见", "声像图表现"]
+IMPRESSION_HEADING_WORDS = ["诊断意见", "超声诊断", "超声意见", "超声结论", "超声印象", "检查结论", "检查提示", "诊断结论",
+                            "影像诊断", "影像印象", "彩超提示", "彩超诊断"]
+# one-word headings, recognised only at the start of the text or of a line/sentence
+FINDINGS_HEADING_SHORT = ["所见", "描述"]
+IMPRESSION_HEADING_SHORT = ["印象", "结论", "诊断", "意见", "提示"]
 
 
-def normalise_headings(text: str) -> str:
-    """Map common section headings to the SMU-HMC headings that the original section splitter recognises."""
-    return IMPRESSION_HEADINGS.sub("超声提示：", FINDINGS_HEADINGS.sub("超声发现：", text or ""))
+def _heading_re(words, short=()):
+    longest_first = "|".join(re.escape(w) for w in sorted(set(words), key=len, reverse=True))
+    out = [re.compile(rf"({longest_first})\s*[:：]")]
+    if short:
+        out.append(re.compile(rf"(^|[\s。；;])(?:{'|'.join(re.escape(w) for w in short)})\s*[:：]"))
+    return out
+
+
+FINDINGS_HEADINGS = _heading_re(FINDINGS_HEADING_WORDS)[0]
+IMPRESSION_HEADINGS = _heading_re(IMPRESSION_HEADING_WORDS)[0]
+
+
+def normalise_headings(text: str, aliases: dict[str, list[str]] | None = None) -> str:
+    """Map section headings to the SMU-HMC headings 超声发现 / 超声提示 that the original section splitter recognises
+    (built-in variants plus ``aliases`` = {"findings": [...], "impression": [...]} from the corpus config)."""
+    aliases = aliases or {}
+    text = text or ""
+    for kind, words, short, canonical in (("findings", FINDINGS_HEADING_WORDS, FINDINGS_HEADING_SHORT, "超声发现："),
+                                          ("impression", IMPRESSION_HEADING_WORDS, IMPRESSION_HEADING_SHORT, "超声提示：")):
+        long_re, short_re = _heading_re(list(words) + list(aliases.get(kind) or []), short)
+        text = long_re.sub(canonical, text)
+        text = short_re.sub(lambda m: m.group(1) + canonical, text)
+    return text
 
 
 _UNIT = r"(?:mm|cm|㎜|㎝|毫米|厘米)"

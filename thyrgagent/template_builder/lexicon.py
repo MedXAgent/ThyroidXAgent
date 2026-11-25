@@ -16,8 +16,8 @@ from typing import Any
 
 # SMU-HMC value -> candidate wordings of the same value. Regex groups capture the wording after the cue.
 SLOT_GROUPS: dict[str, dict[str, Any]] = {
-    "<MARGIN>": {"cue": re.compile(r"边界(尚清晰|欠清晰|不清晰|清晰|欠清|不清|尚清|清)"),
-                 "values": {"清": ["清", "清晰"], "欠清": ["欠清", "欠清晰", "不清", "不清晰"]}},
+    "<MARGIN>": {"cue": re.compile(r"边界(尚清晰|欠清晰|不清晰|清晰|尚清楚|欠清楚|不清楚|清楚|欠清|不清|尚清|清)"),
+                 "values": {"清": ["清", "清晰", "清楚"], "欠清": ["欠清", "欠清晰", "不清", "不清晰", "欠清楚", "不清楚"]}},
     "<FORM>": {"cue": re.compile(r"形态(尚规则|欠规则|不规则|规则|尚规整|欠规整|不规整|规整)"),
                "values": {"规则": ["规则", "规整"], "欠规则": ["欠规则", "欠规整", "不规则", "不规整"]}},
     "<INTERNAL>": {"cue": re.compile(r"内部回声(稍欠均匀|欠均匀|稍不均匀|不均匀|尚均匀|均匀)"),

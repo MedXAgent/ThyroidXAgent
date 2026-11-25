@@ -179,10 +179,12 @@ The Template Banks page can build a report profile from your own reports (**Impo
 processed with the procedure used for the SMU-HMC template library; the new profile appears on the page and is
 selected when a case is started.
 
-**Input.** A `.jsonl`, `.json` or `.csv` file with one de-identified Chinese thyroid ultrasound report per record:
-`report_id`, `findings`, optional `impression` and optional `split` (`train`, `val` or `test`). Only `train` reports
-are used to build the profile; `test` reports are used to exclude near-duplicate training reports. Several hundred
-complete training reports are needed.
+**Input.** A `.jsonl`, `.json` or `.csv` file with one de-identified Simplified Chinese thyroid ultrasound report per
+record: `report_id`, `findings`, optional `impression` and optional `split` (`train`, `val` or `test`). Only `train`
+reports are used to build the profile; `test` reports are used to exclude near-duplicate training reports. Several
+hundred complete training reports are needed. Reports in Traditional Chinese or in other languages are rejected, and a
+build stops with the reason when the rules recognise too little of the corpus (check a corpus first with
+`python -m thyrgagent.template_builder inspect --corpus reports.jsonl --dry-run`).
 
 **Completeness model.** Report completeness (the completeness subscore of ThyClinScore) is computed after an LLM
 structures each training report, so every training report is sent to this endpoint. Set on the online agent backend

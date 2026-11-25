@@ -30,13 +30,18 @@ Additions for corpora other than SMU-HMC (all off in `configs/smu_hmc.json`):
 - automatic curation replaces the manual review of the SMU-HMC build (masks or numbers left, postoperative or
   bedside wording, nodule descriptions in measurement or gland sentences, templates seen once); nodule templates and
   impression sentences with slots the generator cannot fill from tool outputs are dropped;
-- a lexicon maps the slot wording of the default generator to the corpus' own wording (e.g. 边界清 -> 边界清晰).
+- a lexicon maps the slot wording of the default generator to the corpus' own wording (e.g. 边界清 -> 边界清晰);
+- checks: reports must be in Simplified Chinese (Traditional Chinese and other languages are rejected); nodule
+  templates that write a fact as text instead of a slot (a lobe without the location slot, margin, shape or vascularity
+  wording, a neck/lymph-node description) are dropped, because the same fact would be written for every case; a build
+  stops with the reason when the rules recognise too little of the corpus (findings found, sentence types, an
+  impression heading that is not recognised) or when no gland or nodule template remains.
 
 `configs/smu_hmc.json` reproduces the default profile banks exactly from the SMU-HMC training reports.
 
 ## Input
 
-A `.jsonl`, `.json` (list) or `.csv` file, one report per record (`schemas/corpus-record.schema.json`):
+A `.jsonl`, `.json` (list) or `.csv` file, one Simplified Chinese report per record (`schemas/corpus-record.schema.json`):
 
 | field | required | notes |
 |---|---|---|
@@ -61,14 +66,18 @@ reports are needed).
 
 ## Procedure
 
-1. **Inspect** the corpus and show the summary to the user:
+1. **Inspect** the corpus with a dry run (no LLM call, nothing installed) and show the summary to the user:
    ```bash
-   python -m thyrgagent.template_builder inspect --corpus reports.jsonl
+   python -m thyrgagent.template_builder inspect --corpus reports.jsonl --dry-run [--sample 1000]
    ```
-   Check splits, whether reports have impressions, size and TI-RADS forms, masking tokens and CDFI markers.
+   Check splits, whether reports have impressions, size and TI-RADS forms, masking tokens and CDFI markers, and in
+   `dry_run`: `would_install` and `gate_failures`, `coverage` (findings found, sentence types, numbers left),
+   `heading_candidates` (headings not mapped), `nodule_excluded` with examples, and `unknown_wording` (wording next to
+   边界 / 形态 in nodule descriptions that the slot lists do not contain).
 2. **Draft config overrides** only for what the summary shows, and ask the user to confirm them. Typical items:
    masking tokens (`normalization.size_aliases`, e.g. `["_2DS_", ["_3DS_", "1.0×1.0×1.0mm"]]`), extra text
-   replacements, the splits to use. Do not change thresholds unless the user asks. Never write template text.
+   replacements, the splits to use, section headings of this corpus (`normalization.heading_aliases`). Do not change
+   thresholds unless the user asks. Never write template text.
 3. **Build** (runs in its own process; writes `status.json` when `--job-dir` is given):
    ```bash
    python -m thyrgagent.template_builder build --corpus reports.jsonl --name hospital_a \

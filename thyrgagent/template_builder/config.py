@@ -22,7 +22,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
                                            # "_2DS_" (written as a 2-D size) or ["_3DS_", "1.0×1.0×1.0mm"]
         "text_replacements": [],           # [[old, new], ...] applied before tokenisation, e.g. [["CDFI示", "CDFI："]]
         "headings": True,                  # map 超声所见/检查所见/诊断意见 ... to the SMU-HMC headings 超声发现/超声提示
+        "heading_aliases": {"findings": [], "impression": []},  # further headings of this corpus (added to the built-in list)
     },
+    # Checks for new corpora (all off in configs/smu_hmc.json): Simplified Chinese only; stop when the original rules
+    # recognise too little of the corpus (findings found, sentence types) or an impression heading is not recognised.
+    "checks": {"language": True, "gates": True, "min_findings_share": 0.8, "max_unrecognised_share": 0.5},
     "near_duplicates": {"exclude": True, "threshold": 0.9},  # training reports near-duplicate to a test report
     "completeness": {
         "method": "thyclinscore",          # "thyclinscore" (LLM structuring), "precomputed" or "none"
@@ -47,8 +51,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
                     # drop templates with slots the generator cannot fill from tool outputs (<LOC2>, <CAPSULE>, <NUM>,
                     # <SIZE3>) or with numbers/masks left; otherwise e.g. "大者位于<LOC2>" is written as "大者位于"
                     "exclude_unfillable": True,
-                    # wordings the original slot lists split wrongly (e.g. 边界欠清晰 -> 边界<MARGIN>晰)
-                    "extra_phrases": {"MARGIN_PHRASES": ["欠清晰", "不清晰", "尚清晰"], "FORM_PHRASES": ["不规整"]}},
+                    # drop templates that write a fact the generator fills from tool outputs as text instead of a slot
+                    # (a lobe without <LOC>, margin, shape or vascularity wording, a neck/lymph-node description, a slot
+                    # that splits a word); otherwise the same fact is written for every case (quality.nodule_template_problems)
+                    "exclude_unslotted_facts": True,
+                    # wordings the original slot lists split wrongly (e.g. 边界欠清晰 -> 边界<MARGIN>晰, 边界清楚 -> 边界<MARGIN>楚)
+                    "extra_phrases": {"MARGIN_PHRASES": ["欠清晰", "不清晰", "尚清晰", "清楚", "欠清楚", "不清楚", "尚清楚"],
+                                      "FORM_PHRASES": ["不规整"]}},
     # drop impression sentences with slots other than the TI-RADS category or with numbers left (the generator only
     # fills the TI-RADS category in impressions)
     "impression_bank": {"min_count": 1, "exclude_unfillable": True},

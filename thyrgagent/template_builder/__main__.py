@@ -1,6 +1,8 @@
 """Command line: python -m thyrgagent.template_builder {inspect,build} ...
 
-inspect  summary of a corpus (splits, sections, size/TI-RADS/CDFI forms, frequent sentence openings) for drafting a config
+inspect  summary of a corpus (splits, sections, size/TI-RADS/CDFI forms, frequent sentence openings) for drafting a config;
+         with --dry-run also runs the build without the LLM completeness step and installs nothing, and reports how much
+         of the corpus the rules recognise, the templates that would be built or excluded, and unrecognised wording
 build    build and install a profile into the user profile directory (THYRG_USER_REPORT_PROFILE_DIR or
          <THYRG_DATA_DIR>/report_profiles); intermediate files with report text are deleted unless --keep-work
 """
@@ -39,7 +41,33 @@ def _inspect(args: argparse.Namespace) -> None:
         "cdfi_markers": {"CDFI：": sum(t.count("CDFI：") + t.count("CDFI:") for t in texts), "CDFI示": sum(t.count("CDFI示") for t in texts)},
         "frequent_sentence_openings": dict(sentences.most_common(25)),
     }
+    if args.dry_run:
+        out["dry_run"] = _dry_run(args, records)
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def _dry_run(args: argparse.Namespace, records: list[dict]) -> dict:
+    """Run the build on (a sample of) the corpus without the LLM completeness step; nothing is installed."""
+    from .config import load_config
+    from .pipeline import BuildError, build
+
+    overrides = json.loads(args.overrides) if args.overrides else None
+    config = load_config(args.config, overrides)
+    tmp = Path(tempfile.mkdtemp(prefix=".dry-run-"))
+    try:
+        corpus = Path(args.corpus)
+        if args.sample:
+            train = [r for r in records if r["split"] in set(config.get("use_splits") or ["train"])][: args.sample]
+            rest = [r for r in records if r["split"] == "test"]
+            corpus = tmp / "sample.jsonl"
+            with corpus.open("w", encoding="utf-8") as handle:
+                for r in train + rest:
+                    handle.write(json.dumps(r, ensure_ascii=False) + "\n")
+        return build(corpus, "dry-run", tmp / "profiles", config, tmp / "work", dry_run=True)
+    except BuildError as exc:
+        return {"dry_run": True, "would_install": False, "error": str(exc)}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _build(args: argparse.Namespace) -> None:
@@ -68,8 +96,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m thyrgagent.template_builder", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("inspect", help="summarise a corpus")
+    p = sub.add_parser("inspect", help="summarise a corpus (with --dry-run: also check how the build would go)")
     p.add_argument("--corpus", required=True)
+    p.add_argument("--dry-run", action="store_true", help="run the build without the LLM step and install nothing")
+    p.add_argument("--sample", type=int, help="dry run on the first N training reports only")
+    p.add_argument("--config", help="JSON config file, or the name of a file in thyrgagent/template_builder/configs/")
+    p.add_argument("--overrides", help="JSON object merged into the config")
     p.set_defaults(func=_inspect)
     b = sub.add_parser("build", help="build and install a profile")
     b.add_argument("--corpus", required=True, help=".jsonl, .json or .csv (report_id, findings, impression[, patient_id, split])")

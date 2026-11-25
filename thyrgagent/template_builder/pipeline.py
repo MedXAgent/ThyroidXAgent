@@ -19,10 +19,11 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
-from . import BUILDER_VERSION
+from . import BUILDER_VERSION, quality
 from .config import userdict_path
 from .corpus import compose_text, load_corpus, near_duplicates, normalise_headings, normalise_text
 
@@ -135,13 +136,17 @@ def build(
     job_dir: str | Path | None = None,
     overwrite: bool = False,
     log_fn: Callable[[str], None] | None = None,
+    dry_run: bool = False,
 ) -> dict[str, Any]:
+    """Build and install a profile. With ``dry_run`` the build runs without the LLM completeness step (every report
+    counts as complete), records the checks instead of stopping at them, and installs nothing."""
     status = Status(Path(job_dir) if job_dir else None)
     say = log_fn or (lambda msg: None)
     try:
         result = _build(corpus_path, name, Path(out_root), config, Path(work_dir), label, description, center_scope,
-                        overwrite, status, say)
-        status.update(state="succeeded", stage="done", progress=1.0, message=f"profile {name} installed", result=result)
+                        overwrite, status, say, dry_run)
+        done = "dry run finished" if dry_run else f"profile {name} installed"
+        status.update(state="succeeded", stage="done", progress=1.0, message=done, result=result)
         return result
     except Exception as exc:
         shutil.rmtree(Path(out_root) / f".staging-{name}-{os.getpid()}", ignore_errors=True)
@@ -149,14 +154,22 @@ def build(
         raise
 
 
-def _build(corpus_path, name, out_root, config, work, label, description, center_scope, overwrite, status, say):
+def _build(corpus_path, name, out_root, config, work, label, description, center_scope, overwrite, status, say, dry_run=False):
     if not NAME_RE.match(name or "") or name in RESERVED:
         raise BuildError("profile name must be 2-40 letters, digits, '-' or '_' and not a built-in profile name")
     target = out_root / name
-    if target.exists() and not overwrite:
+    if target.exists() and not overwrite and not dry_run:
         raise BuildError(f"profile {name} already exists")
     work.mkdir(parents=True, exist_ok=True)
     stats: dict[str, Any] = {"builder_version": BUILDER_VERSION, "started_at": _now()}
+    checks = config.get("checks") or {}
+
+    def gate(message: str) -> None:
+        """A check that rejects the corpus: stop the build, or record it in a dry run."""
+        if dry_run:
+            stats.setdefault("gate_failures", []).append(message)
+        else:
+            raise BuildError(message)
     log: list[str] = []
 
     # 1. corpus
@@ -169,8 +182,17 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     if not used:
         raise BuildError("no reports in the splits used for building")
     norm = dict(config.get("normalization") or {})
-    compose = (lambda r: normalise_headings(compose_text(r))) if norm.get("headings") else compose_text
+    if norm.get("headings"):
+        aliases = norm.get("heading_aliases")
+        compose = lambda r: normalise_headings(compose_text(r), aliases)  # noqa: E731
+    else:
+        compose = compose_text
     raw = {r["report_id"]: compose(r) for r in used}
+    stats["script"] = quality.script_profile(raw.values())
+    if checks.get("language"):
+        problem = quality.language_error(stats["script"])
+        if problem:
+            raise BuildError(problem)
     cdfi_colon = sum(t.count("CDFI：") + t.count("CDFI:") for t in raw.values())
     cdfi_shi = sum(t.count("CDFI示") for t in raw.values())
     render_replacements: list[list[str]] = []
@@ -217,7 +239,7 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     tokenized = {r["report_id"]: tok.tokenize_report(texts[r["report_id"]], jieba.lcut) for r in candidates}
 
     # 4. completeness selection
-    method = comp_cfg.get("method", "thyclinscore")
+    method = "none" if dry_run else comp_cfg.get("method", "thyclinscore")
     threshold = float(comp_cfg.get("threshold", 0.9))
     status.update(stage="completeness", message=f"Computing report completeness ({method})", progress=0.1)
     comp_stats: dict[str, Any] = {"method": method, "threshold": threshold}
@@ -263,6 +285,25 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     _run_main(_legacy("step3_sentences"), ["--inp", work / "step2_sections.jsonl", "--out", work / "step3_sentences.jsonl"], log)
     delex = work / "step4_delex_v2.jsonl"
     _run_main(_legacy("step4_delex"), ["--inp", work / "step3_sentences.jsonl", "--out", delex], log)
+
+    # how much of this corpus the original rules recognise (recorded always; checked when checks.gates is on)
+    stats["coverage"] = quality.coverage(delex, _legacy("step5_stats").classify_seen)
+    stats["heading_candidates"] = quality.heading_candidates({r["report_id"]: raw[r["report_id"]] for r in selected})
+    if checks.get("gates"):
+        cov = stats["coverage"]
+        if cov["findings_report_share"] < float(checks.get("min_findings_share", 0.8)):
+            gate(f"findings sentences were found in only {cov['findings_report_share']:.0%} of the selected reports; "
+                 "check the section headings and the findings field (see `inspect --dry-run`)")
+        if cov["unrecognised_share"] > float(checks.get("max_unrecognised_share", 0.5)):
+            gate(f"{cov['unrecognised_share']:.0%} of the findings sentences are not recognised as measurement, gland, "
+                 f"nodule or lymph-node sentences (e.g. {'; '.join(cov['unrecognised_examples'][:2])}); the builder "
+                 "expects Simplified Chinese thyroid ultrasound reports")
+        unmatched = [h for h in stats["heading_candidates"]
+                     if re.search(r"(提示|诊断|结论|意见|印象)$", h["heading"]) and h["share"] >= 0.2]
+        if unmatched and not sections.get("impression"):
+            gate("impression heading not recognised: " + ", ".join(f"{h['heading']} ({h['share']:.0%} of reports)"
+                                                                  for h in unmatched[:3])
+                 + "; add it to normalization.heading_aliases.impression")
     s5 = config.get("step5") or {}
     _run_main(_legacy("step5_stats"), ["--inp", delex, "--out_templates", work / "templates_v4_all.json",
                                        "--out_meta", work / "meta_v4.json", "--topn", s5.get("topn", 10**9)], log)
@@ -302,12 +343,23 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     nmod = _legacy("nodule_bank_v6")
     for const, extra in (nb.get("extra_phrases") or {}).items():
         setattr(nmod, const, list(getattr(nmod, const)) + [p for p in extra if p not in getattr(nmod, const)])
-    if nb.get("exclude_unfillable"):
+    nodule_excluded: dict[str, list[str]] = {}
+    if nb.get("exclude_unfillable") or nb.get("exclude_unslotted_facts"):
         original_blacklist = nmod.is_template_blacklisted
 
         def is_template_blacklisted(tpl: str, _original=original_blacklist) -> bool:
-            rest = re.sub(r"<[A-Z_0-9]+>", "", tpl)
-            return bool(_original(tpl) or _UNFILLABLE.search(tpl) or re.search(r"\d", rest) or _MASK.search(tpl))
+            if _original(tpl):
+                return True
+            reasons = []
+            if nb.get("exclude_unfillable"):
+                rest = re.sub(r"<[A-Z_0-9]+>", "", tpl)
+                if _UNFILLABLE.search(tpl) or re.search(r"\d", rest) or _MASK.search(tpl):
+                    reasons.append("slot or number the generator cannot fill")
+            if nb.get("exclude_unslotted_facts"):
+                reasons += quality.nodule_template_problems(tpl)
+            if reasons:
+                nodule_excluded.setdefault(tpl, reasons)
+            return bool(reasons)
 
         nmod.is_template_blacklisted = is_template_blacklisted
     nodule_min = nb.get("min_count", 3)
@@ -317,6 +369,12 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     _run_main(nmod, ["--inp", delex, "--out_bank", staging / "banks/nodule_template_bank_v6.json", "--out_meta",
                      work / "meta_v6.json", "--min_count", nodule_min, "--topn", nb.get("topn", 8000),
                      "--max_docs_per_template", nb.get("max_docs_per_template", 50)], log)
+    stats["nodule_excluded"] = dict(Counter(r for rs in nodule_excluded.values() for r in rs).most_common())
+    stats["unknown_wording"] = quality.unknown_wording(delex, nmod.MARGIN_PHRASES, nmod.FORM_PHRASES)
+    if nodule_excluded:
+        auto_excluded["seen_nodule"] = [{"template_text": t, "reasons": rs} for t, rs in nodule_excluded.items()]
+        (staging / "build/auto_excluded_templates.json").write_text(json.dumps(auto_excluded, ensure_ascii=False, indent=1),
+                                                                    encoding="utf-8")
     ib = config.get("impression_bank") or {}
     imp_input = delex
     if ib.get("exclude_unfillable"):
@@ -369,12 +427,34 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     stats["review_candidates"] = len(review)
     missing = [t for t in ("seen_gland", "seen_nodule") if not counts.get(t)]
     if missing:
-        raise BuildError(f"no {' or '.join(missing)} templates from {len(selected)} selected reports; the corpus is too small "
-                         "(several hundred complete training reports are needed)")
+        reasons = []
+        if len(selected) < 300:
+            reasons.append(f"only {len(selected)} reports were selected (several hundred complete training reports are needed)")
+        if "seen_nodule" in missing and stats.get("nodule_excluded"):
+            reasons.append("nodule templates were excluded: "
+                           + ", ".join(f"{k} ({v})" for k, v in stats["nodule_excluded"].items()))
+        unknown = quality.describe_unknown(stats.get("unknown_wording") or {})
+        if unknown:
+            reasons.append(f"wording the builder does not recognise: {unknown}")
+        gate(f"no {' or '.join(missing)} templates from {len(selected)} selected reports: "
+             + ("; ".join(reasons) or "the corpus is too small (several hundred complete training reports are needed)"))
     warnings = [f"no {t} templates" for t in ("seen_gland", "seen_ln", "seen_nodule") if not counts.get(t)]
     if sections.get("impression") and not counts.get("impression_clauses"):
         warnings.append("no impression clauses although the corpus has impressions")
     stats["warnings"] = warnings
+
+    if dry_run:
+        examples: dict[str, list[str]] = {}
+        for tpl, rs in nodule_excluded.items():
+            for r in rs:
+                if len(examples.setdefault(r, [])) < 3:
+                    examples[r].append(tpl)
+        shutil.rmtree(staging, ignore_errors=True)
+        return {"dry_run": True, "would_install": not stats.get("gate_failures"), "gate_failures": stats.get("gate_failures", []),
+                "templates": counts, "selected": len(selected), "warnings": warnings, "script": stats["script"],
+                "coverage": stats["coverage"], "heading_candidates": stats["heading_candidates"],
+                "unknown_wording": stats["unknown_wording"], "nodule_excluded": stats["nodule_excluded"],
+                "nodule_excluded_examples": examples, "normalization": stats.get("normalization")}
 
     profile = {
         "name": name, "label": label or name, "engine": "default", "experimental": True,

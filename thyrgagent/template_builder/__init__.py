@@ -13,4 +13,4 @@ Built profiles are discovered by ``thyrgagent.report_profiles`` from the user pr
 are marked as experimental. See ``skills/template-bank-builder/SKILL.md``.
 """
 
-BUILDER_VERSION = "0.1.0-experimental"
+BUILDER_VERSION = "0.2.0-experimental"
