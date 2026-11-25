@@ -61,9 +61,11 @@ def thyclinscore_scores(
     sections: dict[str, bool],
     cache_file: Path,
     llm: dict[str, Any],
-    progress: Callable[[int, int], None] | None = None,
+    progress: Callable[[str, int, int], None] | None = None,
 ) -> tuple[dict[str, float | None], dict[str, Any]]:
-    """Structure every text with the ThyClinScore prompt and return (scores, stats)."""
+    """Structure every text with the ThyClinScore prompt and return (scores, stats).
+
+    progress(phase, done, total) is called with phase "structuring" (LLM calls) and then "scoring"."""
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     from experiments.common.io import canonicalize_report_text
@@ -89,7 +91,7 @@ def thyclinscore_scores(
             failed.append({"report_id": rid, "error": f"{type(exc).__name__}: {exc}"[:300]})
         done += 1
         if progress and (done % 25 == 0 or done == len(items)):
-            progress(done, len(items))
+            progress("structuring", done, len(items))
         if done % 100 == 0:
             await client.save()
 
@@ -98,6 +100,8 @@ def thyclinscore_scores(
         await client.save()
 
     asyncio.run(run())
+    if progress:
+        progress("scoring", 0, len(items))
     scores = {}
     for rid, _ in items:
         payload = structured.get(rid)

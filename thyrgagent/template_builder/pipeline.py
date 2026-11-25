@@ -26,7 +26,7 @@ from typing import Any, Callable
 
 from . import BUILDER_VERSION
 from .config import userdict_path
-from .corpus import compose_text, load_corpus, near_duplicates, normalise_text
+from .corpus import compose_text, load_corpus, near_duplicates, normalise_headings, normalise_text
 
 BANK_FILES = ("template_bank_v5.json", "nodule_template_bank_v6.json", "impression_template_bank.json", "impression_clause_bank.json")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,39}$")
@@ -77,11 +77,16 @@ def _run_main(module, argv: list[Any], log: list[str]) -> None:
     log.append(f"## {module.__name__}\n{buffer.getvalue().strip()}")
 
 
-def _has_impression(record: dict[str, str]) -> bool:
-    if record.get("report"):
-        m = re.search(r"超声\s*提示\s*[:：]?(.*)$", record["report"], re.S)
-        return bool(m and m.group(1).strip())
-    return bool(record.get("impression"))
+def _has_impression(text: str) -> bool:
+    m = re.search(r"超声\s*提示\s*[:：]?(.*)$", text or "", re.S)
+    return bool(m and m.group(1).strip())
+
+
+def _unfillable_impression(sentence: str) -> bool:
+    """Impression sentence with a slot other than the TI-RADS category, or with a number left."""
+    if re.search(r"<(?!T>)[A-Z_0-9]+>", sentence):
+        return True
+    return bool(re.search(r"\d", re.sub(r"<[A-Z_0-9]+>|TI-RADS", "", sentence)))
 
 
 _MASK = re.compile(r"_[A-Za-z0-9]+_")
@@ -166,7 +171,8 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     if not used:
         raise BuildError("no reports in the splits used for building")
     norm = dict(config.get("normalization") or {})
-    raw = {r["report_id"]: compose_text(r) for r in used}
+    compose = (lambda r: normalise_headings(compose_text(r))) if norm.get("headings") else compose_text
+    raw = {r["report_id"]: compose(r) for r in used}
     cdfi_colon = sum(t.count("CDFI：") + t.count("CDFI:") for t in raw.values())
     cdfi_shi = sum(t.count("CDFI示") for t in raw.values())
     render_replacements: list[list[str]] = []
@@ -186,12 +192,12 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     if nd_cfg.get("exclude") and test:
         status.update(stage="near_duplicates", message="checking near-duplicates of test reports", progress=0.05)
         # on the original text (as in the R1.5 analysis; reproduces the 406 KMVE near-duplicates)
-        dups = near_duplicates(raw, {r["report_id"]: compose_text(r) for r in test}, float(nd_cfg.get("threshold", 0.9)))
+        dups = near_duplicates(raw, {r["report_id"]: compose(r) for r in test}, float(nd_cfg.get("threshold", 0.9)))
     stats["near_duplicates_excluded"] = len(dups)
     candidates = [r for r in used if r["report_id"] not in dups]
 
     # sections present in the corpus
-    frac_imp = sum(_has_impression(r) for r in candidates) / len(candidates)
+    frac_imp = sum(_has_impression(raw[r["report_id"]]) for r in candidates) / len(candidates)
     frac_size3 = sum(bool(re.search(r"\d×\d+(\.\d+)?×\d", texts[r["report_id"]])) for r in candidates) / len(candidates)
     sec_cfg = config.get("sections")
     sections = {"impression": frac_imp >= 0.5} if sec_cfg in (None, "auto") else dict(sec_cfg)
@@ -215,7 +221,7 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     # 4. completeness selection
     method = comp_cfg.get("method", "thyclinscore")
     threshold = float(comp_cfg.get("threshold", 0.9))
-    status.update(stage="completeness", message=f"completeness ({method})", progress=0.1)
+    status.update(stage="completeness", message=f"Computing report completeness ({method})", progress=0.1)
     comp_stats: dict[str, Any] = {"method": method, "threshold": threshold}
     if method == "none":
         scores = {r["report_id"]: 1.0 for r in candidates}
@@ -226,9 +232,12 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     elif method == "thyclinscore":
         from .completeness import thyclinscore_scores
 
-        def progress(done: int, total: int) -> None:
-            status.update(stage="completeness", message=f"ThyClinScore structuring {done}/{total}",
-                          progress=0.1 + 0.6 * done / max(total, 1))
+        def progress(phase: str, done: int, total: int) -> None:
+            if phase == "structuring":
+                status.update(stage="structuring", message=f"Structuring reports with the LLM (ThyClinScore) {done}/{total}",
+                              progress=0.1 + 0.6 * done / max(total, 1))
+            else:
+                status.update(stage="completeness", message=f"Computing report completeness for {total} reports", progress=0.7)
 
         scores, extra = thyclinscore_scores({r["report_id"]: texts[r["report_id"]] for r in candidates}, comp_sections,
                                             work / "thyclinscore_cache.json", comp_cfg.get("llm") or {}, progress)
@@ -311,12 +320,22 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
                      work / "meta_v6.json", "--min_count", nodule_min, "--topn", nb.get("topn", 8000),
                      "--max_docs_per_template", nb.get("max_docs_per_template", 50)], log)
     ib = config.get("impression_bank") or {}
-    _run_main(_legacy("impression_bank"), ["--input", delex, "--output", staging / "banks/impression_template_bank.json",
+    imp_input = delex
+    if ib.get("exclude_unfillable"):
+        imp_input, dropped = work / "step4_delex_impression_filtered.jsonl", 0
+        with open(delex, encoding="utf-8") as src, open(imp_input, "w", encoding="utf-8") as dst:
+            for line in src:
+                obj = json.loads(line)
+                kept = [s for s in obj.get("imp_delex", []) if not _unfillable_impression("".join(s))]
+                dropped += len(obj.get("imp_delex", [])) - len(kept)
+                dst.write(json.dumps({**obj, "imp_delex": kept}, ensure_ascii=False) + "\n")
+        stats["impression_sentences_excluded"] = dropped
+    _run_main(_legacy("impression_bank"), ["--input", imp_input, "--output", staging / "banks/impression_template_bank.json",
                                            "--min_count", ib.get("min_count", 1)], log)
     cb = config.get("impression_clause_bank") or {}
     cmod = _legacy("impression_clause_bank")
     cmod.USERDICT_PATH = str(udict)
-    _run_main(cmod, ["--inp", delex, "--out_bank", staging / "banks/impression_clause_bank.json", "--min_count",
+    _run_main(cmod, ["--inp", imp_input, "--out_bank", staging / "banks/impression_clause_bank.json", "--min_count",
                      cb.get("min_count", 2), "--topn", cb.get("topn", 5000), "--max_docs_per_clause", cb.get("max_docs_per_clause", 30)], log)
     shutil.copyfile(udict, staging / "assets/key_technical_words.txt")
 
@@ -361,7 +380,7 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
 
     profile = {
         "name": name, "label": label or name, "engine": "default", "experimental": True,
-        "description": description or f"Built from an imported report corpus ({len(selected)} reports) with the SMU-HMC procedure.",
+        "description": description or f"Built from an imported report corpus ({len(selected)} reports) with an SMU-HMC-like procedure.",
         "center_scope": center_scope or "Imported corpus", "output_style": "Findings plus impression" if sections.get("impression") else "Findings only",
         "sections": sections, "format": {"headings": bool(sections.get("impression"))},
         "builder_version": BUILDER_VERSION, "created_at": _now(),

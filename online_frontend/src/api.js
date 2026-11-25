@@ -35,6 +35,10 @@ export async function importReportCorpus({ file, name, label, centerScope }) {
   return parseImportResponse(await fetch(buildApiUrl('/api/template-banks/import'), { method: 'POST', body: form }));
 }
 
+export async function getCorpusImportSettings() {
+  return parseImportResponse(await fetch(buildApiUrl('/api/template-banks/settings')));
+}
+
 export async function getCorpusImportStatus(jobId) {
   return parseImportResponse(await fetch(buildApiUrl(`/api/template-banks/import/${encodeURIComponent(jobId)}`)));
 }

@@ -9,7 +9,8 @@
  "normalization": {
   "sizes": false,
   "size_aliases": [],
-  "text_replacements": []
+  "text_replacements": [],
+  "headings": false
  },
  "near_duplicates": {
   "exclude": false
@@ -112,7 +113,8 @@
   "exclude_unfillable": false
  },
  "impression_bank": {
-  "min_count": 1
+  "min_count": 1,
+  "exclude_unfillable": false
  },
  "impression_clause_bank": {
   "min_count": 2,

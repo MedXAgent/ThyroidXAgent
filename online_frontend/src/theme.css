@@ -1407,7 +1407,15 @@ code,
   font-size: 14px;
 }
 
-.template-import-head span,
+.template-import-head span {
+  border-radius: 999px;
+  background: var(--ui-accent-soft);
+  padding: 4px 7px;
+  color: var(--ui-accent);
+  font-size: 9px;
+  font-weight: 850;
+}
+
 .template-profile-copy > div:first-child span.experimental {
   border-radius: 999px;
   background: color-mix(in srgb, #d99a2b 16%, transparent);
@@ -1524,4 +1532,14 @@ code,
   .template-import-form {
     grid-template-columns: 1fr;
   }
+}
+
+.template-import-panel > p.template-import-settings {
+  margin-top: 6px;
+  color: var(--ui-text-soft);
+  font-size: 11px;
+}
+
+.template-import-panel > p.template-import-settings.missing {
+  color: #d0533f;
 }

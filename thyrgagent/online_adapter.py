@@ -143,9 +143,13 @@ def create_online_app(
 
     # Experimental: build a template profile from an uploaded report corpus (thyrgagent.template_builder).
     from .report_profiles import user_report_profile_root
-    from .template_builder.jobs import TemplateBuildError, TemplateBuildJobs
+    from .template_builder.jobs import TemplateBuildError, TemplateBuildJobs, builder_settings
 
     template_builds = TemplateBuildJobs(settings.data_dir / "template_builds", user_report_profile_root())
+
+    @app.get("/api/template-banks/settings")
+    async def import_report_corpus_settings():
+        return builder_settings()
 
     @app.post("/api/template-banks/import")
     async def import_report_corpus(

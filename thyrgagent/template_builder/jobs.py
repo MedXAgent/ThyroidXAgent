@@ -28,6 +28,24 @@ class TemplateBuildError(ValueError):
     pass
 
 
+def builder_settings() -> dict[str, Any]:
+    """What a web build will use for the completeness score (read-only; the API key itself is never returned)."""
+    from urllib.parse import urlparse
+
+    from .config import load_config
+
+    llm = load_config()["completeness"]["llm"]
+    key_env = str(llm.get("api_key_env") or "POE_API_KEY")
+    base_url = str(llm.get("base_url") or "")
+    return {
+        "completeness_model": llm.get("model"),
+        "endpoint": urlparse(base_url).netloc or base_url,
+        "api_key_env": key_env,
+        "api_key_configured": bool(os.environ.get(key_env, "").strip()),
+        "max_upload_mb": MAX_BYTES // (1024 * 1024),
+    }
+
+
 class TemplateBuildJobs:
     def __init__(self, root: Path, profile_root: Path):
         self.root = Path(root)
@@ -48,6 +66,9 @@ class TemplateBuildJobs:
             raise TemplateBuildError("the uploaded file is larger than 100 MB")
         if (self.profile_root / name).exists():
             raise TemplateBuildError(f"a profile named {name} already exists")
+        settings = builder_settings()
+        if not settings["api_key_configured"]:
+            raise TemplateBuildError(f"no API key for the completeness model: set {settings['api_key_env']} on the server")
         with self._lock:
             if any(p.poll() is None and getattr(p, "profile_name", None) == name for p in self._procs.values()):
                 raise TemplateBuildError(f"a build for {name} is already running")

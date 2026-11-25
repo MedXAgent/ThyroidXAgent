@@ -47,6 +47,7 @@ import {
   getJob,
   getResult,
   getReportTemplateProfiles,
+  getCorpusImportSettings,
   getCorpusImportStatus,
   getSessionFiles,
   importReportCorpus,
@@ -836,7 +837,13 @@ function CorpusImportPanel({ onClose, onProfilesChanged }) {
   const [label, setLabel] = useState('');
   const [job, setJob] = useState(null);
   const [error, setError] = useState('');
+  const [settings, setSettings] = useState(null);
   const running = job && (job.state === 'queued' || job.state === 'running');
+  const keyMissing = settings && !settings.api_key_configured;
+
+  useEffect(() => {
+    getCorpusImportSettings().then(setSettings).catch((err) => setError(err.message));
+  }, []);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -862,14 +869,19 @@ function CorpusImportPanel({ onClose, onProfilesChanged }) {
     <section className="template-import-panel">
       <div className="template-import-head">
         <strong>Import report corpus</strong>
-        <span>Experimental</span>
+        <span>ver 1</span>
       </div>
       <p>
         Upload de-identified reports as JSONL, JSON or CSV with <code>report_id</code>, <code>findings</code>,
-        optional <code>impression</code> and <code>split</code>. Templates are built from the training reports with the
-        SMU-HMC procedure; report completeness is scored with ThyClinScore, which sends each training report to the
-        configured LLM endpoint.
+        optional <code>impression</code> and <code>split</code>. Report completeness is calculated with reference to the
+        ThyClinScore subscore, which sends each training report to the configured LLM endpoint.
       </p>
+      {settings && (
+        <p className={`template-import-settings ${keyMissing ? 'missing' : ''}`}>
+          Completeness model: {settings.completeness_model} · {settings.endpoint} · API key{' '}
+          {keyMissing ? `not configured (set ${settings.api_key_env} on the server)` : 'configured'}
+        </p>
+      )}
       <div className="template-import-form">
         <label>
           <span>Corpus file</span>
@@ -885,7 +897,7 @@ function CorpusImportPanel({ onClose, onProfilesChanged }) {
         </label>
       </div>
       <div className="template-import-actions">
-        <button className="template-import-start" disabled={!file || !name.trim() || running} onClick={start}>
+        <button className="template-import-start" disabled={!file || !name.trim() || running || keyMissing} onClick={start}>
           {running ? <Loader2 size={14} className="spin" /> : <UploadCloud size={14} />}
           {running ? 'Building' : 'Build profile'}
         </button>
@@ -978,8 +990,8 @@ function TemplateBanksPage({ profiles, selectedProfile, onSelect, onProfilesChan
       <section className="template-builder-roadmap">
         <Brain size={20} />
         <div>
-          <strong>Template Builder Skill (experimental)</strong>
-          <p>Imported corpora are built with the SMU-HMC template procedure and installed as experimental profiles; the build report lists the templates excluded automatically. Review generated reports before any clinical use. Experimental profiles have no safety review.</p>
+          <strong>Template Builder Skill</strong>
+          <p>Imported corpora are built using an SMU-HMC-like template procedure and installed as experimental profiles; the build report lists the templates that were automatically excluded. Before any actual use, please review the generated reports.</p>
         </div>
       </section>
     </main>

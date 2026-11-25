@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "size_aliases": "auto",            # "auto" (guess from context, see corpus.auto_mask_aliases) or a list:
                                            # "_2DS_" (written as a 2-D size) or ["_3DS_", "1.0×1.0×1.0mm"]
         "text_replacements": [],           # [[old, new], ...] applied before tokenisation, e.g. [["CDFI示", "CDFI："]]
+        "headings": True,                  # map 超声所见/检查所见/诊断意见 ... to the SMU-HMC headings 超声发现/超声提示
     },
     "near_duplicates": {"exclude": True, "threshold": 0.9},  # training reports near-duplicate to a test report
     "completeness": {
@@ -47,7 +49,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
                     "exclude_unfillable": True,
                     # wordings the original slot lists split wrongly (e.g. 边界欠清晰 -> 边界<MARGIN>晰)
                     "extra_phrases": {"MARGIN_PHRASES": ["欠清晰", "不清晰", "尚清晰"], "FORM_PHRASES": ["不规整"]}},
-    "impression_bank": {"min_count": 1},
+    # drop impression sentences with slots other than the TI-RADS category or with numbers left (the generator only
+    # fills the TI-RADS category in impressions)
+    "impression_bank": {"min_count": 1, "exclude_unfillable": True},
     "impression_clause_bank": {"min_count": 2, "topn": 5000, "max_docs_per_clause": 30},
     "lexicon": {"mode": "auto"},           # "auto" (from the corpus), "none" (SMU-HMC wording) or {"slot_values": ..., "render_replacements": ...}
     "sections": "auto",                    # or {"impression": bool}
@@ -64,9 +68,19 @@ def deep_merge(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+# Environment variables for the LLM that structures reports for the completeness score (also used by the web import)
+LLM_ENV = {"model": "THYRG_TEMPLATE_BUILDER_LLM_MODEL", "base_url": "THYRG_TEMPLATE_BUILDER_LLM_BASE_URL",
+           "api_key_env": "THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV"}
+
+
 def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Load DEFAULT_CONFIG merged with a JSON file (a path or the name of a file in configs/) and overrides."""
+    """DEFAULT_CONFIG, then the LLM environment variables, then a JSON file (a path or the name of a file in configs/),
+    then overrides."""
     config = copy.deepcopy(DEFAULT_CONFIG)
+    llm = config["completeness"]["llm"]
+    for key, env in LLM_ENV.items():
+        if os.environ.get(env, "").strip():
+            llm[key] = os.environ[env].strip()
     if path:
         p = Path(path)
         if not p.is_file() and (CONFIG_DIR / f"{path}.json").is_file():

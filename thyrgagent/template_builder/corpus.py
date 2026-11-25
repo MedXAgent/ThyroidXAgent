@@ -83,6 +83,15 @@ def compose_text(record: dict[str, str]) -> str:
     return compose_report(record.get("findings", ""), record.get("impression", ""))
 
 
+FINDINGS_HEADINGS = re.compile(r"(超声所见|超声描述|超声表现|检查所见|超声检查所见)\s*[:：]")
+IMPRESSION_HEADINGS = re.compile(r"(诊断意见|超声诊断|超声意见|超声结论|检查结论|诊断结论)\s*[:：]")
+
+
+def normalise_headings(text: str) -> str:
+    """Map common section headings to the SMU-HMC headings that the original section splitter recognises."""
+    return IMPRESSION_HEADINGS.sub("超声提示：", FINDINGS_HEADINGS.sub("超声发现：", text or ""))
+
+
 _UNIT = r"(?:mm|cm|㎜|㎝|毫米|厘米)"
 _X = r"\s*[×xX\*＊]\s*"
 _NUM = r"(\d+(?:\.\d+)?)"
