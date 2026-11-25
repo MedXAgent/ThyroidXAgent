@@ -62,7 +62,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # fills the TI-RADS category in impressions)
     "impression_bank": {"min_count": 1, "exclude_unfillable": True},
     "impression_clause_bank": {"min_count": 2, "topn": 5000, "max_docs_per_clause": 30},
-    "lexicon": {"mode": "auto"},           # "auto" (from the corpus), "none" (SMU-HMC wording) or {"slot_values": ..., "render_replacements": ...}
+    "lexicon": {"mode": "auto",            # "auto" (from the corpus), "none" (SMU-HMC wording) or {"slot_values": ..., "render_replacements": ...}
+                "sentences": "nodule_bank"},  # wording counted on the sentences the nodule templates come from ("step5": builder 0.1)
+    # Corpus vocabulary (vocab.py): phrases next to 边界 / 形态 in nodule descriptions that the slot lists do not contain
+    # are assigned to slot values. "auto": proposed by the completeness LLM during the build (phrases seen >= min_count
+    # times); "given": a reviewed patch in "patch" ({"margin": {"光整": "清"}, "shape": {...}}, e.g. from `suggest`);
+    # "none": off.
+    "vocabulary": {"mode": "auto", "min_count": 2},
     "sections": "auto",                    # or {"impression": bool}
 }
 

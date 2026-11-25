@@ -1,5 +1,5 @@
 {
- "_comment": "SMU-HMC reference configuration: reproduces the default profile banks from the SMU-HMC training reports (completeness scores precomputed; manual curation of 42 gland and 15 measurement templates written as template texts instead of indices). New-corpus checks (language, coverage gates, unslotted facts in nodule templates) are switched off.",
+ "_comment": "SMU-HMC reference configuration: reproduces the default profile banks from the SMU-HMC training reports (completeness scores precomputed; manual curation of 42 gland and 15 measurement templates written as template texts instead of indices). New-corpus checks (language, coverage gates, unslotted facts in nodule templates) and the corpus vocabulary are switched off.",
  "use_splits": [
   "train"
  ],
@@ -131,5 +131,8 @@
  "checks": {
   "language": false,
   "gates": false
+ },
+ "vocabulary": {
+  "mode": "none"
  }
 }

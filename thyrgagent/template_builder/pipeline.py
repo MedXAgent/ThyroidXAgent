@@ -23,7 +23,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
-from . import BUILDER_VERSION, quality
+from . import BUILDER_VERSION, quality, vocab
 from .config import userdict_path
 from .corpus import compose_text, load_corpus, near_duplicates, normalise_headings, normalise_text
 
@@ -343,6 +343,31 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     nmod = _legacy("nodule_bank_v6")
     for const, extra in (nb.get("extra_phrases") or {}).items():
         setattr(nmod, const, list(getattr(nmod, const)) + [p for p in extra if p not in getattr(nmod, const)])
+
+    # corpus vocabulary: phrases next to 边界 / 形态 that the slot lists do not contain, assigned to slot values
+    # ("auto": proposed by the LLM; "given": a reviewed patch, e.g. from `suggest`; "none": off, as for SMU-HMC)
+    vcfg = config.get("vocabulary") or {}
+    mode = vcfg.get("mode", "none") if isinstance(vcfg, dict) else str(vcfg)
+    unknown_before = quality.unknown_wording(delex, nmod.MARGIN_PHRASES, nmod.FORM_PHRASES)
+    vocabulary: dict[str, dict[str, str]] = {}
+    vinfo: dict[str, Any] = {"mode": mode}
+    if mode == "given":
+        vocabulary, vinfo["rejected"] = vocab.validate(vcfg.get("patch") or {})
+    elif mode == "auto" and dry_run:
+        vinfo["note"] = "dry run: no LLM call (run `suggest` to propose a vocabulary)"
+    elif mode == "auto" and any(unknown_before.get(c) for c in vocab.CATEGORIES):
+        status.update(stage="vocabulary", message="Assigning this corpus' wording to slots (LLM)", progress=0.8)
+        try:
+            result = vocab.suggest(unknown_before, comp_cfg.get("llm") or {}, int(vcfg.get("min_count", 2)))
+            vocabulary = result["vocabulary"]
+            vinfo.update({k: result.get(k) for k in ("candidates", "rejected", "model", "endpoint", "note") if k in result})
+        except Exception as exc:  # continue without it; templates that keep such wording are dropped as unslotted facts
+            vinfo["error"] = f"{type(exc).__name__}: {exc}"[:300]
+    if vocabulary:
+        vocab.apply_to_slot_lists(nmod, vocabulary)
+    vinfo["vocabulary"] = vocabulary
+    stats["vocabulary"] = vinfo
+    stats["unknown_wording_before_vocabulary"] = unknown_before
     nodule_excluded: dict[str, list[str]] = {}
     if nb.get("exclude_unfillable") or nb.get("exclude_unslotted_facts"):
         original_blacklist = nmod.is_template_blacklisted
@@ -401,12 +426,15 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
 
     lex_cfg = config.get("lexicon") or {"mode": "auto"}
     if isinstance(lex_cfg, dict) and lex_cfg.get("mode") == "auto":
-        lexicon = derive_lexicon(nodule_sentences(delex), render_replacements)
+        lexicon = derive_lexicon(nodule_sentences(delex, lex_cfg.get("sentences", "nodule_bank")), render_replacements, vocabulary)
     elif isinstance(lex_cfg, dict) and lex_cfg.get("mode") == "none":
         lexicon = {"slot_values": {}, "render_replacements": render_replacements}
     else:
         lexicon = {"slot_values": lex_cfg.get("slot_values") or {}, "render_replacements": lex_cfg.get("render_replacements") or []}
     (staging / "lexicon.json").write_text(json.dumps(lexicon, ensure_ascii=False, indent=1), encoding="utf-8")
+    if vocabulary:  # reusable with `build --vocabulary`
+        (staging / "build/vocabulary.json").write_text(json.dumps({"vocabulary": vocabulary}, ensure_ascii=False, indent=1),
+                                                       encoding="utf-8")
 
     banks = {f: json.loads((staging / "banks" / f).read_text(encoding="utf-8")) for f in BANK_FILES}
     counts = {t: len(v.get("entries", [])) for t, v in banks["template_bank_v5.json"].get("types", {}).items()}
@@ -453,7 +481,8 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
         return {"dry_run": True, "would_install": not stats.get("gate_failures"), "gate_failures": stats.get("gate_failures", []),
                 "templates": counts, "selected": len(selected), "warnings": warnings, "script": stats["script"],
                 "coverage": stats["coverage"], "heading_candidates": stats["heading_candidates"],
-                "unknown_wording": stats["unknown_wording"], "nodule_excluded": stats["nodule_excluded"],
+                "unknown_wording": stats["unknown_wording"], "vocabulary": stats["vocabulary"],
+                "nodule_excluded": stats["nodule_excluded"],
                 "nodule_excluded_examples": examples, "normalization": stats.get("normalization")}
 
     profile = {

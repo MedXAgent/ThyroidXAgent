@@ -187,7 +187,9 @@ build stops with the reason when the rules recognise too little of the corpus (c
 `python -m thyrgagent.template_builder inspect --corpus reports.jsonl --dry-run`).
 
 **Completeness model.** Report completeness (the completeness subscore of ThyClinScore) is computed after an LLM
-structures each training report, so every training report is sent to this endpoint. Set on the online agent backend
+structures each training report, so every training report is sent to this endpoint. The same endpoint also assigns
+wording that the slot lists do not contain (for example 边界光整) to the values the generator writes; it receives those
+phrases with up to two nodule sentence fragments each. Set on the online agent backend
 (Terminal 2):
 
 | Variable | Default | Meaning |

@@ -184,7 +184,7 @@ Template Banks 页面可以用自己的报告建立报告模板（**Import repor
 
 **输入**：`.jsonl`、`.json` 或 `.csv` 文件，每条记录一份去标识化的简体中文甲状腺超声报告：`report_id`、`findings`，可选 `impression` 与 `split`（`train`、`val` 或 `test`）。只用 `train` 报告建模板；`test` 报告用于剔除与之近重复的训练报告。需要几百份完整的训练报告。繁体中文或其他语言的报告会被拒绝；规则能识别的内容太少时，建库会停止并说明原因（可先用 `python -m thyrgagent.template_builder inspect --corpus reports.jsonl --dry-run` 检查语料）。
 
-**完整度模型**：报告完整度（ThyClinScore 的完整度分项）在 LLM 把每份训练报告结构化之后计算，因此每份训练报告都会发送到这个接口。在在线 Agent 后端（终端 2）设置：
+**完整度模型**：报告完整度（ThyClinScore 的完整度分项）在 LLM 把每份训练报告结构化之后计算，因此每份训练报告都会发送到这个接口。同一接口还会把槽位词表里没有的说法（例如“边界光整”）归到生成器使用的取值上，它收到这些说法以及每个说法最多两段结节描述的片段。在在线 Agent 后端（终端 2）设置：
 
 | 变量 | 默认值 | 含义 |
 |---|---|---|

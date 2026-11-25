@@ -32,23 +32,48 @@ WRAPPED = {"map_margin": "<MARGIN>", "map_form": "<FORM>", "safe_internal": "<IN
            "region_to_loc": "<LOC>"}
 
 
-def nodule_sentences(delex_jsonl: str | Path) -> list[str]:
-    """Findings sentences that the original sentence-type rules classify as nodule descriptions."""
-    from .legacy.step5_stats import classify_seen
+def nodule_sentences(delex_jsonl: str | Path, selector: str = "nodule_bank") -> list[str]:
+    """Findings sentences that describe nodules. "nodule_bank" (default): the sentences the nodule templates are built
+    from (the original nodule step: a <SIZE2> slot and no lymph node). "step5": sentences the original sentence-type
+    rules classify as nodule descriptions (builder 0.1; misses nodule sentences with a negation such as 其内未见血流信号)."""
+    if selector == "step5":
+        from .legacy.step5_stats import classify_seen
+
+        keep = lambda sent: classify_seen(sent) == "seen_nodule"  # noqa: E731
+    else:
+        from .legacy.nodule_bank_v6 import is_nodule_sentence as keep
 
     out = []
     with open(delex_jsonl, "r", encoding="utf-8") as handle:
         for line in handle:
             for sent in json.loads(line).get("seen_delex", []):
-                if classify_seen(sent) == "seen_nodule":
+                if keep(sent):
                     out.append("".join(sent))
     return out
 
 
-def derive_lexicon(sentences: list[str], render_replacements: list[list[str]] | None = None) -> dict[str, Any]:
+def _extended(spec: dict[str, Any], extra: dict[str, str]) -> dict[str, Any]:
+    """The slot group with corpus phrases (phrase -> value, from the corpus vocabulary) added as candidate wordings."""
+    if not extra:
+        return spec
+    m = re.match(r"^(.*?)\((.*)\)$", spec["cue"].pattern)
+    words = sorted(set(m.group(2).split("|")) | set(extra), key=len, reverse=True)
+    values = {k: list(v) for k, v in spec["values"].items()}
+    for phrase, value in extra.items():
+        if value in values and phrase not in values[value]:
+            values[value].append(phrase)
+    return {"cue": re.compile(m.group(1) + "(" + "|".join(re.escape(w) for w in words) + ")"), "values": values}
+
+
+def derive_lexicon(sentences: list[str], render_replacements: list[list[str]] | None = None,
+                   vocabulary: dict[str, dict[str, str]] | None = None) -> dict[str, Any]:
+    from .vocab import CATEGORIES
+
+    extra = {CATEGORIES[cat]["slot"]: mapping for cat, mapping in (vocabulary or {}).items() if cat in CATEGORIES}
     slot_values: dict[str, dict[str, str]] = {}
     counts: dict[str, dict[str, int]] = {}
     for slot, spec in SLOT_GROUPS.items():
+        spec = _extended(spec, extra.get(slot) or {})
         c = Counter(m.group(1) for s in sentences for m in spec["cue"].finditer(s))
         counts[slot] = dict(c.most_common())
         mapping = {}

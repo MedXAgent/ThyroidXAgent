@@ -3,6 +3,8 @@
 inspect  summary of a corpus (splits, sections, size/TI-RADS/CDFI forms, frequent sentence openings) for drafting a config;
          with --dry-run also runs the build without the LLM completeness step and installs nothing, and reports how much
          of the corpus the rules recognise, the templates that would be built or excluded, and unrecognised wording
+suggest  propose a corpus vocabulary: the LLM assigns wording next to 边界 / 形态 that the slot lists do not contain to
+         the values the generator writes (closed set); review the JSON and pass it to build --vocabulary
 build    build and install a profile into the user profile directory (THYRG_USER_REPORT_PROFILE_DIR or
          <THYRG_DATA_DIR>/report_profiles); intermediate files with report text are deleted unless --keep-work
 """
@@ -46,13 +48,17 @@ def _inspect(args: argparse.Namespace) -> None:
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
-def _dry_run(args: argparse.Namespace, records: list[dict]) -> dict:
+def _dry_run(args: argparse.Namespace, records: list[dict], extra: dict | None = None) -> dict:
     """Run the build on (a sample of) the corpus without the LLM completeness step; nothing is installed."""
-    from .config import load_config
+    from .config import deep_merge, load_config
     from .pipeline import BuildError, build
 
     overrides = json.loads(args.overrides) if args.overrides else None
     config = load_config(args.config, overrides)
+    if getattr(args, "vocabulary", None):
+        config["vocabulary"] = {"mode": "given", "patch": _vocabulary_file(args.vocabulary)}
+    if extra:
+        config = deep_merge(config, extra)
     tmp = Path(tempfile.mkdtemp(prefix=".dry-run-"))
     try:
         corpus = Path(args.corpus)
@@ -78,6 +84,8 @@ def _build(args: argparse.Namespace) -> None:
 
     overrides = json.loads(args.overrides) if args.overrides else None
     config = load_config(args.config, overrides)
+    if args.vocabulary:
+        config["vocabulary"] = {"mode": "given", "patch": _vocabulary_file(args.vocabulary)}
     out_root = Path(args.out_root) if args.out_root else user_report_profile_root()
     out_root.mkdir(parents=True, exist_ok=True)
     work = Path(args.work_dir) if args.work_dir else Path(tempfile.mkdtemp(prefix=f".work-{args.name}-", dir=out_root))
@@ -92,6 +100,30 @@ def _build(args: argparse.Namespace) -> None:
             Path(args.corpus).unlink(missing_ok=True)
 
 
+def _vocabulary_file(path: str) -> dict:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return data.get("vocabulary", data) if isinstance(data, dict) else {}
+
+
+def _suggest(args: argparse.Namespace) -> None:
+    from .config import load_config
+    from .corpus import load_corpus
+    from .vocab import suggest
+
+    records = load_corpus(args.corpus)
+    dry = _dry_run(args, records, extra={"vocabulary": {"mode": "none"}})
+    if dry.get("error"):
+        raise SystemExit(f"error: {dry['error']}")
+    config = load_config(args.config, json.loads(args.overrides) if args.overrides else None)
+    vcfg = config.get("vocabulary") if isinstance(config.get("vocabulary"), dict) else {}
+    result = suggest(dry["unknown_wording"], config["completeness"]["llm"], int((vcfg or {}).get("min_count", 2)))
+    result["unknown_wording"] = {k: dry["unknown_wording"].get(k) for k in ("margin", "shape", "examples")}
+    text = json.dumps(result, ensure_ascii=False, indent=1)
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m thyrgagent.template_builder", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -102,7 +134,15 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--sample", type=int, help="dry run on the first N training reports only")
     p.add_argument("--config", help="JSON config file, or the name of a file in thyrgagent/template_builder/configs/")
     p.add_argument("--overrides", help="JSON object merged into the config")
+    p.add_argument("--vocabulary", help="apply a vocabulary JSON (from suggest) in the dry run")
     p.set_defaults(func=_inspect)
+    s = sub.add_parser("suggest", help="propose a corpus vocabulary with the LLM (closed set of values)")
+    s.add_argument("--corpus", required=True)
+    s.add_argument("--sample", type=int, help="use the first N training reports only")
+    s.add_argument("--config")
+    s.add_argument("--overrides")
+    s.add_argument("--out", help="write the proposal (JSON) here")
+    s.set_defaults(func=_suggest)
     b = sub.add_parser("build", help="build and install a profile")
     b.add_argument("--corpus", required=True, help=".jsonl, .json or .csv (report_id, findings, impression[, patient_id, split])")
     b.add_argument("--name", required=True)
@@ -111,6 +151,7 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--center-scope")
     b.add_argument("--config", help="JSON config file, or the name of a file in thyrgagent/template_builder/configs/")
     b.add_argument("--overrides", help="JSON object merged into the config")
+    b.add_argument("--vocabulary", help="corpus vocabulary JSON (from suggest, reviewed)")
     b.add_argument("--out-root", help="profile directory (default: user profile directory)")
     b.add_argument("--work-dir", help="keep intermediate files here (contains report text)")
     b.add_argument("--keep-work", action="store_true")

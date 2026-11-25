@@ -137,6 +137,7 @@ def unknown_wording(delex_path: Path, margin_known: Iterable[str], form_known: I
     margin: Counter = Counter()
     form: Counter = Counter()
     lobe_first: Counter = Counter()
+    examples: dict[str, dict[str, list[str]]] = {"margin": {}, "shape": {}}
     for _, tokens in _sentences(delex_path, "seen_delex"):
         s = "".join(tokens)
         noun = _NODULE_NOUN.search(s)
@@ -145,13 +146,22 @@ def unknown_wording(delex_path: Path, margin_known: Iterable[str], form_known: I
             for m in re.finditer(r"边界(?!处)([^，。；、,;<]{1,6})", part):
                 if not any(m.group(1).startswith(k) for k in margin_known):
                     margin[m.group(1)] += 1
+                    ex = examples["margin"].setdefault(m.group(1), [])
+                    if len(ex) < 2 and part[:80] not in ex:
+                        ex.append(part[:80])
             for m in re.finditer(r"形态([^，。；、,;<]{1,6})", part):
                 if not any(m.group(1).startswith(k) for k in form_known):
                     form[m.group(1)] += 1
+                    ex = examples["shape"].setdefault(m.group(1), [])
+                    if len(ex) < 2 and part[:80] not in ex:
+                        ex.append(part[:80])
         m = re.match(r"(左叶|右叶|左侧叶|右侧叶|峡部)[^，。；]{0,6}?(可见|见|探及)", s)
         if m:
             lobe_first[m.group(0)] += 1
-    return {"margin": dict(margin.most_common(15)), "shape": dict(form.most_common(15)),
+    keep_m, keep_f = dict(margin.most_common(15)), dict(form.most_common(15))
+    return {"margin": keep_m, "shape": keep_f,
+            "examples": {"margin": {k: v for k, v in examples["margin"].items() if k in keep_m},
+                         "shape": {k: v for k, v in examples["shape"].items() if k in keep_f}},
             "lobe_first_sentences": sum(lobe_first.values()), "lobe_first_examples": [k for k, _ in lobe_first.most_common(5)]}
 
 

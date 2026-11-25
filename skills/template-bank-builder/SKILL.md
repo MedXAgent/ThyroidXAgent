@@ -31,6 +31,11 @@ Additions for corpora other than SMU-HMC (all off in `configs/smu_hmc.json`):
   bedside wording, nodule descriptions in measurement or gland sentences, templates seen once); nodule templates and
   impression sentences with slots the generator cannot fill from tool outputs are dropped;
 - a lexicon maps the slot wording of the default generator to the corpus' own wording (e.g. 边界清 -> 边界清晰);
+- a corpus vocabulary assigns wording next to 边界 / 形态 in nodule descriptions that the original slot lists do not
+  contain (e.g. 边界光整, 形态呈椭圆形) to the values the generator writes (边界 清 / 欠清, 形态 规则 / 欠规则): the LLM
+  labels phrases found in the corpus with this closed set (`suggest`), the build makes them slots, and the lexicon then
+  writes the corpus' own phrase (边界光整) for the value. Phrases the LLM did not take from the candidates, and values
+  outside the closed set, are dropped;
 - checks: reports must be in Simplified Chinese (Traditional Chinese and other languages are rejected); nodule
   templates that write a fact as text instead of a slot (a lobe without the location slot, margin, shape or vascularity
   wording, a neck/lymph-node description) are dropped, because the same fact would be written for every case; a build
@@ -56,7 +61,8 @@ Reports must be de-identified. During the completeness step every training repor
 endpoint (default: Poe GPT-4o-mini, key in `POE_API_KEY`). Set `THYRG_TEMPLATE_BUILDER_LLM_BASE_URL`,
 `THYRG_TEMPLATE_BUILDER_LLM_MODEL` and `THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV` to use a local endpoint when reports
 may not leave the site (see `docs/demo/README.md`, "Importing a Report Corpus"), or supply precomputed scores
-(`completeness.method = "precomputed"`).
+(`completeness.method = "precomputed"`). The vocabulary step sends the candidate phrases with up to two nodule
+sentence fragments each to the same endpoint (`vocabulary.mode = "auto"`), unless a reviewed vocabulary is given.
 
 LLM structuring at temperature 0 is not exactly repeatable across calls, so two builds of the same corpus can select
 a slightly different set of reports. For a reproducible profile, keep the scores of one build
@@ -78,10 +84,17 @@ reports are needed).
    masking tokens (`normalization.size_aliases`, e.g. `["_2DS_", ["_3DS_", "1.0×1.0×1.0mm"]]`), extra text
    replacements, the splits to use, section headings of this corpus (`normalization.heading_aliases`). Do not change
    thresholds unless the user asks. Never write template text.
+   If `unknown_wording` lists phrases, propose the corpus vocabulary and show it to the user:
+   ```bash
+   python -m thyrgagent.template_builder suggest --corpus reports.jsonl --out vocabulary.json
+   python -m thyrgagent.template_builder inspect --corpus reports.jsonl --dry-run --vocabulary vocabulary.json
+   ```
+   The user may remove or change assignments in `vocabulary.json` (values: 边界 清 / 欠清, 形态 规则 / 欠规则); the
+   second command shows the effect (`unknown_wording` left, `would_install`).
 3. **Build** (runs in its own process; writes `status.json` when `--job-dir` is given):
    ```bash
    python -m thyrgagent.template_builder build --corpus reports.jsonl --name hospital_a \
-       --label "Hospital A" --overrides '{"normalization": {"size_aliases": ["_2DS_"]}}'
+       --label "Hospital A" --vocabulary vocabulary.json --overrides '{"normalization": {"size_aliases": ["_2DS_"]}}'
    ```
    The profile is installed in `THYRG_USER_REPORT_PROFILE_DIR` (default `<THYRG_DATA_DIR>/report_profiles`).
    Intermediate files contain report text and are deleted unless `--keep-work`.
@@ -90,8 +103,9 @@ reports are needed).
    `build/review_candidates.json`, and `lexicon.json`. To exclude or keep templates, rebuild with
    `bank_v5.exclude_texts` or `auto_curation` changed, and record why.
 5. **Use**: the profile appears on the Review Dashboard's Template Banks page (marked Experimental) and is
-   selected when a case is started. The web page's "Import report corpus" runs steps 3 with default settings
-   (masking tokens are then guessed from their context and listed in `build/build_report.json`).
+   selected when a case is started. The web page's "Import report corpus" runs step 3 with default settings
+   (masking tokens are then guessed from their context, and the vocabulary is proposed by the LLM during the build;
+   both are listed in `build/build_report.json`, the vocabulary also in `build/vocabulary.json`).
    Reports are generated where the tools run: with `THYRG_TOOL_BACKEND=http`, start the GPU tool service with the
    same `THYRG_USER_REPORT_PROFILE_DIR` (or `THYRG_DATA_DIR`) as the online adapter. The `mock` and `replay`
    backends return saved reports and do not use profiles.
