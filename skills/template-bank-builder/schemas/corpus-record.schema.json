@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Template-bank builder corpus record",
+  "description": "One report of the corpus file (.jsonl line, element of a .json list, or .csv row).",
+  "type": "object",
+  "properties": {
+    "report_id": {"type": "string", "minLength": 1, "description": "Unique report id."},
+    "findings": {"type": "string", "description": "超声所见 text."},
+    "impression": {"type": "string", "description": "超声提示 text (optional)."},
+    "report": {"type": "string", "description": "Full report with the headings 超声发现/超声所见 and 超声提示; used instead of findings + impression."},
+    "patient_id": {"type": "string"},
+    "split": {"type": "string", "enum": ["train", "val", "test", "training", "validation", "valid", "testing"], "default": "train"}
+  },
+  "required": ["report_id"],
+  "anyOf": [{"required": ["findings"]}, {"required": ["report"]}]
+}
