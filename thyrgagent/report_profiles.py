@@ -37,7 +37,7 @@ PROFILE_DEFINITIONS = {
     "default": ReportTemplateProfile(
         name="default",
         label="Default",
-        center_scope="SMU-HMC / ZJH-TS",
+        center_scope="SMU-HMC",
         description="Default findings and impression generation with clause-level impression retrieval.",
         output_style="Structured findings plus ultrasound impression",
     ),
