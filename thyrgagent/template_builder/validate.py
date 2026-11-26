@@ -31,6 +31,8 @@ ECHO = re.compile(r"极低回声|低回声|无回声|等回声|高回声")
 # composition words -> the classes of the TI-RADS feature classifier (longest first: 囊实性 is mixed, not 实性)
 COMPOSITION = re.compile(r"囊实性|囊实|混合性|混合|混杂|以实性为主|以囊性为主|实质性|实性|囊性|液性")
 COMPOSITION_CLASS = {"实质性": "实性", "实性": "实性", "囊性": "囊性", "液性": "囊性"}  # the others: 混合性
+# a position within the lobe (大者位于中部, 上极); the tools do not report it, so the template states it for every case
+POSITION = re.compile(r"中上部|中下部|[上中下][极段部份]|近峡部|背侧|腹侧")
 CDFI_CLAUSE = re.compile(r"CDFI[：:]?([^。；]*)")
 NEGATIVE_FLOW = re.compile(r"未见|未探及|未显示|未及|无明显|无血流")
 POSITIVE_FLOW = re.compile(r"见|探及|丰富|增多")
@@ -64,6 +66,7 @@ CHECKS = {
     "echogenicity_differs": "echogenicity wording differs from the tool result",
     "composition_differs": "composition wording (实性 / 囊性 / 囊实混合) differs from the tool result",
     "nodule_count_differs": "the sentence states another number of nodules than the tool found in the lobe (e.g. 可见一… for two)",
+    "position_stated": "the sentence states a position within the lobe (上极, 中部 ...) that the tools do not report (review)",
     "tirads_differs": "TI-RADS category differs from the tool result",
     "lymph_node_differs": "lymph-node sentence differs from the tool result",
     "doubled_character": "a character is doubled after a slot value (e.g. 边界清晰晰)",
@@ -247,6 +250,8 @@ def run(adapter: Any, profile_dir: str | Path | None = None) -> dict[str, Any]:
             stated = stated_count(sentence)
             if stated is not None and (stated != len(nodules) if isinstance(stated, int) else len(nodules) < 2):
                 flag("nodule_count_differs", sentence, tpl)
+            if POSITION.search(sentence):
+                flag("position_stated", sentence, tpl)
             for value in (pick.get("slots") or {}).values():
                 if isinstance(value, str) and value and CJK.match(value[-1]) and value + value[-1] in sentence:
                     flag("doubled_character", sentence, tpl)
