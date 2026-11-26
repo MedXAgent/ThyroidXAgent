@@ -17,6 +17,8 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
     from experiments.evaluation.nlg.paper_tables import main as nlg_paper_tables
     from experiments.report_generation.from_structured_evidence import main as reports_from_evidence
     from experiments.report_generation.cli import main_static as static_controller
+    from experiments.template_exchange.generate import main as template_exchange_generate
+    from experiments.template_exchange.paper_table import main as template_exchange_table
     from experiments.verify import main as verify
     from experiments.zeroshot.poe import main as zeroshot_poe
 
@@ -36,6 +38,8 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
         "paper-clinical-tables": ("reproduce the clinical semantic metrics of Supplementary Tables S15 and S16", clinical_paper_tables),
         "ablation-generate": ("generate cumulative tool-ablation reports", ablation_generate),
         "ablation-evaluate": ("evaluate cumulative tool-ablation reports", ablation_evaluate),
+        "template-exchange-generate": ("generate reports after exchanging the SMU-HMC and KMVE templates", template_exchange_generate),
+        "paper-template-exchange": ("reproduce the template-exchange table of the paper", template_exchange_table),
     }
 
 

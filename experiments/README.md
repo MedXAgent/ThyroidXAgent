@@ -89,6 +89,7 @@ reports. Set `MAX_CASES` in `config.local.sh` to limit each dataset during devel
 | `10_tool_ablation.sh` | Cumulative medical-tool ablation |
 | `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports |
 | `12_paper_clinical_tables.sh` | Supplementary Tables S15 and S16 (clinical semantic metrics) from the paper's structured reports |
+| `13_paper_template_exchange.sh` | Template-exchange table (SMU-HMC and KMVE templates exchanged) from the paper's reports |
 
 The complete configuration reference is available in `experiments/scripts/README.md`.
 
@@ -127,16 +128,23 @@ Each entrypoint also has a `_transformers` variant for process-local GPT-OSS loa
 
 ## Supplementary tables from the paper's reports
 
-The archived reports behind Supplementary Tables S14 to S17 are distributed in the paper data package
+The archived reports behind Supplementary Tables S14 to S17 and the template-exchange table are distributed in the
+paper data package
 (download link to be added at release). Set `PAPER_DATA_ROOT` and run
 
 ```bash
 bash experiments/scripts/11_paper_nlg_tables.sh       # S14, S16 (lexical metrics), S17
 bash experiments/scripts/12_paper_clinical_tables.sh  # S15, S16 (clinical semantic metrics)
+bash experiments/scripts/13_paper_template_exchange.sh  # template exchange
 ```
 
 Script 11 scores every table row from the archived reports (Java is required for METEOR). Script 12 scores the
 archived structured reports (the GPT-4o-mini extraction of the generated and reference reports) with the released
-clinical semantic evaluator and resamples every row as in the original analysis. Neither calls an API; each compares
-every cell with the published values (`paper_tables_expected.csv` in `experiments/evaluation/nlg/` and
-`experiments/evaluation/clinical_semantic/`).
+clinical semantic evaluator and resamples every row as in the original analysis. Script 13 does both for the
+template-exchange table. None of them calls an API; each compares every cell with the published values
+(`paper_tables_expected.csv` in `experiments/evaluation/nlg/` and `experiments/evaluation/clinical_semantic/`,
+`paper_table_expected.csv` in `experiments/template_exchange/`).
+
+The template-exchange reports themselves are generated from structured diagnostic evidence with
+`python -m experiments.cli template-exchange-generate --output-root OUT` (see `experiments/template_exchange/`); from
+the tool outputs of the paper run this reproduces the reports of the data package exactly.

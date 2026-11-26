@@ -103,9 +103,13 @@ def resample_counts(n: int, samples: int, seed: int, skip: int = 0) -> np.ndarra
     return counts
 
 
+def resampled(stats: dict[str, Any], counts: np.ndarray) -> np.ndarray:
+    """The six metrics in every resample (samples x 6)."""
+    return np.column_stack([bleu_from_sums(counts @ stats["bleu"]), meteor_from_sums(counts @ stats["meteor"]),
+                            (counts @ stats["rouge"]) / counts.sum(1)])
+
+
 def interval(stats: dict[str, Any], counts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """2.5th and 97.5th percentiles of the six metrics over the resamples."""
-    resampled = np.column_stack([bleu_from_sums(counts @ stats["bleu"]), meteor_from_sums(counts @ stats["meteor"]),
-                                 (counts @ stats["rouge"]) / counts.sum(1)])
-    low, high = np.percentile(resampled, [2.5, 97.5], axis=0)
+    low, high = np.percentile(resampled(stats, counts), [2.5, 97.5], axis=0)
     return low, high

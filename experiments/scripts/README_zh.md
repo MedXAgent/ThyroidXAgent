@@ -66,6 +66,7 @@ bash experiments/scripts/01_report_generation_vllm.sh
 | `10_tool_ablation.sh` | 医学工具累积消融 |
 | `11_paper_nlg_tables.sh` | 用论文的报告复现补充表 S14、S16（词汇指标）与 S17，并与发表的数值逐格比较 |
 | `12_paper_clinical_tables.sh` | 用论文的结构化报告复现补充表 S15 与 S16（临床语义指标），并与发表的数值逐格比较 |
+| `13_paper_template_exchange.sh` | 用论文的报告复现模板交换表，并与发表的数值逐格比较 |
 
 只打印命令而不执行：
 

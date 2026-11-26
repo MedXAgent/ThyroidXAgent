@@ -1,0 +1,64 @@
+dataset,row,metric,value,half_width,source
+SMU-HMC,Original templates,BLEU_1,0.5924,0.0150,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,BLEU_2,0.4806,0.0142,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,BLEU_3,0.4006,0.0136,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,BLEU_4,0.3381,0.0133,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,METEOR,0.3627,0.0079,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,ROUGE_L,0.5422,0.0122,Supplementary Table tab:template_exchange
+SMU-HMC,Original templates,ThyClinScore,0.5189,0.0212,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,BLEU_1,0.4528,0.0121,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,BLEU_2,0.3157,0.0091,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,BLEU_3,0.2243,0.0074,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,BLEU_4,0.1589,0.0063,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,METEOR,0.2858,0.0054,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,ROUGE_L,0.4175,0.0078,Supplementary Table tab:template_exchange
+SMU-HMC,KMVE templates,ThyClinScore,0.4705,0.0190,Supplementary Table tab:template_exchange
+SMU-HMC,Change,BLEU_1,-0.1396,0.0073,Supplementary Table tab:template_exchange
+SMU-HMC,Change,BLEU_2,-0.1649,0.0081,Supplementary Table tab:template_exchange
+SMU-HMC,Change,BLEU_3,-0.1763,0.0088,Supplementary Table tab:template_exchange
+SMU-HMC,Change,BLEU_4,-0.1793,0.0092,Supplementary Table tab:template_exchange
+SMU-HMC,Change,METEOR,-0.0769,0.0044,Supplementary Table tab:template_exchange
+SMU-HMC,Change,ROUGE_L,-0.1247,0.0071,Supplementary Table tab:template_exchange
+SMU-HMC,Change,ThyClinScore,-0.0484,0.0075,Supplementary Table tab:template_exchange
+KMVE,Original templates,BLEU_1,0.5675,0.0216,Supplementary Table tab:template_exchange
+KMVE,Original templates,BLEU_2,0.5124,0.0205,Supplementary Table tab:template_exchange
+KMVE,Original templates,BLEU_3,0.4619,0.0194,Supplementary Table tab:template_exchange
+KMVE,Original templates,BLEU_4,0.4183,0.0186,Supplementary Table tab:template_exchange
+KMVE,Original templates,METEOR,0.3505,0.0100,Supplementary Table tab:template_exchange
+KMVE,Original templates,ROUGE_L,0.6573,0.0145,Supplementary Table tab:template_exchange
+KMVE,Original templates,ThyClinScore,0.4374,0.0201,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,BLEU_1,0.4503,0.0086,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,BLEU_2,0.3078,0.0066,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,BLEU_3,0.2121,0.0055,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,BLEU_4,0.1424,0.0047,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,METEOR,0.2710,0.0060,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,ROUGE_L,0.3678,0.0060,Supplementary Table tab:template_exchange
+KMVE,SMU-HMC templates,ThyClinScore,0.3903,0.0174,Supplementary Table tab:template_exchange
+KMVE,Change,BLEU_1,-0.1172,0.0235,Supplementary Table tab:template_exchange
+KMVE,Change,BLEU_2,-0.2046,0.0210,Supplementary Table tab:template_exchange
+KMVE,Change,BLEU_3,-0.2498,0.0193,Supplementary Table tab:template_exchange
+KMVE,Change,BLEU_4,-0.2759,0.0185,Supplementary Table tab:template_exchange
+KMVE,Change,METEOR,-0.0795,0.0064,Supplementary Table tab:template_exchange
+KMVE,Change,ROUGE_L,-0.2895,0.0121,Supplementary Table tab:template_exchange
+KMVE,Change,ThyClinScore,-0.0471,0.0178,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,BLEU_1,0.5233,0.0291,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,BLEU_2,0.4296,0.0246,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,BLEU_3,0.3579,0.0214,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,BLEU_4,0.3018,0.0191,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,METEOR,0.3191,0.0126,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,ROUGE_L,0.5480,0.0158,Supplementary Table tab:template_exchange
+ZJH-TS,Original templates,ThyClinScore,0.4676,0.0268,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,BLEU_1,0.3767,0.0245,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,BLEU_2,0.2819,0.0184,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,BLEU_3,0.2125,0.0142,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,BLEU_4,0.1650,0.0115,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,METEOR,0.2517,0.0091,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,ROUGE_L,0.4435,0.0107,Supplementary Table tab:template_exchange
+ZJH-TS,KMVE templates,ThyClinScore,0.4594,0.0271,Supplementary Table tab:template_exchange
+ZJH-TS,Change,BLEU_1,-0.1466,0.0128,Supplementary Table tab:template_exchange
+ZJH-TS,Change,BLEU_2,-0.1477,0.0122,Supplementary Table tab:template_exchange
+ZJH-TS,Change,BLEU_3,-0.1454,0.0119,Supplementary Table tab:template_exchange
+ZJH-TS,Change,BLEU_4,-0.1369,0.0116,Supplementary Table tab:template_exchange
+ZJH-TS,Change,METEOR,-0.0674,0.0066,Supplementary Table tab:template_exchange
+ZJH-TS,Change,ROUGE_L,-0.1045,0.0110,Supplementary Table tab:template_exchange
+ZJH-TS,Change,ThyClinScore,-0.0082,0.0136,Supplementary Table tab:template_exchange
