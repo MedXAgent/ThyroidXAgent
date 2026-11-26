@@ -1,4 +1,4 @@
-"""Command line: python -m thyrgagent.template_builder {inspect,build} ...
+"""Command line: python -m thyrgagent.template_builder {inspect,suggest,build,validate,selftest} ...
 
 inspect  summary of a corpus (splits, sections, size/TI-RADS/CDFI forms, frequent sentence openings) for drafting a config;
          with --dry-run also runs the build without the LLM completeness step and installs nothing, and reports how much
@@ -7,6 +7,9 @@ suggest  propose a corpus vocabulary: the LLM assigns wording next to 边界 / �
          the values the generator writes (closed set); review the JSON and pass it to build --vocabulary
 build    build and install a profile into the user profile directory (THYRG_USER_REPORT_PROFILE_DIR or
          <THYRG_DATA_DIR>/report_profiles); intermediate files with report text are deleted unless --keep-work
+validate generate reports for synthetic tool results with a built profile and list problems (slots left, wording that
+         differs from the tool result ...) with the template of each; every build also saves this as build/validation.json
+selftest robustness suite: build synthetic corpora written in different styles (no LLM call) and check the results
 """
 
 from __future__ import annotations
@@ -124,6 +127,32 @@ def _suggest(args: argparse.Namespace) -> None:
     print(text)
 
 
+def _validate(args: argparse.Namespace) -> None:
+    from thyrgagent.report_profiles import user_report_profile_root
+
+    from .validate import validate_profile
+
+    path = Path(args.profile)
+    if not path.is_dir():
+        path = user_report_profile_root() / args.profile
+    if not (path / "profile.json").is_file():
+        raise SystemExit(f"error: no built profile at {path}")
+    result = validate_profile(path)
+    text = json.dumps(result, ensure_ascii=False, indent=1)
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
+def _selftest(args: argparse.Namespace) -> None:
+    from .selftest import run
+
+    result = run(args.only, args.keep)
+    print(json.dumps(result, ensure_ascii=False, indent=1))
+    if not result["passed"]:
+        raise SystemExit(1)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m thyrgagent.template_builder", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -159,6 +188,14 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--overwrite", action="store_true")
     b.add_argument("--remove-corpus", action="store_true", help="delete the corpus file when the build ends")
     b.set_defaults(func=_build)
+    v = sub.add_parser("validate", help="check the reports a built profile generates for synthetic tool results")
+    v.add_argument("--profile", required=True, help="profile directory, or the name of a profile in the user profile directory")
+    v.add_argument("--out", help="write the result (JSON) here")
+    v.set_defaults(func=_validate)
+    t = sub.add_parser("selftest", help="robustness suite on synthetic corpora (no LLM call)")
+    t.add_argument("--only", action="append", help="run only this case (repeatable)")
+    t.add_argument("--keep", help="keep the synthetic corpora and profiles in this new directory")
+    t.set_defaults(func=_selftest)
     args = parser.parse_args(argv)
     try:
         args.func(args)

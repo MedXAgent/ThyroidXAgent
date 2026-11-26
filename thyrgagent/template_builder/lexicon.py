@@ -112,6 +112,7 @@ def apply_lexicon(module: Any, lexicon: dict[str, Any] | None) -> None:
             value = _f(*args, **kwargs)
             return _m.get(value, value)
 
+        wrapped.__wrapped__ = original  # validate.py reads the SMU-HMC value through it
         setattr(module, name, wrapped)
 
 

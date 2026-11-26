@@ -57,6 +57,8 @@ _NODULE_RULES: list[tuple[str, Any]] = [
     ("margin written instead of a slot", lambda t, r: re.search(r"边界(?!§|处)", r)),
     ("shape written instead of a slot", lambda t, r: re.search(r"形态(?!§)", r)),
     ("vascularity written instead of a slot", lambda t, r: re.search(r"CDFI(?![：:]?§)", r)),
+    ("echogenicity written instead of a slot",
+     lambda t, r: re.search(r"(?:混合性回声|混合回声|低回声|无回声|等回声|高回声)(?:结节|光团|团块|肿块)", r)),
     ("slot splits a word", lambda t, r: re.search(r"<(?:MARGIN|FORM)>[一-鿿]", t)),
 ]
 
@@ -125,13 +127,23 @@ def coverage(delex_path: Path, classify_seen: Any) -> dict[str, Any]:
 
 
 _NODULE_NOUN = re.compile(r"结节|光团|团块|肿块|暗区|回声区|无回声|低回声|高回声|等回声|混合回声|<ECHO>|<SIZE2>")
+_NECK = re.compile(r"颈部|淋巴")
+_GLAND = re.compile(r"甲状腺|腺体|双侧叶|两侧叶")
+
+
+def _describes_gland(part: str, start: int) -> bool:
+    """The word at ``start`` belongs to a gland description (甲状腺大小形态如常): its clause names the gland and no nodule
+    noun follows that name."""
+    clause = re.split(r"[，。；：:,;]", part[:start])[-1]
+    gland = [m.end() for m in _GLAND.finditer(clause)]
+    return bool(gland) and not _NODULE_NOUN.search(clause[gland[-1]:])
 
 
 def unknown_wording(delex_path: Path, margin_known: Iterable[str], form_known: Iterable[str]) -> dict[str, Any]:
     """Wording next to 边界 / 形态 in nodule descriptions that the slot lists do not contain, and sentences that start with
     a lobe instead of 甲状腺 (the location slot is only made for 甲状腺 + lobe). Candidates for the corpus vocabulary.
-    Only the part of a sentence after the first nodule noun is searched, so gland descriptions such as 甲状腺大小形态如常
-    are not counted."""
+    Only the part of a sentence after the first nodule noun is searched, and neither sentences about the neck or lymph
+    nodes (形态饱满, 淋巴门) nor clauses about the gland (甲状腺大小形态如常) are counted."""
     margin_known = sorted(set(margin_known), key=len, reverse=True)
     form_known = sorted(set(form_known), key=len, reverse=True)
     margin: Counter = Counter()
@@ -141,15 +153,19 @@ def unknown_wording(delex_path: Path, margin_known: Iterable[str], form_known: I
     for _, tokens in _sentences(delex_path, "seen_delex"):
         s = "".join(tokens)
         noun = _NODULE_NOUN.search(s)
-        if noun:
+        if noun and not _NECK.search(s):
             part = s[noun.start():]
             for m in re.finditer(r"边界(?!处)([^，。；、,;<]{1,6})", part):
+                if _describes_gland(part, m.start()):
+                    continue
                 if not any(m.group(1).startswith(k) for k in margin_known):
                     margin[m.group(1)] += 1
                     ex = examples["margin"].setdefault(m.group(1), [])
                     if len(ex) < 2 and part[:80] not in ex:
                         ex.append(part[:80])
             for m in re.finditer(r"形态([^，。；、,;<]{1,6})", part):
+                if _describes_gland(part, m.start()):
+                    continue
                 if not any(m.group(1).startswith(k) for k in form_known):
                     form[m.group(1)] += 1
                     ex = examples["shape"].setdefault(m.group(1), [])

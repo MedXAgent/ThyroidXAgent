@@ -45,16 +45,24 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     # Automatic stand-in for the manual curation of the SMU-HMC build (no manual review in the web import):
     # gland/measurement/lymph-node templates are excluded when they keep masks or numbers, contain review cues
-    # (postoperative, bedside ...), mix nodule descriptions into measurement or gland sentences, or occur once.
+    # (postoperative, bedside ...), mix nodule descriptions into measurement or gland sentences, state in a gland
+    # sentence whether there is a lesion (未见明确占位性病变; the gland sentence is chosen without the nodules), or occur once.
     "auto_curation": {"enabled": True, "min_count": 2},
     "nodule_bank": {"min_count": "auto", "topn": 8000, "max_docs_per_template": 50,  # auto: 3 (SMU-HMC) from 2,000 selected reports, else 2
+                    # also make <ECHO> after a quantity word (可见一低回声结节); the original rule only makes it directly
+                    # after the verb (见低回声结节), so otherwise every nodule is written as 低回声
+                    "echo_after_quantity": True,
                     # drop templates with slots the generator cannot fill from tool outputs (<LOC2>, <CAPSULE>, <NUM>,
                     # <SIZE3>) or with numbers/masks left; otherwise e.g. "大者位于<LOC2>" is written as "大者位于"
                     "exclude_unfillable": True,
                     # drop templates that write a fact the generator fills from tool outputs as text instead of a slot
-                    # (a lobe without <LOC>, margin, shape or vascularity wording, a neck/lymph-node description, a slot
-                    # that splits a word); otherwise the same fact is written for every case (quality.nodule_template_problems)
+                    # (a lobe without <LOC>, margin, shape, vascularity or echogenicity wording, a neck/lymph-node
+                    # description, a slot that splits a word); otherwise the same fact is written for every case
+                    # (quality.nodule_template_problems)
                     "exclude_unslotted_facts": True,
+                    # template texts the user excluded after reviewing the generated reports (`validate` lists the
+                    # template of each problem), e.g. ["甲状腺<LOC>见一<ECHO>结节，内见无回声区，..."]
+                    "exclude_texts": [],
                     # wordings the original slot lists split wrongly (e.g. 边界欠清晰 -> 边界<MARGIN>晰, 边界清楚 -> 边界<MARGIN>楚)
                     "extra_phrases": {"MARGIN_PHRASES": ["欠清晰", "不清晰", "尚清晰", "清楚", "欠清楚", "不清楚", "尚清楚"],
                                       "FORM_PHRASES": ["不规整"]}},

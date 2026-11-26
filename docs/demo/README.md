@@ -219,8 +219,9 @@ export THYRG_USER_REPORT_PROFILE_DIR="$PROJECT_ROOT/.thyrgagent/report_profiles"
 ```
 
 **What is kept.** The uploaded file and the intermediate files, which contain report text, are deleted when the build
-ends. The profile directory keeps the template banks, the slot wording (`lexicon.json`) and `build/` (build report
-and the templates excluded automatically).
+ends. The profile directory keeps the template banks, the slot wording (`lexicon.json`) and `build/` (build report,
+the templates excluded automatically, and `validation.json`: reports generated for synthetic tool results, with the
+problems found and the template of each).
 
 Imported profiles are marked Experimental and have no safety review; review the generated reports before any actual
 use. The same build can be run from the command line or by an agent with the

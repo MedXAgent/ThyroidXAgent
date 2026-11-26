@@ -7,10 +7,11 @@ only constants that differ between corpora were lifted to module level (see ``le
 
 Entry points:
 - ``python -m thyrgagent.template_builder build ...`` (command line, used by the web import as well);
+- ``python -m thyrgagent.template_builder validate|selftest ...`` (check a built profile; robustness suite);
 - ``thyrgagent.template_builder.pipeline.build(...)`` (Python).
 
 Built profiles are discovered by ``thyrgagent.report_profiles`` from the user profile directory and
 are marked as experimental. See ``skills/template-bank-builder/SKILL.md``.
 """
 
-BUILDER_VERSION = "0.2.0-experimental"
+BUILDER_VERSION = "0.3.0-experimental"

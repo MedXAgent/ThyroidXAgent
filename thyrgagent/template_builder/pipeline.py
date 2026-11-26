@@ -92,6 +92,11 @@ _MASK = re.compile(r"_[A-Za-z0-9]+_")
 _NODULE_ECHO = re.compile(r"结节|低回声|无回声|等回声|高回声|混合回声|混合性回声")
 _GLAND_CUES = re.compile(r"回声|血流|CDFI|占位|包膜|实质")
 _UNFILLABLE = re.compile(r"<LOC2>|<CAPSULE>|<NUM>|<SIZE3>")
+# a gland sentence that states whether there is a lesion: the generator picks it from the gland description alone, so
+# 未见明确占位性病变 would also be written next to the nodule sentences of a case with nodules
+_LESION_IN_GLAND = re.compile(r"光团|占位|结节|局灶性?病变|异常回声|液性暗区")
+# 可见一低回声结节: the original rule makes <ECHO> only directly after the verb (见低回声), so the echo is kept as text
+_ECHO_AFTER_QUANTITY = r"((?:可探及|探及|可见|另见|内见|见)(?:一个|一枚|一|单发|多发|多个|数个|两个|散在))({echo})(?=结节|光团|团块|肿块)"
 
 
 def _auto_curation(v4_path: Path, cfg: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -119,6 +124,8 @@ def _auto_curation(v4_path: Path, cfg: dict[str, Any]) -> dict[str, list[dict[st
                 reasons.append("gland description in measurement sentence")
             if t == "seen_gland" and re.search(r"<SIZE2>|<SIZE3>|<NUM>", text):
                 reasons.append("size slot in gland sentence")
+            if t == "seen_gland" and _LESION_IN_GLAND.search(text):
+                reasons.append("lesion statement in gland sentence")
             if reasons:
                 out.setdefault(t, []).append({"template_text": text, "count": e.get("count"), "reasons": reasons})
     return out
@@ -343,6 +350,14 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     nmod = _legacy("nodule_bank_v6")
     for const, extra in (nb.get("extra_phrases") or {}).items():
         setattr(nmod, const, list(getattr(nmod, const)) + [p for p in extra if p not in getattr(nmod, const)])
+    if nb.get("echo_after_quantity"):
+        echo_after = re.compile(_ECHO_AFTER_QUANTITY.format(
+            echo="|".join(map(re.escape, sorted(nmod.ECHO_PHRASES, key=len, reverse=True)))))
+
+        def parametrize_sentence(raw: str, _original=nmod.parametrize_sentence) -> str:
+            return echo_after.sub(r"\1<ECHO>", _original(raw))
+
+        nmod.parametrize_sentence = parametrize_sentence
 
     # corpus vocabulary: phrases next to 边界 / 形态 that the slot lists do not contain, assigned to slot values
     # ("auto": proposed by the LLM; "given": a reviewed patch, e.g. from `suggest`; "none": off, as for SMU-HMC)
@@ -369,13 +384,14 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     stats["vocabulary"] = vinfo
     stats["unknown_wording_before_vocabulary"] = unknown_before
     nodule_excluded: dict[str, list[str]] = {}
-    if nb.get("exclude_unfillable") or nb.get("exclude_unslotted_facts"):
+    user_excluded = set(nb.get("exclude_texts") or [])  # nodule templates the user excluded after review (validate)
+    if nb.get("exclude_unfillable") or nb.get("exclude_unslotted_facts") or user_excluded:
         original_blacklist = nmod.is_template_blacklisted
 
         def is_template_blacklisted(tpl: str, _original=original_blacklist) -> bool:
             if _original(tpl):
                 return True
-            reasons = []
+            reasons = ["excluded by the user"] if tpl in user_excluded else []
             if nb.get("exclude_unfillable"):
                 rest = re.sub(r"<[A-Z_0-9]+>", "", tpl)
                 if _UNFILLABLE.search(tpl) or re.search(r"\d", rest) or _MASK.search(tpl):
@@ -508,9 +524,21 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     text, _ = adapter.generate({})
     if not text.strip() or re.search(r"<[A-Z_0-9]+>", text):
         raise BuildError("smoke generation failed (empty text or unfilled placeholders)")
+    # reports for synthetic tool results, checked for slots left, wording that differs from the tool result etc.
+    status.update(stage="validate", message="checking generated reports", progress=0.97)
+    try:
+        from .validate import run as validate_run
+
+        validation = validate_run(adapter, staging)
+    except Exception as exc:  # the check is a review aid; a failure is recorded, the profile is still installed
+        validation = {"verdict": "error", "error": f"{type(exc).__name__}: {exc}"[:300]}
+    (staging / "build/validation.json").write_text(json.dumps(validation, ensure_ascii=False, indent=1), encoding="utf-8")
+    summary = {k: validation.get(k) for k in ("verdict", "problems", "error") if k in validation}
+    summary["checks"] = {k: v["count"] for k, v in (validation.get("checks") or {}).items()}
 
     if target.exists():
         shutil.rmtree(target)
     os.replace(staging, target)
     say(f"installed {target}")
-    return {"profile": name, "path": str(target), "templates": counts, "selected": len(selected), "warnings": warnings}
+    return {"profile": name, "path": str(target), "templates": counts, "selected": len(selected), "warnings": warnings,
+            "validation": summary}

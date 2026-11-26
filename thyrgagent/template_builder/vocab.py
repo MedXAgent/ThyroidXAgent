@@ -50,6 +50,8 @@ def validate(patch: Any, candidates: dict[str, dict[str, int]] | None = None) ->
             continue
         if mapping in (None, "", [], {}):  # nothing to assign in this category
             continue
+        if candidates is not None and not candidates.get(cat):  # no candidate phrases in this category
+            continue
         if not isinstance(mapping, dict):
             rejected.append({"category": cat, "reason": "not an object"})
             continue
@@ -72,6 +74,8 @@ def prompt(candidates: dict[str, dict[str, int]], examples: dict[str, dict[str, 
     lines = ["下面是某医院简体中文甲状腺超声报告里，结节描述中「边界」或「形态」后面出现、而现有词表没有的说法，"
              "括号内是出现次数，并附例句（<SIZE2> 等是已替换掉的尺寸）。请判断每个说法表达的是哪一个值。", ""]
     for cat, spec in CATEGORIES.items():
+        if not candidates.get(cat):
+            continue
         lines.append(f"{spec['anchor']}的值：")
         lines += [f'- "{v}"：{d}' for v, d in spec["values"].items()]
     lines += ["", '某个说法如果不是在描述结节的边界（或形态），或不能归入上面的值，填 "none"。', ""]
@@ -83,9 +87,9 @@ def prompt(candidates: dict[str, dict[str, int]], examples: dict[str, dict[str, 
             ex = "；".join((examples.get(cat) or {}).get(phrase, [])[:2])
             lines.append(f"- {phrase}（{n} 次）" + (f"  例句：{ex}" if ex else ""))
         lines.append("")
-    skeleton = {cat: {phrase: "?" for phrase in candidates.get(cat) or {}} for cat in CATEGORIES}
+    skeleton = {cat: {phrase: "?" for phrase in candidates[cat]} for cat in CATEGORIES if candidates.get(cat)}
     allowed = "；".join(f"{cat} 只能填 " + " / ".join(f'"{v}"' for v in list(spec["values"]) + [NONE])
-                       for cat, spec in CATEGORIES.items())
+                       for cat, spec in CATEGORIES.items() if candidates.get(cat))
     lines += ["只输出下面这个 JSON，把每个 \"?\" 换成取值，键保持原样，不要增加、删除或改写键：",
               json.dumps(skeleton, ensure_ascii=False), f"（{allowed}）"]
     return "\n".join(lines)

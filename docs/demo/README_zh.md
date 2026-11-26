@@ -209,6 +209,6 @@ export THYRG_TEMPLATE_BUILDER_LLM_API_KEY_ENV=THYRG_LLM_API_KEY
 export THYRG_USER_REPORT_PROFILE_DIR="$PROJECT_ROOT/.thyrgagent/report_profiles"
 ```
 
-**保留哪些文件**：上传的文件和含报告原文的中间文件在构建结束后删除。模板目录保留模板库、用词表（`lexicon.json`）和 `build/`（构建报告与自动剔除的模板）。
+**保留哪些文件**：上传的文件和含报告原文的中间文件在构建结束后删除。模板目录保留模板库、用词表（`lexicon.json`）和 `build/`（构建报告、自动剔除的模板，以及 `validation.json`：用合成的工具结果生成的报告、发现的问题及其模板）。
 
 导入的模板标为 Experimental，不带安全审阅；实际使用前请审阅生成的报告。同样的构建也可以在命令行运行，或由 agent 按 [template-bank-builder skill](../../skills/template-bank-builder/SKILL.md) 执行。
