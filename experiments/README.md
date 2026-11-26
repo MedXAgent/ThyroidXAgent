@@ -90,6 +90,7 @@ reports. Set `MAX_CASES` in `config.local.sh` to limit each dataset during devel
 | `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports |
 | `12_paper_clinical_tables.sh` | Supplementary Tables S15 and S16 (clinical semantic metrics) from the paper's structured reports |
 | `13_paper_template_exchange.sh` | Template-exchange table (SMU-HMC and KMVE templates exchanged) from the paper's reports |
+| `14_paper_clinician_validation.sh` | Validation of ThyClinScore against clinician ratings (ratings available on request) |
 
 The complete configuration reference is available in `experiments/scripts/README.md`.
 
@@ -148,3 +149,8 @@ template-exchange table. None of them calls an API; each compares every cell wit
 The template-exchange reports themselves are generated from structured diagnostic evidence with
 `python -m experiments.cli template-exchange-generate --output-root OUT` (see `experiments/template_exchange/`); from
 the tool outputs of the paper run this reproduces the reports of the data package exactly.
+
+The validation of ThyClinScore against clinician ratings (script 14, `experiments/clinician_validation/`) needs the
+clinicians' ratings in addition to the structured reports of the data package. The ratings are human-subject data and
+are available from the corresponding author on reasonable request (see Data availability); set `CLINICIAN_RATINGS`
+to the ratings file to reproduce the table.

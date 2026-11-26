@@ -109,6 +109,8 @@ THYCLIN_FORCE_REFRESH=0
 # ---------- Supplementary tables from the paper's reports ----------
 # Paper data package (the archived reports and references behind the supplementary tables).
 PAPER_DATA_ROOT="${PAPER_DATA_ROOT:-/path/to/ThyroidXAgent_paper_data}"
+# Clinician ratings of the ThyClinScore validation (human-subject data, available on request; see Data availability).
+CLINICIAN_RATINGS="${CLINICIAN_RATINGS:-}"
 
 # ---------- Ablation and static baseline ----------
 ABLATION_DATASETS="smu_hmc kmve zjh_ts"

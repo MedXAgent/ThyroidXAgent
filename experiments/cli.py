@@ -9,6 +9,7 @@ from collections.abc import Callable
 def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
     from experiments.ablation.evaluate import main as ablation_evaluate
     from experiments.ablation.generate import main as ablation_generate
+    from experiments.clinician_validation.analyze import main as clinician_validation
     from experiments.evaluation.clinical_semantic.batch import main as clinical_evaluate
     from experiments.evaluation.clinical_semantic.bootstrap import main as clinical_bootstrap
     from experiments.evaluation.clinical_semantic.paper_tables import main as clinical_paper_tables
@@ -40,6 +41,7 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
         "ablation-evaluate": ("evaluate cumulative tool-ablation reports", ablation_evaluate),
         "template-exchange-generate": ("generate reports after exchanging the SMU-HMC and KMVE templates", template_exchange_generate),
         "paper-template-exchange": ("reproduce the template-exchange table of the paper", template_exchange_table),
+        "paper-clinician-validation": ("reproduce the validation of ThyClinScore against clinician ratings", clinician_validation),
     }
 
 

@@ -23,6 +23,7 @@ cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 - `TRANSLATE_LLAVAMED`：`1`（默认）经 Poe 把 LLaVA-Med 报告译成中文；论文中 LLaVA-Med 的结果按这些 `*_cn.json` 评分。
 - `REPORT_GENERATION_GPU`、`LLAVAMED_GPU`、`MEDGEMMA_GPU`、`KMVE_GPU`、`THYCLIN_GPU`：GPU 编号。
 - `PAPER_DATA_ROOT`：论文数据包（补充表所用的归档报告与参考报告）。
+- `CLINICIAN_RATINGS`：脚本 14 所需的医生评分（人类受试者数据，按申请提供）。
 - `NLG_REFERENCE_SMU_HMC`：可选；数据包中事先分词的 SMU-HMC 参考报告（`nlg/references/smu_hmc_reference_tokenized.csv`）。论文中 SMU-HMC 的所有方法都与它比较。
 
 `MAX_CASES` 留空时运行完整数据集；设置为正整数时限制每个数据集的病例数。
@@ -67,6 +68,7 @@ bash experiments/scripts/01_report_generation_vllm.sh
 | `11_paper_nlg_tables.sh` | 用论文的报告复现补充表 S14、S16（词汇指标）与 S17，并与发表的数值逐格比较 |
 | `12_paper_clinical_tables.sh` | 用论文的结构化报告复现补充表 S15 与 S16（临床语义指标），并与发表的数值逐格比较 |
 | `13_paper_template_exchange.sh` | 用论文的报告复现模板交换表，并与发表的数值逐格比较 |
+| `14_paper_clinician_validation.sh` | 复现 ThyClinScore 与医生评分的验证表，并与发表的数值逐格比较；需要 `CLINICIAN_RATINGS`（医生评分，按申请提供） |
 
 只打印命令而不执行：
 

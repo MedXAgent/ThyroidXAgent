@@ -1,0 +1,52 @@
+statistic,row,dataset,value,ci_low,ci_high,source
+default,Clinical accuracy,SMU-HMC,0.437,0.271,0.586,Supplementary Table tab:thyclinscore_clinician
+default,Clinical accuracy,KMVE,0.560,0.373,0.709,Supplementary Table tab:thyclinscore_clinician
+default,Clinical accuracy,ZJH-TS,0.464,0.234,0.663,Supplementary Table tab:thyclinscore_clinician
+default,Factual consistency,SMU-HMC,0.404,0.232,0.558,Supplementary Table tab:thyclinscore_clinician
+default,Factual consistency,KMVE,0.589,0.405,0.727,Supplementary Table tab:thyclinscore_clinician
+default,Factual consistency,ZJH-TS,0.427,0.188,0.633,Supplementary Table tab:thyclinscore_clinician
+default,Completeness,SMU-HMC,0.591,0.460,0.707,Supplementary Table tab:thyclinscore_clinician
+default,Completeness,KMVE,0.611,0.442,0.742,Supplementary Table tab:thyclinscore_clinician
+default,Completeness,ZJH-TS,0.549,0.355,0.700,Supplementary Table tab:thyclinscore_clinician
+default,Readability,SMU-HMC,0.362,0.178,0.532,Supplementary Table tab:thyclinscore_clinician
+default,Readability,KMVE,0.361,0.151,0.552,Supplementary Table tab:thyclinscore_clinician
+default,Readability,ZJH-TS,0.187,-0.031,0.394,Supplementary Table tab:thyclinscore_clinician
+default,Clinical usability,SMU-HMC,0.406,0.253,0.540,Supplementary Table tab:thyclinscore_clinician
+default,Clinical usability,KMVE,0.608,0.428,0.733,Supplementary Table tab:thyclinscore_clinician
+default,Clinical usability,ZJH-TS,0.423,0.206,0.606,Supplementary Table tab:thyclinscore_clinician
+default,Mean of five dimensions,SMU-HMC,0.490,0.335,0.626,Supplementary Table tab:thyclinscore_clinician
+default,Mean of five dimensions,KMVE,0.616,0.433,0.748,Supplementary Table tab:thyclinscore_clinician
+default,Mean of five dimensions,ZJH-TS,0.502,0.281,0.686,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical accuracy,SMU-HMC,0.459,0.292,0.606,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical accuracy,KMVE,0.562,0.377,0.710,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical accuracy,ZJH-TS,0.510,0.292,0.690,Supplementary Table tab:thyclinscore_clinician
+calibrated,Factual consistency,SMU-HMC,0.427,0.258,0.576,Supplementary Table tab:thyclinscore_clinician
+calibrated,Factual consistency,KMVE,0.583,0.406,0.717,Supplementary Table tab:thyclinscore_clinician
+calibrated,Factual consistency,ZJH-TS,0.463,0.236,0.654,Supplementary Table tab:thyclinscore_clinician
+calibrated,Completeness,SMU-HMC,0.589,0.456,0.709,Supplementary Table tab:thyclinscore_clinician
+calibrated,Completeness,KMVE,0.557,0.385,0.695,Supplementary Table tab:thyclinscore_clinician
+calibrated,Completeness,ZJH-TS,0.561,0.368,0.712,Supplementary Table tab:thyclinscore_clinician
+calibrated,Readability,SMU-HMC,0.399,0.218,0.569,Supplementary Table tab:thyclinscore_clinician
+calibrated,Readability,KMVE,0.361,0.157,0.546,Supplementary Table tab:thyclinscore_clinician
+calibrated,Readability,ZJH-TS,0.238,0.023,0.442,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical usability,SMU-HMC,0.427,0.276,0.563,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical usability,KMVE,0.600,0.423,0.726,Supplementary Table tab:thyclinscore_clinician
+calibrated,Clinical usability,ZJH-TS,0.464,0.265,0.627,Supplementary Table tab:thyclinscore_clinician
+calibrated,Mean of five dimensions,SMU-HMC,0.510,0.356,0.647,Supplementary Table tab:thyclinscore_clinician
+calibrated,Mean of five dimensions,KMVE,0.599,0.423,0.733,Supplementary Table tab:thyclinscore_clinician
+calibrated,Mean of five dimensions,ZJH-TS,0.541,0.328,0.713,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical accuracy,SMU-HMC,0.783,0.699,0.841,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical accuracy,KMVE,0.624,0.488,0.727,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical accuracy,ZJH-TS,0.538,0.385,0.657,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Factual consistency,SMU-HMC,0.779,0.677,0.860,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Factual consistency,KMVE,0.609,0.465,0.719,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Factual consistency,ZJH-TS,0.601,0.470,0.712,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Completeness,SMU-HMC,0.503,0.315,0.675,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Completeness,KMVE,0.568,0.431,0.679,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Completeness,ZJH-TS,0.330,0.169,0.487,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Readability,SMU-HMC,0.246,-0.092,0.526,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Readability,KMVE,0.080,-0.083,0.253,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Readability,ZJH-TS,0.191,-0.157,0.480,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical usability,SMU-HMC,0.793,0.708,0.861,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical usability,KMVE,0.656,0.523,0.761,Supplementary Table tab:thyclinscore_clinician
+icc_2_1,Clinical usability,ZJH-TS,0.567,0.390,0.700,Supplementary Table tab:thyclinscore_clinician
