@@ -47,7 +47,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # gland/measurement/lymph-node templates are excluded when they keep masks or numbers, contain review cues
     # (postoperative, bedside ...), mix nodule descriptions into measurement or gland sentences, state in a gland
     # sentence whether there is a lesion (未见明确占位性病变; the gland sentence is chosen without the nodules), or occur once.
-    "auto_curation": {"enabled": True, "min_count": 2},
+    # typical_lymph_node: keep only the corpus' most frequent negative lymph-node sentence (the generator takes one only
+    # when no abnormal node is found, and would otherwise pick the variant closest to its own wording)
+    "auto_curation": {"enabled": True, "min_count": 2, "typical_lymph_node": True},
     "nodule_bank": {"min_count": "auto", "topn": 8000, "max_docs_per_template": 50,  # auto: 3 (SMU-HMC) from 2,000 selected reports, else 2
                     # also make <ECHO> after a quantity word (可见一低回声结节); the original rule only makes it directly
                     # after the verb (见低回声结节), so otherwise every nodule is written as 低回声

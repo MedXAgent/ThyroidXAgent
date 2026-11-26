@@ -40,7 +40,9 @@ For corpora other than SMU-HMC it adds (all off in `configs/smu_hmc.json`, which
 - exclusion of training reports that are near-duplicates of test reports (character 3-gram Jaccard >= 0.9);
 - automatic curation instead of the manual review of the SMU-HMC build: gland, measurement and lymph-node templates
   with masks or numbers, review cues (postoperative, bedside ...), nodule descriptions, or a statement on whether there
-  is a lesion (未见明确占位性病变; the generator chooses the gland sentence without the nodules) are excluded;
+  is a lesion (未见明确占位性病变; the generator chooses the gland sentence without the nodules) are excluded; of the
+  lymph-node sentences only the corpus' most frequent negative one is kept (the generator writes one only when no
+  abnormal node is found);
 - slots for nodule facts the generator fills from tool outputs: location, margin, shape, vascularity and echogenicity
   (also after a quantity word: 可见一低回声结节); nodule templates that still write such a fact as text (including a
   lobe besides the location slot, 左叶大者…, and a mixed composition, 囊实混合回声) are excluded, because the same fact

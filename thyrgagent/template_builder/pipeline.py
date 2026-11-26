@@ -96,6 +96,9 @@ _UNFILLABLE = re.compile(r"<LOC2>|<CAPSULE>|<NUM>|<SIZE3>")
 # a gland sentence that states whether there is a lesion: the generator picks it from the gland description alone, so
 # 未见明确占位性病变 would also be written next to the nodule sentences of a case with nodules
 _LESION_IN_GLAND = re.compile(r"光团|占位|结节|局灶性?病变|异常回声|液性暗区")
+# lymph-node sentences that state no abnormal node (未见 / 未探及 ...) and do not report one (可见 / 探及 without 未)
+_NEGATIVE_LN = re.compile(r"未见|未探及|未显示|无明显|无异常")
+_POSITIVE_LN = re.compile(r"(?<!未)(?:可见|探及|见)")
 # 可见一低回声结节: the original rule makes <ECHO> only directly after the verb (见低回声), so the echo is kept as text
 _ECHO_AFTER_QUANTITY = (r"((?:可探及|探及|可见|另见|内见|见)(?:一个|一枚|一|单发|多发|多个|数个|多枚|数枚|两个|两枚|几个|若干|散在))"
                         r"({echo})(?=结节|光团|团块|肿块)")
@@ -130,6 +133,19 @@ def _auto_curation(v4_path: Path, cfg: dict[str, Any]) -> dict[str, list[dict[st
                 reasons.append("lesion statement in gland sentence")
             if reasons:
                 out.setdefault(t, []).append({"template_text": text, "count": e.get("count"), "reasons": reasons})
+    # The generator takes a lymph-node sentence from the bank only when no abnormal node is found (it writes a fixed
+    # sentence otherwise) and picks the one closest to its own wording (双侧颈动脉周围未见异常肿大淋巴结), not the corpus'
+    # usual one. Keep the corpus' most frequent negative sentence only, so that this one is written.
+    if cfg.get("typical_lymph_node", True):
+        excluded = {x["template_text"] for x in out.get("seen_ln", [])}
+        entries = [e for e in (types.get("seen_ln") or {}).get("entries", []) if e.get("template_text") not in excluded]
+        negative = [e for e in entries if _NEGATIVE_LN.search(e["template_text"]) and not _POSITIVE_LN.search(e["template_text"])]
+        if negative:
+            keep = max(negative, key=lambda e: int(e.get("count") or 0))["template_text"]
+            out.setdefault("seen_ln", []).extend(
+                {"template_text": e["template_text"], "count": e.get("count"),
+                 "reasons": ["not the corpus' most frequent negative lymph-node sentence"]}
+                for e in entries if e["template_text"] != keep)
     return out
 
 

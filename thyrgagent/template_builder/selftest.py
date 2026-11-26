@@ -27,6 +27,7 @@ S2T = str.maketrans({"状": "狀", "叶": "葉", "约": "約", "峡": "峽", "�
 # Corpus styles: the wording of the facts the generator fills from tool outputs, sizes, headings and sentence forms
 BASE = {"margin": ("清", "欠清"), "shape": ("规则", "欠规则"), "flow": ("其内可见血流信号", "其内未见血流信号"),
         "cdfi": "CDFI：", "lead": "甲状腺", "lobes": ("左叶", "右叶"), "verb": "见一", "multi": "见两个", "mixed": False,
+        "ln": ("双侧颈部未见明显异常肿大淋巴结。",),
         "size": "{w}×{h}mm", "size3": "{a}×{b}×{c}mm",
         "tirads": "TI-RADS {n}类", "gland_normal": None, "headings": None, "impression": True,
         "gland": ("甲状腺实质回声均匀，CDFI：腺体内未见明显异常血流信号。", "甲状腺实质回声增粗，分布不均匀，CDFI：腺体内血流信号未见明显增多。")}
@@ -45,6 +46,8 @@ STYLES = {
     "lobe_variants": {"lead": "", "lobes": ("左侧甲状腺", "右侧甲状腺")},
     "count_variants": {"multi": "可见多枚"},
     "mixed_composition": {"mixed": True},
+    # the corpus usually writes 未见明显肿大; 未见异常肿大 is rarer but closer to the generator's own wording
+    "lymph_node_variants": {"ln": ("双侧颈部未见明显肿大淋巴结。",) * 4 + ("双侧颈部未见异常肿大淋巴结。",)},
 }
 
 
@@ -59,7 +62,7 @@ def report(rng: random.Random, i: int, style: dict[str, Any]) -> dict[str, str]:
     findings = (f"甲状腺左叶大小约{s['size3'].format(a=a, b=b, c=c, ac=a / 10, bc=b / 10, cc=c / 10)}，"
                 f"右叶大小约{s['size3'].format(a=b + 30, b=c, c=b, ac=(b + 30) / 10, bc=c / 10, cc=b / 10)}，峡部厚约{rng.randint(2, 5)}mm。")
     if i % 6 == 5:  # no nodule
-        findings += (s["gland_normal"] or s["gland"][i % 2]) + "双侧颈部未见明显异常肿大淋巴结。"
+        findings += (s["gland_normal"] or s["gland"][i % 2]) + s["ln"][i % len(s["ln"])]
         impression = "甲状腺未见明显异常。"
     else:
         tail = (f"边界{s['margin'][0 if clear else 1]}，形态{s['shape'][0 if clear else 1]}，"
@@ -71,7 +74,7 @@ def report(rng: random.Random, i: int, style: dict[str, Any]) -> dict[str, str]:
             nodule = f"{s['lead']}{lobe}见一结节，呈囊实混合回声，大小约{size(w, h)}，{tail}"
         else:
             nodule = f"{s['lead']}{lobe}{s['verb']}{echo}结节，大小约{size(w, h)}，{tail}"
-        findings += s["gland"][i % 2] + nodule + "双侧颈部未见明显异常肿大淋巴结。"
+        findings += s["gland"][i % 2] + nodule + s["ln"][i % len(s["ln"])]
         impression = f"甲状腺{('左叶', '右叶')[i % 2]}结节，{s['tirads'].format(n=3 + i % 2)}。"
     record = {"report_id": f"r{i:03d}", "split": "train"}
     if s["headings"]:
@@ -130,6 +133,8 @@ CASES: dict[str, dict[str, Any]] = {
     "lobe_variants_with_replacement": {"style": "lobe_variants", "overrides": LOBE_VARIANTS, "expect": {"install": True}},
     "count_variants": {"style": "count_variants", "expect": {"install": True, "contains": ["可见多枚"]}},
     "mixed_composition": {"style": "mixed_composition", "expect": {"install": True, "lacks": ["囊实"]}},
+    "lymph_node_variants": {"style": "lymph_node_variants",
+                            "expect": {"install": True, "contains": ["双侧颈部未见明显肿大淋巴结"], "lacks": ["未见异常肿大"]}},
     "traditional": {"style": "traditional", "expect": {"install": False, "reason": "Traditional Chinese"}},
     "english": {"style": "english", "expect": {"install": False, "reason": "not in Chinese"}},
     "too_few_reports": {"style": "baseline", "n": 10, "expect": {"install": False, "reason": "at least 20 are needed"}},
