@@ -360,6 +360,10 @@ class _CorpusProfileAdapter:
         lexicon_path = root / "lexicon.json"
         self.lexicon = _read_json(lexicon_path) if lexicon_path.is_file() else {}
         apply_lexicon(self.module, self.lexicon)
+        if (self.meta.get("selection") or {}).get("count_aware"):  # set by template builder 0.4+; absent in older profiles
+            from thyrgagent.template_builder.selection import apply_count_aware_selection
+
+            apply_count_aware_selection(self.module)
         banks = root / "banks"
         self.template_bank = _read_json(banks / "template_bank_v5.json")
         types = self.template_bank.get("types") or {}

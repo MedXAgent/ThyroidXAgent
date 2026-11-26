@@ -1,13 +1,14 @@
 """Check a built profile by generating reports for synthetic tool results.
 
 The cases vary what the generator fills from tool outputs: nodules in the left lobe, the right lobe, both lobes or two
-in one lobe; margin; colour Doppler images of the nodule; composition and echogenicity; echogenic foci; TI-RADS level;
-lymph nodes; and a case without nodules. No patient data are used. Each report is checked for
+in one lobe (left or right); margin; colour Doppler images of the nodule; composition and echogenicity; echogenic foci;
+TI-RADS level; lymph nodes; and a case without nodules. No patient data are used. Each report is checked for
 - slots or masking tokens left, Traditional Chinese characters, Latin words that do not belong in a report;
 - empty findings, or an empty impression when the profile writes impressions;
 - a lobe with nodules but no nodule sentence, and nodule or impression sentences naming a lobe without nodules;
 - a gland sentence stating that there is no lesion (未见明确占位性病变) where the tool found nodules;
-- margin, shape, vascularity, echogenicity, TI-RADS or lymph-node wording that differs from the tool result;
+- margin, shape, vascularity, echogenicity, composition, nodule count, TI-RADS or lymph-node wording that differs
+  from the tool result;
 - a slot value followed by its own last character (边界清晰晰).
 Each problem names the template that produced the sentence; nodule templates can be excluded with
 ``nodule_bank.exclude_texts`` and the profile rebuilt. Every build runs this check and saves it as build/validation.json.
@@ -22,12 +23,14 @@ from pathlib import Path
 from typing import Any
 
 from .lexicon import CDFI_NEG, CDFI_POS, SLOT_GROUPS, render
-from .quality import CJK, LATIN_WORD, REPORT_LATIN, SLOT, TRADITIONAL_ONLY
+from .quality import CJK, LATIN_WORD, LOBE, REPORT_LATIN, SLOT, TRADITIONAL_ONLY
+from .selection import stated_count
 
 MASK = re.compile(r"_[A-Za-z0-9]+_")
-LOBE = re.compile(r"左侧叶|右侧叶|左叶|右叶|峡部")
-LOBE_REGION = {"左叶": "left", "左侧叶": "left", "右叶": "right", "右侧叶": "right", "峡部": "mid"}
 ECHO = re.compile(r"极低回声|低回声|无回声|等回声|高回声")
+# composition words -> the classes of the TI-RADS feature classifier (longest first: 囊实性 is mixed, not 实性)
+COMPOSITION = re.compile(r"囊实性|囊实|混合性|混合|混杂|以实性为主|以囊性为主|实质性|实性|囊性|液性")
+COMPOSITION_CLASS = {"实质性": "实性", "实性": "实性", "囊性": "囊性", "液性": "囊性"}  # the others: 混合性
 CDFI_CLAUSE = re.compile(r"CDFI[：:]?([^。；]*)")
 NEGATIVE_FLOW = re.compile(r"未见|未探及|未显示|未及|无明显|无血流")
 POSITIVE_FLOW = re.compile(r"见|探及|丰富|增多")
@@ -39,7 +42,7 @@ MARGINS = ("边界光滑", "边界模糊")
 TISSUES = (("实性", "低回声"), ("囊性", "无回声"), ("混合性", "等回声"))
 FOCI = ("无", "点状强回声", "粗大钙化")
 LAYOUTS = {"left lobe": ["left"], "right lobe": ["right"], "both lobes": ["left", "right"],
-           "two in the left lobe": ["left", "left"]}
+           "two in the left lobe": ["left", "left"], "two in the right lobe": ["right", "right"]}
 # gland descriptions of the gland-caption tool: homogeneous and heterogeneous parenchyma
 CAPTIONS = ("甲状腺实质回声均匀，CDFI：腺体内未见明显异常血流信号。", "甲状腺实质回声增粗，分布不均匀，CDFI：腺体内血流信号未见明显增多。")
 HETEROGENEOUS = re.compile(r"不均匀|欠均匀|粗糙|增粗")
@@ -59,6 +62,8 @@ CHECKS = {
     "shape_differs": "shape wording differs from the tool result",
     "vascularity_differs": "vascularity wording differs from the tool result",
     "echogenicity_differs": "echogenicity wording differs from the tool result",
+    "composition_differs": "composition wording (实性 / 囊性 / 囊实混合) differs from the tool result",
+    "nodule_count_differs": "the sentence states another number of nodules than the tool found in the lobe (e.g. 可见一… for two)",
     "tirads_differs": "TI-RADS category differs from the tool result",
     "lymph_node_differs": "lymph-node sentence differs from the tool result",
     "doubled_character": "a character is doubled after a slot value (e.g. 边界清晰晰)",
@@ -149,6 +154,11 @@ def _sections(report: str) -> tuple[str, str]:
     return findings.replace("超声所见：", "").strip(), impression.strip()
 
 
+def _lobes(text: str) -> set[str]:
+    """Lobes named in a text: left, right or mid (isthmus)."""
+    return {"left" if "左" in w else "right" if "右" in w else "mid" for w in LOBE.findall(text or "")}
+
+
 def run(adapter: Any, profile_dir: str | Path | None = None) -> dict[str, Any]:
     """Generate and check the reports of all cases with a loaded corpus-profile adapter."""
     lexicon = adapter.lexicon or {}
@@ -203,7 +213,7 @@ def run(adapter: Any, profile_dir: str | Path | None = None) -> dict[str, Any]:
             scope = {"left", "right"} if mode == "bilateral" else {mode}
             covered |= scope
             nodules = [n for n in case["nodules"] if n["region"] in scope]
-            named = {LOBE_REGION[w] for w in LOBE.findall(sentence)}
+            named = _lobes(sentence)
             if named - scope:
                 flag("lobe_without_nodule", sentence, tpl)
             if not nodules:
@@ -231,6 +241,12 @@ def run(adapter: Any, profile_dir: str | Path | None = None) -> dict[str, Any]:
                     flag("vascularity_differs", sentence, tpl)
             if set(ECHO.findall(sentence)) - {rep["echo"]}:
                 flag("echogenicity_differs", sentence, tpl)
+            found = {COMPOSITION_CLASS.get(w, "混合性") for w in COMPOSITION.findall(sentence)}
+            if found and rep["composition"] not in found:
+                flag("composition_differs", sentence, tpl)
+            stated = stated_count(sentence)
+            if stated is not None and (stated != len(nodules) if isinstance(stated, int) else len(nodules) < 2):
+                flag("nodule_count_differs", sentence, tpl)
             for value in (pick.get("slots") or {}).values():
                 if isinstance(value, str) and value and CJK.match(value[-1]) and value + value[-1] in sentence:
                     flag("doubled_character", sentence, tpl)
@@ -250,7 +266,7 @@ def run(adapter: Any, profile_dir: str | Path | None = None) -> dict[str, Any]:
                     if m and (set(regions_of(m.group("regs"))) if m.group("regs") else {"left", "right", "mid"}) & regions:
                         flag("lesion_denied", part, unit.get("template") or None)
         if impression:
-            if {LOBE_REGION[w] for w in LOBE.findall(impression)} - regions:
+            if _lobes(impression) - regions:
                 flag("lobe_without_nodule", impression, debug.get("imp_tpl") or None)
             if {int(x) for x in TIRADS.findall(impression)} - levels:
                 flag("tirads_differs", impression, debug.get("imp_tpl") or None)

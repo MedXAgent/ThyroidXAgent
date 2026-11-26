@@ -42,8 +42,12 @@ For corpora other than SMU-HMC it adds (all off in `configs/smu_hmc.json`, which
   with masks or numbers, review cues (postoperative, bedside ...), nodule descriptions, or a statement on whether there
   is a lesion (未见明确占位性病变; the generator chooses the gland sentence without the nodules) are excluded;
 - slots for nodule facts the generator fills from tool outputs: location, margin, shape, vascularity and echogenicity
-  (also after a quantity word: 可见一低回声结节); nodule templates that still write such a fact as text are excluded,
-  because the same fact would be written for every case;
+  (also after a quantity word: 可见一低回声结节); nodule templates that still write such a fact as text (including a
+  lobe besides the location slot, 左叶大者…, and a mixed composition, 囊实混合回声) are excluded, because the same fact
+  would be written for every case;
+- a count-aware choice of nodule templates: a lobe with several nodules gets a template that states several nodules
+  or lists the size of each, when the bank has one (the default generator matches counts only for SMU-HMC wording);
+  the build warns when the bank has none;
 - a corpus vocabulary for wording next to 边界 / 形态 that the slot lists do not contain (边界光整, 形态呈椭圆形): an
   LLM labels phrases found in the corpus with a closed set of values (边界 清 / 欠清, 形态 规则 / 欠规则);
 - a lexicon, so that slots are filled with the corpus' own wording (边界光整 rather than 边界清);
@@ -134,13 +138,15 @@ The profile is installed in `THYRG_USER_REPORT_PROFILE_DIR` (default `<THYRG_DAT
 
 The build result shows `validation` (verdict and problem counts); the details are in `build/validation.json` (rerun
 with `validate --profile hospital_a`). The cases are synthetic tool results: nodules in the left lobe, the right lobe,
-both lobes or two in one lobe, both margin classes, with and without Doppler images, cystic / solid / mixed nodules,
-echogenic foci, TI-RADS 3-5, homogeneous and heterogeneous gland descriptions, a lymph-node case and a case without
-nodules. Show the user `wording`, a few `reports`, and every check with its examples (`case`, `text`, `template`):
+both lobes or two in one lobe (left or right), both margin classes, with and without Doppler images, cystic / solid /
+mixed nodules, echogenic foci, TI-RADS 3-5, homogeneous and heterogeneous gland descriptions, a lymph-node case and a
+case without nodules. Show the user `wording`, a few `reports`, and every check with its examples (`case`, `text`,
+`template`):
 
 | check | meaning and what to do |
 |---|---|
-| `margin_differs`, `shape_differs`, `vascularity_differs`, `echogenicity_differs`, `lobe_without_nodule`, `doubled_character` | A nodule template writes a fact as text, or a vocabulary assignment is wrong: correct the vocabulary, or exclude the template. |
+| `margin_differs`, `shape_differs`, `vascularity_differs`, `echogenicity_differs`, `composition_differs`, `lobe_without_nodule`, `doubled_character` | A nodule template writes a fact as text, or a vocabulary assignment is wrong: correct the vocabulary, or exclude the template. If the wording is a lobe, count or composition variant the rules do not know, report it to the user (the word lists are at the top of `quality.py`). |
+| `nodule_count_differs` | A lobe with several nodules is written with a single-nodule template (可见一…). Usually the bank has no clean template for several nodules (see the build warning): note it; more training reports may help. |
 | `slot_left`, `mask_left` | A template keeps a slot or masking token the generator cannot fill: exclude the template. |
 | `lesion_denied`, `parenchyma_differs` | The gland sentence, which the generator chooses from the gland description alone, contradicts the tool result: exclude that gland template if the corpus has better ones (check with `validate` after the rebuild); otherwise note it. |
 | `tirads_differs` | An impression clause keeps a fixed TI-RADS category; impression clauses cannot be excluded by text, so note it. |

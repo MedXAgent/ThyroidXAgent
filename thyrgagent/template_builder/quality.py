@@ -17,7 +17,7 @@ CJK = re.compile(r"[一-鿿]")
 LATIN_WORD = re.compile(r"[A-Za-z]{2,}")
 # Latin words that occur in Chinese ultrasound reports
 REPORT_LATIN = {"CDFI", "TI", "RADS", "TIRADS", "ACR", "TR", "MM", "CM", "PSV", "EDV", "RI", "PI", "CDI", "DFI",
-                "ADLER", "ML", "KPA", "SWE", "CEUS", "ROI", "BI", "MHZ"}
+                "ADLER", "ML", "KPA", "SWE", "CEUS", "ROI", "BI", "MHZ", "FNA", "FNAB", "CA", "PW"}
 # Characters used only in Traditional Chinese (their simplified forms differ); common in ultrasound reports
 TRADITIONAL_ONLY = set("狀葉聲見結節邊規則雙側頸腫團體內號顯異實質勻約峽類級點無處鈣個與區測徑診斷檢臨壓較圓橢條環緣細"
                        "擴張數現發範圍間為說長寬層樣構稱進強彌鄰動脈靜術後殘餘損傷縮變議隨訪複")
@@ -49,16 +49,31 @@ def language_error(profile: dict[str, Any]) -> str | None:
     return None
 
 
+# Words for facts the generator fills from tool outputs. Shared by the template rules below, validate.py and the
+# count-aware template choice (selection.py); add a corpus' own variants here when validate shows wording they miss.
+LOBE = re.compile(r"左侧?叶|右侧?叶|峡部|[左右]侧甲状腺|甲状腺[左右]侧|[左右]侧腺体")
+MIXED_COMPOSITION = re.compile(r"囊实|混合性?回声|混杂回声|以实性为主|以囊性为主")
+# nodule counts; a count of echogenic foci (内见一点状强回声, 多个强回声光点) is not a nodule count
+_NOT_FOCI = r"(?!点状|强回声|钙化|粗大|光点|光斑)"
+GENERIC_PLURAL = re.compile(r"(?:多个|多发|数个|多枚|数枚|多处|若干|散在|几个)" + _NOT_FOCI)
+NUMERAL_COUNT = re.compile(r"([两二三四五])[个枚处]" + _NOT_FOCI)
+SINGULAR = re.compile(r"(?:(?:可探及|探及|可见|另见|见)(?:一个|一枚|一)(?![侧过般])|单发|单个)" + _NOT_FOCI)
+
 # Nodule templates must leave the facts that the generator fills from tool outputs to slots. A template that writes
 # them as text states the same lobe, margin, shape or vascularity for every case it is used for.
 _NODULE_RULES: list[tuple[str, Any]] = [
-    ("lobe written without a location slot", lambda t, r: "<LOC>" not in t and re.search(r"左侧叶|右侧叶|左叶|右叶|峡部", r)),
+    ("lobe written without a location slot", lambda t, r: "<LOC>" not in t and LOBE.search(r)),
+    # e.g. 甲状腺<LOC>可见多个结节，左叶大者… (the location slot came from 双侧叶); two-lobe templates keep their lobe names
+    ("lobe named besides the location slot",
+     lambda t, r: "<LOC>" in t and LOBE.search(r) and not re.search(r"<SIZES_[LR]>", t)),
     ("neck or lymph-node description", lambda t, r: re.search(r"颈部|淋巴", r)),
     ("margin written instead of a slot", lambda t, r: re.search(r"边界(?!§|处)", r)),
     ("shape written instead of a slot", lambda t, r: re.search(r"形态(?!§)", r)),
     ("vascularity written instead of a slot", lambda t, r: re.search(r"CDFI(?![：:]?§)", r)),
     ("echogenicity written instead of a slot",
      lambda t, r: re.search(r"(?:混合性回声|混合回声|低回声|无回声|等回声|高回声)(?:结节|光团|团块|肿块)", r)),
+    # the generator keeps 囊性 / 实性 templates away from nodules of the other kind, but not mixed ones
+    ("mixed composition written instead of a slot", lambda t, r: MIXED_COMPOSITION.search(r)),
     ("slot splits a word", lambda t, r: re.search(r"<(?:MARGIN|FORM)>[一-鿿]", t)),
 ]
 
@@ -171,7 +186,7 @@ def unknown_wording(delex_path: Path, margin_known: Iterable[str], form_known: I
                     ex = examples["shape"].setdefault(m.group(1), [])
                     if len(ex) < 2 and part[:80] not in ex:
                         ex.append(part[:80])
-        m = re.match(r"(左叶|右叶|左侧叶|右侧叶|峡部)[^，。；]{0,6}?(可见|见|探及)", s)
+        m = re.match(r"(左侧?叶|右侧?叶|峡部|[左右]侧甲状腺)[^，。；]{0,6}?(可见|见|探及)", s)
         if m:
             lobe_first[m.group(0)] += 1
     keep_m, keep_f = dict(margin.most_common(15)), dict(form.most_common(15))

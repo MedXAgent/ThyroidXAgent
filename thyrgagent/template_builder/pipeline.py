@@ -26,6 +26,7 @@ from typing import Any, Callable
 from . import BUILDER_VERSION, quality, vocab
 from .config import userdict_path
 from .corpus import compose_text, load_corpus, near_duplicates, normalise_headings, normalise_text
+from .selection import for_several
 
 BANK_FILES = ("template_bank_v5.json", "nodule_template_bank_v6.json", "impression_template_bank.json", "impression_clause_bank.json")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,39}$")
@@ -96,7 +97,8 @@ _UNFILLABLE = re.compile(r"<LOC2>|<CAPSULE>|<NUM>|<SIZE3>")
 # 未见明确占位性病变 would also be written next to the nodule sentences of a case with nodules
 _LESION_IN_GLAND = re.compile(r"光团|占位|结节|局灶性?病变|异常回声|液性暗区")
 # 可见一低回声结节: the original rule makes <ECHO> only directly after the verb (见低回声), so the echo is kept as text
-_ECHO_AFTER_QUANTITY = r"((?:可探及|探及|可见|另见|内见|见)(?:一个|一枚|一|单发|多发|多个|数个|两个|散在))({echo})(?=结节|光团|团块|肿块)"
+_ECHO_AFTER_QUANTITY = (r"((?:可探及|探及|可见|另见|内见|见)(?:一个|一枚|一|单发|多发|多个|数个|多枚|数枚|两个|两枚|几个|若干|散在))"
+                        r"({echo})(?=结节|光团|团块|肿块)")
 
 
 def _auto_curation(v4_path: Path, cfg: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -485,6 +487,10 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
     warnings = [f"no {t} templates" for t in ("seen_gland", "seen_ln", "seen_nodule") if not counts.get(t)]
     if sections.get("impression") and not counts.get("impression_clauses"):
         warnings.append("no impression clauses although the corpus has impressions")
+    nodule_texts = [e.get("template_text", "") for e in banks["nodule_template_bank_v6.json"]["types"]["seen_nodule"]["entries"]]
+    if nodule_texts and not any(for_several(t) for t in nodule_texts):
+        warnings.append("no nodule template for several nodules in one lobe: such a lobe is written with a single-nodule "
+                        "template (the largest nodule only)")
     stats["warnings"] = warnings
 
     if dry_run:
@@ -506,6 +512,8 @@ def _build(corpus_path, name, out_root, config, work, label, description, center
         "description": description or f"Built from an imported report corpus ({len(selected)} reports) with an SMU-HMC-like procedure.",
         "center_scope": center_scope or "Imported corpus", "output_style": "Findings plus impression" if sections.get("impression") else "Findings only",
         "sections": sections, "format": {"headings": bool(sections.get("impression"))},
+        # count-aware choice of nodule templates (selection.py); read by the corpus-profile adapter
+        "selection": {"count_aware": bool((config.get("selection") or {}).get("count_aware"))},
         "builder_version": BUILDER_VERSION, "created_at": _now(),
         "corpus": {"reports": len(records), "used": len(used), "near_duplicates_excluded": len(dups), "selected": len(selected)},
     }

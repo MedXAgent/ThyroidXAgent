@@ -77,6 +77,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # times); "given": a reviewed patch in "patch" ({"margin": {"光整": "清"}, "shape": {...}}, e.g. from `suggest`);
     # "none": off.
     "vocabulary": {"mode": "auto", "min_count": 2},
+    # count-aware choice of nodule templates at generation (selection.py): a lobe with several nodules gets a template
+    # that states several nodules when the bank has one (written to profile.json; off in configs/smu_hmc.json)
+    "selection": {"count_aware": True},
     "sections": "auto",                    # or {"impression": bool}
 }
 
