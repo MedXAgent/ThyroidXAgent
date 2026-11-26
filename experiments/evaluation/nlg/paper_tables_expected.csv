@@ -1,0 +1,247 @@
+table,dataset,row,metric,value,half_width,source
+S14,SMU-HMC,GPT-4o,BLEU_1,0.3500,0.0098,Supplementary Table S14
+S14,SMU-HMC,GPT-4o,BLEU_2,0.2535,0.0076,Supplementary Table S14
+S14,SMU-HMC,GPT-4o,BLEU_3,0.1842,0.0061,Supplementary Table S14
+S14,SMU-HMC,GPT-4o,BLEU_4,0.1330,0.0052,Supplementary Table S14
+S14,SMU-HMC,GPT-4o,METEOR,0.3247,0.0046,Supplementary Table S14
+S14,SMU-HMC,GPT-4o,ROUGE_L,0.3577,0.0078,Supplementary Table S14
+S14,SMU-HMC,GPT-5,BLEU_1,0.3836,0.0095,Supplementary Table S14
+S14,SMU-HMC,GPT-5,BLEU_2,0.2749,0.0076,Supplementary Table S14
+S14,SMU-HMC,GPT-5,BLEU_3,0.1965,0.0062,Supplementary Table S14
+S14,SMU-HMC,GPT-5,BLEU_4,0.1374,0.0052,Supplementary Table S14
+S14,SMU-HMC,GPT-5,METEOR,0.3254,0.0037,Supplementary Table S14
+S14,SMU-HMC,GPT-5,ROUGE_L,0.3732,0.0069,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,BLEU_1,0.3702,0.0096,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,BLEU_2,0.2660,0.0080,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,BLEU_3,0.1907,0.0070,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,BLEU_4,0.1373,0.0061,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,METEOR,0.3308,0.0038,Supplementary Table S14
+S14,SMU-HMC,Gemini 2.5 Pro,ROUGE_L,0.3584,0.0071,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,BLEU_1,0.3970,0.0117,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,BLEU_2,0.3103,0.0099,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,BLEU_3,0.2456,0.0084,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,BLEU_4,0.1941,0.0072,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,METEOR,0.3575,0.0039,Supplementary Table S14
+S14,SMU-HMC,Qwen3.5 Plus,ROUGE_L,0.4216,0.0082,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,BLEU_1,0.3326,0.0092,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,BLEU_2,0.2543,0.0075,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,BLEU_3,0.1968,0.0062,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,BLEU_4,0.1528,0.0052,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,METEOR,0.3417,0.0035,Supplementary Table S14
+S14,SMU-HMC,Claude Sonnet 4.6,ROUGE_L,0.3782,0.0073,Supplementary Table S14
+S14,SMU-HMC,MedGemma,BLEU_1,0.0525,0.0019,Supplementary Table S14
+S14,SMU-HMC,MedGemma,BLEU_2,0.0390,0.0016,Supplementary Table S14
+S14,SMU-HMC,MedGemma,BLEU_3,0.0300,0.0013,Supplementary Table S14
+S14,SMU-HMC,MedGemma,BLEU_4,0.0235,0.0011,Supplementary Table S14
+S14,SMU-HMC,MedGemma,METEOR,0.1871,0.0046,Supplementary Table S14
+S14,SMU-HMC,MedGemma,ROUGE_L,0.0841,0.0077,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,BLEU_1,0.2091,0.0092,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,BLEU_2,0.0830,0.0088,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,BLEU_3,0.0425,0.0066,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,BLEU_4,0.0250,0.0046,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,METEOR,0.1547,0.0054,Supplementary Table S14
+S14,SMU-HMC,LLaVA-Med,ROUGE_L,0.1353,0.0085,Supplementary Table S14
+S14,SMU-HMC,KMVE,BLEU_1,0.1321,0.0148,Supplementary Table S14
+S14,SMU-HMC,KMVE,BLEU_2,0.0830,0.0092,Supplementary Table S14
+S14,SMU-HMC,KMVE,BLEU_3,0.0507,0.0055,Supplementary Table S14
+S14,SMU-HMC,KMVE,BLEU_4,0.0294,0.0032,Supplementary Table S14
+S14,SMU-HMC,KMVE,METEOR,0.1546,0.0058,Supplementary Table S14
+S14,SMU-HMC,KMVE,ROUGE_L,0.1558,0.0040,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,BLEU_1,0.5924,0.0150,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,BLEU_2,0.4806,0.0142,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,BLEU_3,0.4006,0.0136,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,BLEU_4,0.3381,0.0133,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,METEOR,0.3627,0.0079,Supplementary Table S14
+S14,SMU-HMC,ThyroidXAgent,ROUGE_L,0.5422,0.0122,Supplementary Table S14
+S14,KMVE,GPT-4o,BLEU_1,0.4467,0.0126,Supplementary Table S14
+S14,KMVE,GPT-4o,BLEU_2,0.3423,0.0110,Supplementary Table S14
+S14,KMVE,GPT-4o,BLEU_3,0.2683,0.0096,Supplementary Table S14
+S14,KMVE,GPT-4o,BLEU_4,0.2136,0.0085,Supplementary Table S14
+S14,KMVE,GPT-4o,METEOR,0.2799,0.0105,Supplementary Table S14
+S14,KMVE,GPT-4o,ROUGE_L,0.3850,0.0148,Supplementary Table S14
+S14,KMVE,GPT-5,BLEU_1,0.4149,0.0071,Supplementary Table S14
+S14,KMVE,GPT-5,BLEU_2,0.2992,0.0060,Supplementary Table S14
+S14,KMVE,GPT-5,BLEU_3,0.2190,0.0053,Supplementary Table S14
+S14,KMVE,GPT-5,BLEU_4,0.1668,0.0048,Supplementary Table S14
+S14,KMVE,GPT-5,METEOR,0.3042,0.0064,Supplementary Table S14
+S14,KMVE,GPT-5,ROUGE_L,0.4128,0.0090,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,BLEU_1,0.5065,0.0156,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,BLEU_2,0.3851,0.0130,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,BLEU_3,0.2981,0.0113,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,BLEU_4,0.2394,0.0101,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,METEOR,0.2863,0.0072,Supplementary Table S14
+S14,KMVE,Gemini 2.5 Pro,ROUGE_L,0.4742,0.0111,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,BLEU_1,0.5425,0.0155,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,BLEU_2,0.4243,0.0137,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,BLEU_3,0.3415,0.0122,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,BLEU_4,0.2783,0.0112,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,METEOR,0.2952,0.0073,Supplementary Table S14
+S14,KMVE,Qwen3.5 Plus,ROUGE_L,0.5066,0.0117,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,BLEU_1,0.4331,0.0131,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,BLEU_2,0.3380,0.0112,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,BLEU_3,0.2638,0.0097,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,BLEU_4,0.2089,0.0086,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,METEOR,0.3284,0.0063,Supplementary Table S14
+S14,KMVE,Claude Sonnet 4.6,ROUGE_L,0.4639,0.0114,Supplementary Table S14
+S14,KMVE,MedGemma,BLEU_1,0.0374,0.0021,Supplementary Table S14
+S14,KMVE,MedGemma,BLEU_2,0.0299,0.0018,Supplementary Table S14
+S14,KMVE,MedGemma,BLEU_3,0.0252,0.0016,Supplementary Table S14
+S14,KMVE,MedGemma,BLEU_4,0.0219,0.0014,Supplementary Table S14
+S14,KMVE,MedGemma,METEOR,0.1075,0.0046,Supplementary Table S14
+S14,KMVE,MedGemma,ROUGE_L,0.1862,0.0206,Supplementary Table S14
+S14,KMVE,LLaVA-Med,BLEU_1,0.2842,0.0162,Supplementary Table S14
+S14,KMVE,LLaVA-Med,BLEU_2,0.2135,0.0129,Supplementary Table S14
+S14,KMVE,LLaVA-Med,BLEU_3,0.1595,0.0101,Supplementary Table S14
+S14,KMVE,LLaVA-Med,BLEU_4,0.1244,0.0083,Supplementary Table S14
+S14,KMVE,LLaVA-Med,METEOR,0.2138,0.0073,Supplementary Table S14
+S14,KMVE,LLaVA-Med,ROUGE_L,0.3939,0.0125,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,BLEU_1,0.5675,0.0216,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,BLEU_2,0.5124,0.0205,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,BLEU_3,0.4619,0.0194,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,BLEU_4,0.4183,0.0186,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,METEOR,0.3505,0.0100,Supplementary Table S14
+S14,KMVE,ThyroidXAgent,ROUGE_L,0.6573,0.0145,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,BLEU_1,0.4098,0.0340,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,BLEU_2,0.2965,0.0258,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,BLEU_3,0.2173,0.0196,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,BLEU_4,0.1623,0.0150,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,METEOR,0.2494,0.0153,Supplementary Table S14
+S14,ZJH-TS,GPT-4o,ROUGE_L,0.3679,0.0219,Supplementary Table S14
+S14,ZJH-TS,GPT-5,BLEU_1,0.4987,0.0181,Supplementary Table S14
+S14,ZJH-TS,GPT-5,BLEU_2,0.3687,0.0143,Supplementary Table S14
+S14,ZJH-TS,GPT-5,BLEU_3,0.2683,0.0116,Supplementary Table S14
+S14,ZJH-TS,GPT-5,BLEU_4,0.1909,0.0099,Supplementary Table S14
+S14,ZJH-TS,GPT-5,METEOR,0.3287,0.0070,Supplementary Table S14
+S14,ZJH-TS,GPT-5,ROUGE_L,0.4790,0.0097,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,BLEU_1,0.1821,0.0108,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,BLEU_2,0.1240,0.0076,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,BLEU_3,0.0850,0.0056,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,BLEU_4,0.0584,0.0042,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,METEOR,0.2777,0.0050,Supplementary Table S14
+S14,ZJH-TS,Gemini 2.5 Pro,ROUGE_L,0.2536,0.0088,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,BLEU_1,0.5379,0.0225,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,BLEU_2,0.4297,0.0197,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,BLEU_3,0.3464,0.0171,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,BLEU_4,0.2800,0.0151,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,METEOR,0.3456,0.0086,Supplementary Table S14
+S14,ZJH-TS,Qwen3.5 Plus,ROUGE_L,0.5314,0.0127,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,BLEU_1,0.4645,0.0205,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,BLEU_2,0.3661,0.0171,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,BLEU_3,0.2912,0.0145,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,BLEU_4,0.2330,0.0126,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,METEOR,0.3438,0.0079,Supplementary Table S14
+S14,ZJH-TS,Claude Sonnet 4.6,ROUGE_L,0.4864,0.0130,Supplementary Table S14
+S14,ZJH-TS,MedGemma,BLEU_1,0.0795,0.0061,Supplementary Table S14
+S14,ZJH-TS,MedGemma,BLEU_2,0.0614,0.0050,Supplementary Table S14
+S14,ZJH-TS,MedGemma,BLEU_3,0.0480,0.0042,Supplementary Table S14
+S14,ZJH-TS,MedGemma,BLEU_4,0.0379,0.0036,Supplementary Table S14
+S14,ZJH-TS,MedGemma,METEOR,0.2191,0.0084,Supplementary Table S14
+S14,ZJH-TS,MedGemma,ROUGE_L,0.1592,0.0210,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,BLEU_1,0.2397,0.0222,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,BLEU_2,0.1372,0.0156,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,BLEU_3,0.0927,0.0111,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,BLEU_4,0.0635,0.0081,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,METEOR,0.1617,0.0106,Supplementary Table S14
+S14,ZJH-TS,LLaVA-Med,ROUGE_L,0.2479,0.0200,Supplementary Table S14
+S14,ZJH-TS,KMVE,BLEU_1,0.1525,0.0188,Supplementary Table S14
+S14,ZJH-TS,KMVE,BLEU_2,0.0956,0.0116,Supplementary Table S14
+S14,ZJH-TS,KMVE,BLEU_3,0.0561,0.0068,Supplementary Table S14
+S14,ZJH-TS,KMVE,BLEU_4,0.0318,0.0039,Supplementary Table S14
+S14,ZJH-TS,KMVE,METEOR,0.1612,0.0071,Supplementary Table S14
+S14,ZJH-TS,KMVE,ROUGE_L,0.2244,0.0039,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,BLEU_1,0.5233,0.0291,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,BLEU_2,0.4296,0.0246,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,BLEU_3,0.3579,0.0214,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,BLEU_4,0.3018,0.0191,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,METEOR,0.3191,0.0126,Supplementary Table S14
+S14,ZJH-TS,ThyroidXAgent,ROUGE_L,0.5480,0.0158,Supplementary Table S14
+S16,SMU-HMC,Static pipeline,BLEU_1,0.4750,0.0156,Supplementary Table S16 (lexical metrics)
+S16,SMU-HMC,Static pipeline,BLEU_2,0.3926,0.0139,Supplementary Table S16 (lexical metrics)
+S16,SMU-HMC,Static pipeline,BLEU_3,0.3344,0.0129,Supplementary Table S16 (lexical metrics)
+S16,SMU-HMC,Static pipeline,BLEU_4,0.2901,0.0123,Supplementary Table S16 (lexical metrics)
+S16,SMU-HMC,Static pipeline,METEOR,0.3142,0.0068,Supplementary Table S16 (lexical metrics)
+S16,SMU-HMC,Static pipeline,ROUGE_L,0.4717,0.0115,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,BLEU_1,0.5739,0.0213,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,BLEU_2,0.5180,0.0202,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,BLEU_3,0.4669,0.0190,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,BLEU_4,0.4227,0.0183,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,METEOR,0.3532,0.0098,Supplementary Table S16 (lexical metrics)
+S16,KMVE,Static pipeline,ROUGE_L,0.6598,0.0145,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,BLEU_1,0.4317,0.0255,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,BLEU_2,0.3605,0.0214,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,BLEU_3,0.3053,0.0189,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,BLEU_4,0.2594,0.0169,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,METEOR,0.2847,0.0100,Supplementary Table S16 (lexical metrics)
+S16,ZJH-TS,Static pipeline,ROUGE_L,0.4997,0.0141,Supplementary Table S16 (lexical metrics)
+S17,SMU-HMC,Segmentation only,BLEU_1,0.0897,0.0106,Supplementary Table S17
+S17,SMU-HMC,Segmentation only,BLEU_2,0.0692,0.0084,Supplementary Table S17
+S17,SMU-HMC,Segmentation only,BLEU_3,0.0562,0.0069,Supplementary Table S17
+S17,SMU-HMC,Segmentation only,BLEU_4,0.0459,0.0057,Supplementary Table S17
+S17,SMU-HMC,Segmentation only,METEOR,0.1521,0.0050,Supplementary Table S17
+S17,SMU-HMC,Segmentation only,ROUGE_L,0.2603,0.0092,Supplementary Table S17
+S17,SMU-HMC,- Classification,BLEU_1,0.1877,0.0219,Supplementary Table S17
+S17,SMU-HMC,- Classification,BLEU_2,0.1431,0.0168,Supplementary Table S17
+S17,SMU-HMC,- Classification,BLEU_3,0.1148,0.0134,Supplementary Table S17
+S17,SMU-HMC,- Classification,BLEU_4,0.0929,0.0109,Supplementary Table S17
+S17,SMU-HMC,- Classification,METEOR,0.1849,0.0078,Supplementary Table S17
+S17,SMU-HMC,- Classification,ROUGE_L,0.2870,0.0106,Supplementary Table S17
+S17,SMU-HMC,- Captioning,BLEU_1,0.4503,0.0187,Supplementary Table S17
+S17,SMU-HMC,- Captioning,BLEU_2,0.3724,0.0164,Supplementary Table S17
+S17,SMU-HMC,- Captioning,BLEU_3,0.3179,0.0150,Supplementary Table S17
+S17,SMU-HMC,- Captioning,BLEU_4,0.2764,0.0139,Supplementary Table S17
+S17,SMU-HMC,- Captioning,METEOR,0.3052,0.0077,Supplementary Table S17
+S17,SMU-HMC,- Captioning,ROUGE_L,0.4601,0.0127,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),BLEU_1,0.5924,0.0150,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),BLEU_2,0.4806,0.0142,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),BLEU_3,0.4006,0.0136,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),BLEU_4,0.3381,0.0133,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),METEOR,0.3627,0.0079,Supplementary Table S17
+S17,SMU-HMC,- Measurement (full),ROUGE_L,0.5422,0.0122,Supplementary Table S17
+S17,KMVE,Segmentation only,BLEU_1,0.5562,0.0222,Supplementary Table S17
+S17,KMVE,Segmentation only,BLEU_2,0.5126,0.0217,Supplementary Table S17
+S17,KMVE,Segmentation only,BLEU_3,0.4738,0.0212,Supplementary Table S17
+S17,KMVE,Segmentation only,BLEU_4,0.4407,0.0208,Supplementary Table S17
+S17,KMVE,Segmentation only,METEOR,0.3595,0.0106,Supplementary Table S17
+S17,KMVE,Segmentation only,ROUGE_L,0.6786,0.0158,Supplementary Table S17
+S17,KMVE,- Classification,BLEU_1,0.5698,0.0217,Supplementary Table S17
+S17,KMVE,- Classification,BLEU_2,0.5201,0.0211,Supplementary Table S17
+S17,KMVE,- Classification,BLEU_3,0.4757,0.0206,Supplementary Table S17
+S17,KMVE,- Classification,BLEU_4,0.4374,0.0202,Supplementary Table S17
+S17,KMVE,- Classification,METEOR,0.3606,0.0104,Supplementary Table S17
+S17,KMVE,- Classification,ROUGE_L,0.6733,0.0156,Supplementary Table S17
+S17,KMVE,- Captioning,BLEU_1,0.5675,0.0216,Supplementary Table S17
+S17,KMVE,- Captioning,BLEU_2,0.5124,0.0205,Supplementary Table S17
+S17,KMVE,- Captioning,BLEU_3,0.4619,0.0194,Supplementary Table S17
+S17,KMVE,- Captioning,BLEU_4,0.4183,0.0186,Supplementary Table S17
+S17,KMVE,- Captioning,METEOR,0.3505,0.0100,Supplementary Table S17
+S17,KMVE,- Captioning,ROUGE_L,0.6573,0.0145,Supplementary Table S17
+S17,KMVE,- Measurement (full),BLEU_1,0.5675,0.0216,Supplementary Table S17
+S17,KMVE,- Measurement (full),BLEU_2,0.5124,0.0205,Supplementary Table S17
+S17,KMVE,- Measurement (full),BLEU_3,0.4619,0.0194,Supplementary Table S17
+S17,KMVE,- Measurement (full),BLEU_4,0.4183,0.0186,Supplementary Table S17
+S17,KMVE,- Measurement (full),METEOR,0.3505,0.0100,Supplementary Table S17
+S17,KMVE,- Measurement (full),ROUGE_L,0.6573,0.0145,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,BLEU_1,0.0634,0.0130,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,BLEU_2,0.0531,0.0108,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,BLEU_3,0.0449,0.0092,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,BLEU_4,0.0379,0.0078,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,METEOR,0.1422,0.0072,Supplementary Table S17
+S17,ZJH-TS,Segmentation only,ROUGE_L,0.3348,0.0129,Supplementary Table S17
+S17,ZJH-TS,- Classification,BLEU_1,0.2315,0.0290,Supplementary Table S17
+S17,ZJH-TS,- Classification,BLEU_2,0.1909,0.0232,Supplementary Table S17
+S17,ZJH-TS,- Classification,BLEU_3,0.1595,0.0191,Supplementary Table S17
+S17,ZJH-TS,- Classification,BLEU_4,0.1322,0.0158,Supplementary Table S17
+S17,ZJH-TS,- Classification,METEOR,0.2027,0.0102,Supplementary Table S17
+S17,ZJH-TS,- Classification,ROUGE_L,0.4003,0.0142,Supplementary Table S17
+S17,ZJH-TS,- Captioning,BLEU_1,0.4103,0.0316,Supplementary Table S17
+S17,ZJH-TS,- Captioning,BLEU_2,0.3434,0.0267,Supplementary Table S17
+S17,ZJH-TS,- Captioning,BLEU_3,0.2916,0.0232,Supplementary Table S17
+S17,ZJH-TS,- Captioning,BLEU_4,0.2483,0.0202,Supplementary Table S17
+S17,ZJH-TS,- Captioning,METEOR,0.2773,0.0121,Supplementary Table S17
+S17,ZJH-TS,- Captioning,ROUGE_L,0.4903,0.0162,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),BLEU_1,0.5233,0.0291,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),BLEU_2,0.4296,0.0246,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),BLEU_3,0.3579,0.0214,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),BLEU_4,0.3018,0.0191,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),METEOR,0.3191,0.0126,Supplementary Table S17
+S17,ZJH-TS,- Measurement (full),ROUGE_L,0.5480,0.0158,Supplementary Table S17

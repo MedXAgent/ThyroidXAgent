@@ -1,8 +1,14 @@
-"""Finalized Chinese NLG evaluation used by the release experiments."""
+"""Finalized Chinese NLG evaluation used by the release experiments.
+
+BLEU and METEOR are corpus scores; the 95% interval resamples the reports and recomputes the corpus scores in every
+resample (corpus.py; Supplementary Tables S14, S16 and S17). For SMU-HMC the paper scores every method against the same
+pre-tokenized reference reports (``--reference-csv``); KMVE and ZJH-TS use the reference stored with each result.
+"""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import math
 from pathlib import Path
 from typing import Any
@@ -25,18 +31,29 @@ from experiments.common.io import (
     write_csv,
     write_json,
 )
+from experiments.evaluation.nlg import corpus
 
 
-METRICS = ("BLEU_1", "BLEU_2", "BLEU_3", "BLEU_4", "METEOR", "ROUGE_L")
+METRICS = corpus.METRICS
+_USERDICTS_LOADED: set[str] = set()
 
 
 def load_tokenizer(config: ReproductionConfig):
     import jieba
 
     words = config.project_root / "report_profiles" / "default" / "assets" / "key_technical_words.txt"
-    if words.is_file():
+    # Load the dictionary once per process: every load adds the word frequencies again, which changes the
+    # segmentation of later files when several files are scored in one process.
+    if words.is_file() and str(words) not in _USERDICTS_LOADED:
         jieba.load_userdict(str(words))
+        _USERDICTS_LOADED.add(str(words))
     return jieba
+
+
+def load_reference_csv(path: Path) -> dict[str, str]:
+    """Pre-tokenized reference reports (columns ``case_id`` and ``ground_truth_tokenized``)."""
+    with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
+        return {row["case_id"]: row["ground_truth_tokenized"] for row in csv.DictReader(handle)}
 
 
 def build_pairs(
@@ -44,8 +61,24 @@ def build_pairs(
     input_path: Path,
     *,
     dataset: str,
+    reference: dict[str, str] | None = None,
 ) -> list[tuple[str, str, str]]:
+    """(report_id, reference tokens, prediction tokens), sorted by report ID. With ``reference`` (pre-tokenized
+    references by case ID) the reference is not tokenized again and the last prediction of a case is used."""
     jieba = load_tokenizer(config)
+    if reference is not None:
+        predictions: dict[str, str] = {}
+        for item in load_json_items(input_path):
+            if item.get("success") is False:
+                continue
+            report_id = report_id_of(item)
+            prediction = normalize_text(prediction_of(item))
+            if report_id in reference and prediction:
+                predictions[report_id] = prediction
+        pairs = [(report_id, normalize_text(reference[report_id]), " ".join(jieba.lcut(prediction)))
+                 for report_id, prediction in predictions.items()]
+        pairs.sort(key=lambda row: row[0])
+        return pairs
     pairs: list[tuple[str, str, str]] = []
     for item in load_json_items(input_path):
         if item.get("success") is False:
@@ -84,6 +117,14 @@ def _scorers() -> list[tuple[Any, str | list[str]]]:
         (Meteor(), "METEOR"),
         (Rouge(), "ROUGE_L"),
     ]
+
+
+def _meteor():
+    try:
+        from pycocoevalcap.meteor.meteor import Meteor
+    except Exception:
+        from pycocoevalcap.meteor import Meteor
+    return Meteor()
 
 
 def compute_scores(pairs: list[tuple[str, str, str]]) -> dict[str, dict[str, Any]]:
@@ -132,8 +173,10 @@ def evaluate_result_file(
     job_index: int = 0,
     selected_ids: Path | None = None,
     allow_missing_selected: bool = False,
+    reference_csv: Path | None = None,
 ) -> dict[str, Any]:
-    pairs = build_pairs(config, input_path, dataset=dataset)
+    reference = load_reference_csv(reference_csv) if reference_csv else None
+    pairs = build_pairs(config, input_path, dataset=dataset, reference=reference)
     include = load_selected_ids(selected_ids)
     if include is not None:
         available = {report_id for report_id, _, _ in pairs}
@@ -161,32 +204,37 @@ def evaluate_result_file(
         raise ValueError("center_policy must be 'corpus' or 'per_case'")
     if job_index < 0:
         raise ValueError("job_index must be non-negative")
-    rng = np.random.default_rng(seed)
-    for _ in range(job_index):
-        rng.integers(0, len(pairs), size=(bootstrap_samples, len(pairs)))
-    sample_indices = rng.integers(0, len(pairs), size=(bootstrap_samples, len(pairs)))
+    if center_policy == "corpus":  # corpus scores, recomputed in every resample (the paper's method)
+        stats = corpus.report_statistics(pairs, scores, _meteor())
+        counts = corpus.resample_counts(len(pairs), bootstrap_samples, seed, skip=job_index)
+        corpus_low, corpus_high = corpus.interval(stats, counts)
+    else:  # mean of per-case scores and its bootstrap
+        rng = np.random.default_rng(seed)
+        for _ in range(job_index):
+            rng.integers(0, len(pairs), size=(bootstrap_samples, len(pairs)))
+        sample_indices = rng.integers(0, len(pairs), size=(bootstrap_samples, len(pairs)))
     summary: dict[str, Any] = {
         "dataset": dataset,
         "model": model,
         "n": len(pairs),
         "input": str(input_path),
-        "ground_truth_policy": "embedded",
+        "ground_truth_policy": "reference_csv" if reference is not None else "embedded",
         "seed": seed,
         "bootstrap_samples": bootstrap_samples,
         "center_policy": center_policy,
+        "interval_method": ("corpus scores recomputed in every resample" if center_policy == "corpus"
+                            else "mean of per-case scores"),
         "bootstrap_job_index": job_index,
         "per_case_scores": str(per_case_path),
     }
     long_rows: list[dict[str, Any]] = []
-    for metric in METRICS:
-        values = np.asarray(scores[metric]["scores"], dtype=float)
-        mean = (
-            float(scores[metric]["mean"])
-            if center_policy == "corpus"
-            else float(np.mean(values))
-        )
-        bootstrap = np.mean(values[sample_indices], axis=1)
-        low, high = np.percentile(bootstrap, [2.5, 97.5])
+    for j, metric in enumerate(METRICS):
+        if center_policy == "corpus":
+            mean, low, high = float(stats["point"][j]), float(corpus_low[j]), float(corpus_high[j])
+        else:
+            values = np.asarray(scores[metric]["scores"], dtype=float)
+            mean = float(np.mean(values))
+            low, high = np.percentile(np.mean(values[sample_indices], axis=1), [2.5, 97.5])
         half = (float(high) - float(low)) / 2.0
         summary[metric] = format_pm(mean, half)
         summary[f"{metric}_mean"] = format_number(mean)
@@ -247,7 +295,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--center-policy",
         choices=["corpus", "per_case"],
         default="corpus",
-        help="Use the scorer corpus mean or the mean of existing per-case scores.",
+        help="corpus: corpus BLEU/METEOR recomputed in every resample (the paper's method); "
+        "per_case: mean of per-case scores and its bootstrap.",
     )
     parser.add_argument(
         "--job-index",
@@ -257,6 +306,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--selected-ids", type=Path, default=None)
     parser.add_argument("--allow-missing-selected", action="store_true")
+    parser.add_argument(
+        "--reference-csv",
+        type=Path,
+        default=None,
+        help="pre-tokenized reference reports (case_id, ground_truth_tokenized); the paper uses one for SMU-HMC",
+    )
     return parser
 
 
@@ -274,6 +329,7 @@ def main(argv: list[str] | None = None) -> int:
         job_index=args.job_index,
         selected_ids=args.selected_ids.resolve() if args.selected_ids else None,
         allow_missing_selected=args.allow_missing_selected,
+        reference_csv=args.reference_csv.resolve() if args.reference_csv else None,
     )
     print(summary)
     return 0

@@ -20,6 +20,7 @@ def evaluate_ablation(
     datasets: list[str],
     configs: list[str],
     bootstrap_samples: int,
+    smu_hmc_reference_csv: Path | None = None,
 ) -> list[dict[str, Any]]:
     reproduction = load_reproduction_config(config_path)
     source_root = input_root or reproduction.output_path("ablation")
@@ -39,6 +40,7 @@ def evaluate_ablation(
                 model=config_name,
                 output_dir=target_root / spec.key / config_name,
                 bootstrap_samples=bootstrap_samples,
+                reference_csv=smu_hmc_reference_csv if spec.label == "SMU-HMC" else None,
             )
             summary["dataset_key"] = spec.key
             summary["config"] = config_name
@@ -63,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--configs", nargs="+", default=list(ABLATION_CONFIGS))
     parser.add_argument("--bootstrap-samples", type=int, default=10_000)
+    parser.add_argument("--smu-hmc-reference-csv", type=Path, default=None,
+                        help="pre-tokenized SMU-HMC reference reports used in the paper (see evaluate-nlg --reference-csv)")
     return parser
 
 
@@ -75,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         datasets=args.dataset,
         configs=args.configs,
         bootstrap_samples=args.bootstrap_samples,
+        smu_hmc_reference_csv=args.smu_hmc_reference_csv.resolve() if args.smu_hmc_reference_csv else None,
     )
     print(f"evaluated {len(rows)} dataset/config runs")
     return 0

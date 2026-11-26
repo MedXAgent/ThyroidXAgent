@@ -13,6 +13,7 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
     from experiments.evaluation.clinical_semantic.bootstrap import main as clinical_bootstrap
     from experiments.evaluation.nlg.bootstrap import main as nlg_bootstrap
     from experiments.evaluation.nlg.evaluator import main as nlg_evaluate
+    from experiments.evaluation.nlg.paper_tables import main as nlg_paper_tables
     from experiments.report_generation.from_structured_evidence import main as reports_from_evidence
     from experiments.report_generation.cli import main_static as static_controller
     from experiments.verify import main as verify
@@ -27,7 +28,8 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
         "static-controller": ("run the static rule-controller baseline", static_controller),
         "zeroshot-poe": ("run Poe/OpenAI-compatible zero-shot baselines", zeroshot_poe),
         "evaluate-nlg": ("compute BLEU/METEOR/ROUGE-L and bootstrap CI", nlg_evaluate),
-        "bootstrap-nlg": ("bootstrap existing per-case NLG scores", nlg_bootstrap),
+        "bootstrap-nlg": ("bootstrap the mean of existing per-case NLG scores (not the corpus method of the paper)", nlg_bootstrap),
+        "paper-nlg-tables": ("reproduce the lexical metrics of Supplementary Tables S14, S16 and S17", nlg_paper_tables),
         "evaluate-clinical": ("run fresh LLM-assisted ThyClin extraction and scoring", clinical_evaluate),
         "bootstrap-clinical": ("bootstrap existing or newly generated ThyClin rows", clinical_bootstrap),
         "ablation-generate": ("generate cumulative tool-ablation reports", ablation_generate),

@@ -23,6 +23,9 @@ Edit `config.local.sh` and set:
 - `TRANSLATE_LLAVAMED`: `1` (default) translates the LLaVA-Med reports into Chinese through Poe; the
   paper evaluates LLaVA-Med on these `*_cn.json` files.
 - `REPORT_GENERATION_GPU`, `LLAVAMED_GPU`, `MEDGEMMA_GPU`, `KMVE_GPU`, `THYCLIN_GPU`: GPU IDs.
+- `PAPER_DATA_ROOT`: the paper data package (the archived reports and references behind the supplementary tables).
+- `NLG_REFERENCE_SMU_HMC`: optional; the pre-tokenized SMU-HMC reference reports of the package
+  (`nlg/references/smu_hmc_reference_tokenized.csv`). The paper scores every method on SMU-HMC against them.
 
 Leave `MAX_CASES` empty for the complete datasets. Set a positive value to limit each run.
 
@@ -64,6 +67,7 @@ SMU-HMC, KMVE, and ZJH-TS.
 | `08_nlg_evaluation.sh` | NLG metrics and bootstrap 95% CI |
 | `09_thyclin_evaluation.sh` | ThyClin evaluation and bootstrap 95% CI |
 | `10_tool_ablation.sh` | Cumulative medical-tool ablation |
+| `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports, compared cell by cell with the published values |
 
 Print commands without executing them:
 

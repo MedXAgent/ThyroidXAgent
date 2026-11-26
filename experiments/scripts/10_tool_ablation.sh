@@ -17,10 +17,16 @@ if [[ -n "${MAX_CASES}" ]]; then
 fi
 
 run_cmd "${PYTHON_BIN}" -m experiments.cli ablation-generate "${generate_args[@]}"
+reference_args=()
+if [[ -n "${NLG_REFERENCE_SMU_HMC:-}" ]]; then
+  require_file "${NLG_REFERENCE_SMU_HMC}"
+  reference_args=(--smu-hmc-reference-csv "${NLG_REFERENCE_SMU_HMC}")
+fi
 run_cmd "${PYTHON_BIN}" -m experiments.cli ablation-evaluate \
   --dataset ${ABLATION_DATASETS} \
   --input-root "${ablation_root}" \
   --output-root "${ablation_root}/evaluation_nlg" \
-  --bootstrap-samples "${BOOTSTRAP_SAMPLES}"
+  --bootstrap-samples "${BOOTSTRAP_SAMPLES}" \
+  ${reference_args[@]+"${reference_args[@]}"}
 
 log "Tool-ablation experiment complete"

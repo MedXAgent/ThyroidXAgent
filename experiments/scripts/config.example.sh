@@ -91,6 +91,9 @@ NLG_INPUT_SMU_HMC="${REPORT_GENERATION_RESULT_ROOT}/smu_hmc/generated_reports_th
 NLG_INPUT_KMVE="${REPORT_GENERATION_RESULT_ROOT}/kmve/generated_reports_thyrgagent_kmve.json"
 NLG_INPUT_ZJH_TS="${REPORT_GENERATION_RESULT_ROOT}/zjh_ts/generated_reports_thyrgagent_zjh_ts.json"
 NLG_DATASETS="smu_hmc kmve zjh_ts"
+# Pre-tokenized SMU-HMC reference reports used in the paper for all methods (paper data package, nlg/references/).
+# Leave empty to use the reference stored with each result.
+NLG_REFERENCE_SMU_HMC="${NLG_REFERENCE_SMU_HMC:-}"
 # Fresh ThyClin structuring. Poe GPT-4o-mini remains the default.
 THYCLIN_STRUCTURING_BACKEND="${THYCLIN_STRUCTURING_BACKEND:-poe}"  # poe | local_transformers
 THYCLIN_MODEL="GPT-4o-mini"
@@ -102,6 +105,10 @@ THYCLIN_DATASETS="smu_hmc kmve zjh_ts"
 THYCLIN_MAX_CONCURRENT=5
 THYCLIN_REQUESTS_PER_MINUTE=30
 THYCLIN_FORCE_REFRESH=0
+
+# ---------- Supplementary tables from the paper's reports ----------
+# Paper data package (the archived reports and references behind the supplementary tables).
+PAPER_DATA_ROOT="${PAPER_DATA_ROOT:-/path/to/ThyroidXAgent_paper_data}"
 
 # ---------- Ablation and static baseline ----------
 ABLATION_DATASETS="smu_hmc kmve zjh_ts"
