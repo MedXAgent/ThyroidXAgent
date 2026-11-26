@@ -11,6 +11,7 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
     from experiments.ablation.generate import main as ablation_generate
     from experiments.evaluation.clinical_semantic.batch import main as clinical_evaluate
     from experiments.evaluation.clinical_semantic.bootstrap import main as clinical_bootstrap
+    from experiments.evaluation.clinical_semantic.paper_tables import main as clinical_paper_tables
     from experiments.evaluation.nlg.bootstrap import main as nlg_bootstrap
     from experiments.evaluation.nlg.evaluator import main as nlg_evaluate
     from experiments.evaluation.nlg.paper_tables import main as nlg_paper_tables
@@ -32,6 +33,7 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
         "paper-nlg-tables": ("reproduce the lexical metrics of Supplementary Tables S14, S16 and S17", nlg_paper_tables),
         "evaluate-clinical": ("run fresh LLM-assisted ThyClin extraction and scoring", clinical_evaluate),
         "bootstrap-clinical": ("bootstrap existing or newly generated ThyClin rows", clinical_bootstrap),
+        "paper-clinical-tables": ("reproduce the clinical semantic metrics of Supplementary Tables S15 and S16", clinical_paper_tables),
         "ablation-generate": ("generate cumulative tool-ablation reports", ablation_generate),
         "ablation-evaluate": ("evaluate cumulative tool-ablation reports", ablation_evaluate),
     }

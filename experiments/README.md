@@ -88,6 +88,7 @@ reports. Set `MAX_CASES` in `config.local.sh` to limit each dataset during devel
 | `09_thyclin_evaluation.sh` | ThyClin clinical-semantic evaluation |
 | `10_tool_ablation.sh` | Cumulative medical-tool ablation |
 | `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports |
+| `12_paper_clinical_tables.sh` | Supplementary Tables S15 and S16 (clinical semantic metrics) from the paper's structured reports |
 
 The complete configuration reference is available in `experiments/scripts/README.md`.
 
@@ -126,12 +127,16 @@ Each entrypoint also has a `_transformers` variant for process-local GPT-OSS loa
 
 ## Supplementary tables from the paper's reports
 
-The archived reports behind Supplementary Tables S14, S16 and S17 are distributed in the paper data package
+The archived reports behind Supplementary Tables S14 to S17 are distributed in the paper data package
 (download link to be added at release). Set `PAPER_DATA_ROOT` and run
 
 ```bash
-bash experiments/scripts/11_paper_nlg_tables.sh
+bash experiments/scripts/11_paper_nlg_tables.sh       # S14, S16 (lexical metrics), S17
+bash experiments/scripts/12_paper_clinical_tables.sh  # S15, S16 (clinical semantic metrics)
 ```
 
-It scores every table row from the archived reports (no API calls; Java is required for METEOR) and compares each
-cell with the published values in `experiments/evaluation/nlg/paper_tables_expected.csv`.
+Script 11 scores every table row from the archived reports (Java is required for METEOR). Script 12 scores the
+archived structured reports (the GPT-4o-mini extraction of the generated and reference reports) with the released
+clinical semantic evaluator and resamples every row as in the original analysis. Neither calls an API; each compares
+every cell with the published values (`paper_tables_expected.csv` in `experiments/evaluation/nlg/` and
+`experiments/evaluation/clinical_semantic/`).

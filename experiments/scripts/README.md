@@ -68,6 +68,7 @@ SMU-HMC, KMVE, and ZJH-TS.
 | `09_thyclin_evaluation.sh` | ThyClin evaluation and bootstrap 95% CI |
 | `10_tool_ablation.sh` | Cumulative medical-tool ablation |
 | `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports, compared cell by cell with the published values |
+| `12_paper_clinical_tables.sh` | Supplementary Tables S15 and S16 (clinical semantic metrics) from the paper's structured reports, compared cell by cell with the published values |
 
 Print commands without executing them:
 
