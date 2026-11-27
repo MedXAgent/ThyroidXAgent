@@ -58,7 +58,7 @@ ThyroidXAgent/
 - [分割与分类](infer_SegCls/README.md)：甲状腺腺体与结节分割、良恶性与 TI-RADS 分类、Agent 多模型融合及可解释性分析。
 - [报告生成](experiments/README.md)（[中文脚本指南](experiments/scripts/README_zh.md)）：SMU-HMC、KMVE、ZJH-TS
   三个数据集的报告生成、zero-shot 基线、NLG 与 ThyClin 评价、工具消融，以及
-  [用论文的报告复现补充表](experiments/README.md#supplementary-tables-from-the-papers-reports)。
+  [复现论文的补充表](experiments/README.md#reproducing-the-papers-tables)。
 
 ## 目录结构
 

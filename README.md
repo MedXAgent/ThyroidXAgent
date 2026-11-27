@@ -59,8 +59,8 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 - [Segmentation and classification](infer_SegCls/README.md): gland and nodule segmentation, malignancy and
   TI-RADS classification, agent-based model fusion, and explainability analysis.
 - [Report generation](experiments/README.md): report generation on SMU-HMC, KMVE, and ZJH-TS, zero-shot
-  baselines, NLG and ThyClin evaluation, tool ablation, and the
-  [supplementary tables from the paper's reports](experiments/README.md#supplementary-tables-from-the-papers-reports).
+  baselines, NLG and ThyClin evaluation, tool ablation, and
+  [reproduction of the paper's supplementary tables](experiments/README.md#reproducing-the-papers-tables).
 
 ## Repository Structure
 
