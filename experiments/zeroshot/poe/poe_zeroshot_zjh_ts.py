@@ -1,4 +1,4 @@
-"""Run the finalized Poe model matrix on ZJH-TS."""
+"""Run the Poe model matrix on ZJH-TS."""
 
 from experiments.zeroshot.poe._wrapper import run_for_dataset
 

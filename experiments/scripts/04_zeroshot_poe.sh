@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(cd "$(dirname "$0")" && pwd)/_common.sh"
 
-log "Final Poe zero-shot model matrix"
+log "Poe zero-shot model matrix"
 require_value POE_API_KEY "${POE_API_KEY}"
 ensure_output_root
 ensure_zjh_ts_manifest

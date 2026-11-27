@@ -124,7 +124,7 @@ python -m experiments.zeroshot.local_models.llavamed.translate_reports_to_cn \
 
 ## MedGemma
 
-Final dataset-specific entries:
+Dataset-specific entries:
 
 ```text
 local_models/medgemma/run_zeroshot_medgemma_smu_hmc.py
@@ -180,8 +180,7 @@ python -m experiments.zeroshot.local_models.kmve.run_kmve_on_zjh_ts \
 python -m experiments.zeroshot.matrix
 ```
 
-This checks the 8/7/8 matrix, forbids a local Qwen final row, and confirms that every listed entry
-exists in the release.
+This checks the 8/7/8 matrix and confirms that every listed entry exists in the release.
 
 Dataset migration helpers are also included:
 

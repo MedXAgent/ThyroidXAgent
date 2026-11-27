@@ -36,7 +36,7 @@ MODEL_EXTRA_PARAMS: dict[str, dict[str, object]] = {
 
 
 def resolve_transport(model_key: str, requested: str) -> str:
-    """Resolve the finalized provider transport for a model row."""
+    """Resolve the provider transport for a model row."""
     if requested != "auto":
         return requested
     return "openai_compatible" if model_key == "claude-sonnet-4.6" else "poe_protocol"

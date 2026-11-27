@@ -27,7 +27,7 @@ def verify_public(config) -> list[dict[str, Any]]:
     matrix_errors = validate_matrix()
     checks.append(
         {
-            "name": "final zero-shot model matrix",
+            "name": "zero-shot model matrix",
             "scope": "public",
             "ok": not matrix_errors,
             "expected": "SMU-HMC=8, KMVE=7, ZJH-TS=8",

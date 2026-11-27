@@ -1,12 +1,12 @@
 """
 使用 Poe API (gpt-4o-mini) 将 LLaVA-Med 生成的英文报告翻译为中文
 
-输入: generated_reports_llavamed_zeroshot.json (英文 generated_report)
-输出: generated_reports_llavamed_zeroshot_cn.json (中文 generated_report)
+输入: LLaVA-Med 的结果文件 (英文 generated_report)
+输出: 同格式的结果文件 (中文 generated_report)；不指定 --output 时为 <输入文件名>_cn.json
 
 用法:
-    python translate_reports_to_cn.py
-    python translate_reports_to_cn.py --input generated_reports_llavamed_zeroshot_kmve.json --output generated_reports_llavamed_zeroshot_kmve_cn.json
+    python -m experiments.zeroshot.local_models.llavamed.translate_reports_to_cn \
+        --input <dataset>_llavamed_en.json --output <dataset>_llavamed_cn.json
 """
 
 import json

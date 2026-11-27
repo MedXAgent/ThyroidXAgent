@@ -1,4 +1,4 @@
-"""Run the finalized Poe model matrix on KMVE."""
+"""Run the Poe model matrix on KMVE."""
 
 from experiments.zeroshot.poe._wrapper import run_for_dataset
 

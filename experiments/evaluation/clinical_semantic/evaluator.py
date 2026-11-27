@@ -131,7 +131,6 @@ def compute_max_diameter(size_mm: Dict[str, Any]) -> float:
 class MorphologyExtractor:
     """
     基于本体的概念提取器，支持最大匹配优先策略。
-    用于替代原本简单的 MORPH_TOKENS 列表匹配。
     """
     def __init__(self, ontology: Dict[str, List[str]]):
         self.ontology = ontology
@@ -479,7 +478,7 @@ class ReportEvaluator:
 
     def _eval_lesion_size(self, match_res: MatchMetrics):
         """
-        病灶尺寸 MRE (基于匹配对) —— 修改版：
+        病灶尺寸 MRE (基于匹配对)：
         对所有匹配病灶的 ap / transverse / longitudinal / max_diameter_mm
         只要双方都有数值的维度，分别计算 MRE，最后整体平均。
         """
@@ -549,7 +548,7 @@ class ReportEvaluator:
                 pv = p.get(f)
                 if is_present(gv):
                     total += 1
-                    # 简单比较，后续可以扩展为 Ontology
+                    # 简单比较
                     if gv == pv:
                         correct += 1
 

@@ -1,4 +1,4 @@
-"""Validate the final zero-shot model matrix and implementation entries."""
+"""Validate the zero-shot model matrix and implementation entries."""
 
 from __future__ import annotations
 
@@ -31,8 +31,6 @@ def validate_matrix(path: Path | None = None) -> list[str]:
         missing_poe = POE_MODELS - models
         if missing_poe:
             errors.append(f"{dataset} is missing Poe models: {sorted(missing_poe)}")
-    if any(row["model"].startswith("Qwen") and row["implementation"] == "Local" for row in rows):
-        errors.append("local Qwen must not appear in the final comparison matrix")
     kmve_rows = [row for row in rows if row["dataset"] == "KMVE" and row["model"] == "KMVE"]
     if kmve_rows:
         errors.append("KMVE must not be evaluated against itself")
@@ -49,7 +47,7 @@ def main() -> int:
         for error in errors:
             print(f"[FAIL] {error}")
         return 1
-    print("[OK] final zero-shot matrix: SMU-HMC=8, KMVE=7, ZJH-TS=8")
+    print("[OK] zero-shot matrix: SMU-HMC=8, KMVE=7, ZJH-TS=8")
     return 0
 
 

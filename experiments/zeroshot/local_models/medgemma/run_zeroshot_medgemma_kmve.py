@@ -5,21 +5,14 @@ MedGemma Zero-shot 甲状腺超声报告生成脚本 (KMVE 版本)
   1. 加载 new_Thyroid2.json 中的测试集病例
   2. 对每个病例，使用 image_path 中的所有图像（最多 2 张）
   3. 使用 MedGemma (image-text-to-text) 模型进行 zero-shot 报告生成
-  4. 输出格式与 generated_reports_gpt-4o.json 一致
+  4. 输出格式与其他 zero-shot 基线的结果文件一致
 
 Usage:
-    python run_zeroshot_kmve.py \
-        --test-set /path/to/new_Thyroid2.json \
-        --image-root /path/to/Thyroid_report \
-        --model-path /path/to/medgemma-model \
-        --output /path/to/output.json
-
-服务器示例:
-    python run_zeroshot_kmve.py \
+    python -m experiments.zeroshot.local_models.medgemma.run_zeroshot_medgemma_kmve \
         --test-set /path/to/new_Thyroid2.json \
         --image-root /path/to/Thyroid_report \
         --model-path /path/to/medgemma-1.5-4b-it \
-        --output ./generated_reports_medgemma_zeroshot_kmve.json
+        --output /path/to/output.json
 """
 
 import os

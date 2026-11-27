@@ -1,4 +1,4 @@
-"""Finalized Chinese NLG evaluation used by the release experiments.
+"""Chinese NLG evaluation used by the release experiments.
 
 BLEU and METEOR are corpus scores; the 95% interval resamples the reports and recomputes the corpus scores in every
 resample (corpus.py; Supplementary Tables S14, S16 and S17). For SMU-HMC the paper scores every method against the same

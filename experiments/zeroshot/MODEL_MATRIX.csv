@@ -7,11 +7,11 @@ SMU-HMC,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_smu_hmc.py,Comparison model
 SMU-HMC,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_smu_hmc.py,Translate output to Chinese
 SMU-HMC,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_smu_hmc.py,Comparison model
 SMU-HMC,KMVE,Local,local_models/kmve/run_kmve_on_smu_hmc.py,Requires KMVE_RG and checkpoint
-KMVE,GPT-4o,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
-KMVE,GPT-5,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
-KMVE,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
+KMVE,GPT-4o,Poe,poe/poe_zeroshot_kmve.py,Comparison model
+KMVE,GPT-5,Poe,poe/poe_zeroshot_kmve.py,Comparison model
+KMVE,Gemini 2.5 Pro,Poe,poe/poe_zeroshot_kmve.py,Comparison model
 KMVE,Qwen3.5 Plus,Poe,poe/poe_zeroshot_kmve.py,Uses qwen3.5-397b-a17b
-KMVE,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_kmve.py,Final comparison model
+KMVE,Claude Sonnet 4.6,Poe,poe/poe_zeroshot_kmve.py,Comparison model
 KMVE,LLaVA-Med,Local,local_models/llavamed/run_zeroshot_llavamed_kmve.py,Translate output to Chinese
 KMVE,MedGemma,Local,local_models/medgemma/run_zeroshot_medgemma_kmve.py,Comparison model
 ZJH-TS,GPT-4o,Poe,poe/poe_zeroshot_zjh_ts.py,Public 150-case test set

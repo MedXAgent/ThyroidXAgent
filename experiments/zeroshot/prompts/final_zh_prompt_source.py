@@ -1,11 +1,10 @@
 """
 Qwen3.5 zero-shot thyroid ultrasound report generation for SMU-HMC.
 
-The source is retained to preserve the finalized prompt used through the Poe API.
+The source is retained to preserve the prompt used through the Poe API.
 Each case in the SMU-HMC test set contains an Images/ directory.
 
-Usage:
-    python run_zeroshot_qwen35.py
+The release reads only ``SYSTEM_PROMPT`` from this file; run ``python -m experiments.cli zeroshot-poe``.
 """
 
 import os

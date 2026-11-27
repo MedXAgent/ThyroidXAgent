@@ -1,1 +1,1 @@
-"""Final local-model zero-shot implementations."""
+"""Local-model zero-shot implementations."""

@@ -5,19 +5,19 @@ LLaVA-Med Zero-shot 甲状腺超声报告生成脚本 (KMVE 版本)
   1. 加载 new_Thyroid2.json 中的测试集病例
   2. 对每个病例，使用 image_path 中的图像（默认 2 张）
   3. 使用 LLaVA-Med (llava-med-v1.5-mistral-7b) 进行 zero-shot 报告生成
-  4. 输出格式与 generated_reports_gpt-4o.json 一致
+  4. 输出格式与其他 zero-shot 基线的结果文件一致
 
 注意: LLaVA-Med 是英文模型, prompt 使用英文, 模型会输出英文报告.
 
 依赖安装:
     pip install git+https://github.com/microsoft/LLaVA-Med.git
 
-服务器示例:
-    CUDA_VISIBLE_DEVICES=4 python run_zeroshot_llavamed_kmve.py \
+用法:
+    python -m experiments.zeroshot.local_models.llavamed.run_zeroshot_llavamed_kmve \
         --test-set /path/to/new_Thyroid2.json \
         --image-root /path/to/Thyroid_report \
         --model-path /path/to/llava-med-v1.5-mistral-7b \
-        --output ./generated_reports_llavamed_zeroshot_kmve.json
+        --output /path/to/kmve_llavamed_en.json
 """
 
 import os

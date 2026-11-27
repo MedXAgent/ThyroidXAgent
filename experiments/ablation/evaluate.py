@@ -1,4 +1,4 @@
-"""Evaluate generated ablation reports with the finalized NLG policy."""
+"""Evaluate generated ablation reports with the NLG evaluation policy."""
 
 from __future__ import annotations
 

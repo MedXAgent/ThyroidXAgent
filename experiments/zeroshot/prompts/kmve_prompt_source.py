@@ -1,12 +1,11 @@
 """
 Poe zero-shot 甲状腺超声报告生成脚本 (KMVE test set)
 
-支持最终实验中的 GPT-4o、GPT-5、Gemini 2.5 Pro、Qwen3.5 Plus 和
+支持 GPT-4o、GPT-5、Gemini 2.5 Pro、Qwen3.5 Plus 和
 Claude Sonnet 4.6。KMVE 原方法不在自身测试集作为比较模型。
 数据格式: new_Thyroid2.json (包含 train/test/val 分割)
 
-Usage:
-    POE_MODELS=gpt-4o,gpt-5 python poe_zeroshot_kmve.py
+发布版只从本文件读取 ``SYSTEM_PROMPT``；运行请用 ``python -m experiments.cli zeroshot-poe``。
 """
 
 import os

@@ -1,4 +1,4 @@
-"""Generate reports for the finalized cumulative tool-ablation settings."""
+"""Generate reports for the cumulative tool-ablation settings."""
 
 from __future__ import annotations
 
