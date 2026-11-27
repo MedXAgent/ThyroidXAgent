@@ -131,7 +131,8 @@ Each entrypoint also has a `_transformers` variant for process-local GPT-OSS loa
 
 The archived reports behind Supplementary Tables S14 to S17 and the template-exchange table are distributed in the
 paper data package
-(download link to be added at release). Set `PAPER_DATA_ROOT` and run
+(available from the corresponding author on reasonable request; a public download link will be added here). Set
+`PAPER_DATA_ROOT` and run
 
 ```bash
 bash experiments/scripts/11_paper_nlg_tables.sh       # S14, S16 (lexical metrics), S17
