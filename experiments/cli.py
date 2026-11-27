@@ -40,8 +40,8 @@ def _commands() -> dict[str, tuple[str, Callable[[list[str] | None], int]]]:
         "ablation-generate": ("generate cumulative tool-ablation reports", ablation_generate),
         "ablation-evaluate": ("evaluate cumulative tool-ablation reports", ablation_evaluate),
         "template-exchange-generate": ("generate reports after exchanging the SMU-HMC and KMVE templates", template_exchange_generate),
-        "paper-template-exchange": ("reproduce the template-exchange table of the paper", template_exchange_table),
-        "paper-clinician-validation": ("reproduce the validation of ThyClinScore against clinician ratings", clinician_validation),
+        "paper-template-exchange": ("reproduce the template-exchange results of Supplementary Table S19", template_exchange_table),
+        "paper-clinician-validation": ("reproduce the validation of ThyClinScore against clinician ratings (Supplementary Table S18)", clinician_validation),
     }
 
 

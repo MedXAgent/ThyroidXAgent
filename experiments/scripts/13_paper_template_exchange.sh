@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(cd "$(dirname "$0")" && pwd)/_common.sh"
 
-log "Template-exchange table from the paper's reports"
+log "Template-exchange table (Supplementary Table S19) from the paper's reports"
 ensure_output_root
 require_file "${PAPER_DATA_ROOT}/template_exchange/manifest.json"
 

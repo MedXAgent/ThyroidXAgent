@@ -60,7 +60,7 @@ RULES = {
     "K5": ("yellow", "分级为低风险但工具提示可疑特征（点状强回声、纵横比>1或实性低回声），请核查分级"),
     "K6": ("yellow", "淋巴结分类为未见异常，请核查颈部"),
 }
-# English display text of the frozen messages above (wording of Supplementary Table "Safety rules"); the Chinese
+# English display text of the frozen messages above (wording of Supplementary Table S20); the Chinese
 # messages are the ones shown in the physician safety study and are kept unchanged.
 RULES_EN = {
     "R1": "High-risk rating (TI-RADS category 4 or 5); the physician must confirm it",

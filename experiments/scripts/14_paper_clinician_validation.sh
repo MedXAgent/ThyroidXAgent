@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(cd "$(dirname "$0")" && pwd)/_common.sh"
 
-log "Validation of ThyClinScore against clinician ratings"
+log "Validation of ThyClinScore against clinician ratings (Supplementary Table S18)"
 ensure_output_root
 require_value CLINICIAN_RATINGS "${CLINICIAN_RATINGS:-}"
 require_file "${CLINICIAN_RATINGS}"

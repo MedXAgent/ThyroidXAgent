@@ -1,4 +1,4 @@
-"""Reproduce the template-exchange table of the paper from the paper data package.
+"""Reproduce the template-exchange table of the paper (Supplementary Table S19) from the paper data package.
 
 Inputs (``--paper-data``, the package root): ``nlg/`` and ``clinical/`` (the original ThyroidXAgent reports and their
 structured reports, Supplementary Tables S14 and S15) and ``template_exchange/`` (the reports generated after exchanging

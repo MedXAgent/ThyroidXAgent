@@ -73,8 +73,8 @@ SMU-HMC, KMVE, and ZJH-TS.
 | `10_tool_ablation.sh` | Cumulative medical-tool ablation |
 | `11_paper_nlg_tables.sh` | Supplementary Tables S14, S16 (lexical metrics) and S17 from the paper's reports, compared cell by cell with the published values |
 | `12_paper_clinical_tables.sh` | Supplementary Tables S15 and S16 (clinical semantic metrics) from the paper's structured reports, compared cell by cell with the published values |
-| `13_paper_template_exchange.sh` | Template-exchange table from the paper's reports, compared cell by cell with the published values |
-| `14_paper_clinician_validation.sh` | Validation of ThyClinScore against clinician ratings, compared cell by cell with the published values; needs `CLINICIAN_RATINGS` (available on request) |
+| `13_paper_template_exchange.sh` | Template-exchange table (Supplementary Table S19) from the paper's reports, compared cell by cell with the published values |
+| `14_paper_clinician_validation.sh` | Validation of ThyClinScore against clinician ratings (Supplementary Table S18), compared cell by cell with the published values; needs `CLINICIAN_RATINGS` (available on request) |
 
 Print commands without executing them:
 

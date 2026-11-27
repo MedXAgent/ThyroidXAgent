@@ -1,4 +1,4 @@
-"""Template exchange between the SMU-HMC and KMVE report libraries (Supplementary Table "template exchange").
+"""Template exchange between the SMU-HMC and KMVE report libraries (Supplementary Table S19).
 
 The reports are regenerated from the same tool outputs after exchanging the clause templates; the report format of each
 test set stays the same.

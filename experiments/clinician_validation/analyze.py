@@ -1,4 +1,4 @@
-"""Reproduce the clinician-validation table of ThyClinScore (see ``experiments/clinician_validation/__init__.py``).
+"""Reproduce the clinician-validation table of ThyClinScore (Supplementary Table S18; see ``__init__.py``).
 
 Ratings file (CSV, one row per report and clinician): ``item_id``, ``rater`` and the five dimensions
 ``clinical_accuracy``, ``factual_consistency``, ``completeness``, ``readability``, ``clinical_usability``

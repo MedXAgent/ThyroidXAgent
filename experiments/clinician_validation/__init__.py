@@ -1,4 +1,4 @@
-"""Validation of ThyClinScore against clinician ratings (Supplementary Table "ThyClinScore and clinician ratings").
+"""Validation of ThyClinScore against clinician ratings (Supplementary Table S18).
 
 Two clinicians rated 270 reports (90 cases, 30 per test set, three reports per case) blind to the method on five
 dimensions (1-5, or NA). For every report ThyClinScore is computed from the structured reference and generated reports
