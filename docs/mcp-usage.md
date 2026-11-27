@@ -58,30 +58,25 @@ or:
 
 `thyrg_prepare_case_inputs` is the MCP equivalent of the frontend upload preparation step. It accepts local `source_paths`, copies them into the workflow data directory, and returns stable `image_paths` for `thyrg_start_case`. It does not accept raw multipart bytes; browser uploads should use the FastAPI `POST /case-inputs` endpoint.
 
-`thyrg_start_case` accepts optional `report_template_profile`. Omit it for default `default`, or set `KMVE` for the finalized KMVE old style. This selection changes only final phase-to-report generation.
+`thyrg_start_case` accepts optional `report_template_profile`. Omit it for `default`, set `KMVE` for the KMVE reporting style, or give the name of an imported profile (see [Importing a Report Corpus](demo/README.md#importing-a-report-corpus)). This selection changes only final phase-to-report generation.
 
 ## Mock Launch
 
 ```bash
 cd /path/to/ThyroidXAgent
-conda activate thyroid_full
-
-export HOME=/path/to/workspace
-export HF_HOME=/path/to/workspace/hf_cache
-export TMPDIR=/path/to/workspace/tmp
-export PIP_CACHE_DIR=/path/to/workspace/pip_cache
+conda activate thyroid_agent
 
 python -m thyrgagent.mcp_server --transport stdio --tool-backend mock --data-dir .thyrgagent/mcp
 ```
 
 ## Replay Launch
 
-Export a replay fixture from a completed real case:
+Export a replay fixture from a completed real case (`<data-dir>` is the `--data-dir` or `THYRG_DATA_DIR` of the run, `.thyrgagent` by default):
 
 ```bash
 python -m thyrgagent.cli export-replay \
-  --case-dir .thyrgagent/state/cases/case-039-mcp-test \
-  --output-dir .thyrgagent/replay/case-039-mcp-test
+  --case-dir <data-dir>/cases/<case-id> \
+  --output-dir .thyrgagent/replay/<case-id>
 ```
 
 Then launch MCP without GPU or LLM calls:
@@ -90,7 +85,7 @@ Then launch MCP without GPU or LLM calls:
 python -m thyrgagent.mcp_server \
   --transport stdio \
   --tool-backend replay \
-  --replay-dir .thyrgagent/replay/case-039-mcp-test \
+  --replay-dir .thyrgagent/replay/<case-id> \
   --data-dir .thyrgagent/mcp-replay
 ```
 
@@ -106,7 +101,7 @@ python -m thyrgagent.mcp_server \
   --data-dir .thyrgagent/mcp-http
 ```
 
-See `docs/http-tool-backend.md` for the GPU service launch command.
+See [Terminal 1 of the demo guide](demo/README.md#terminal-1-gpu-tool-service) for the GPU service launch command.
 
 ## Remote Workflow API Launch
 
@@ -128,12 +123,7 @@ Start the Workflow API, usually with an HTTP GPU Tool Service backend:
 
 ```bash
 cd /path/to/ThyroidXAgent
-conda activate thyroid_full
-
-export HOME=/path/to/workspace
-export HF_HOME=/path/to/workspace/hf_cache
-export TMPDIR=/path/to/workspace/tmp
-export PIP_CACHE_DIR=/path/to/workspace/pip_cache
+conda activate thyroid_agent
 
 export THYRG_TOOL_BACKEND=http
 export THYRG_HTTP_TOOL_BASE_URL=http://127.0.0.1:8766
@@ -164,12 +154,7 @@ When `workflow_api_base_url` is set, MCP ignores local `--tool-backend` runtime 
 
 ```bash
 cd /path/to/ThyroidXAgent
-conda activate thyroid_full
-
-export HOME=/path/to/workspace
-export HF_HOME=/path/to/workspace/hf_cache
-export TMPDIR=/path/to/workspace/tmp
-export PIP_CACHE_DIR=/path/to/workspace/pip_cache
+conda activate thyroid_agent
 
 export THYRG_TOOL_BACKEND=local
 export THYRG_TAGE_CONFIG_JSON=/path/to/ThyroidXAgent/agent_config.json
@@ -179,7 +164,7 @@ export THYRG_LLM_BASE_URL=https://api.deepseek.com
 export THYRG_LLM_MODEL=deepseek-chat
 export THYRG_LLM_API_KEY=<local secret>
 
-CUDA_VISIBLE_DEVICES=4 python -m thyrgagent.mcp_server --transport stdio --tool-backend local --data-dir .thyrgagent/mcp
+CUDA_VISIBLE_DEVICES=<GPU_ID> python -m thyrgagent.mcp_server --transport stdio --tool-backend local --data-dir .thyrgagent/mcp
 ```
 
 For HTTP-style MCP transports, use:

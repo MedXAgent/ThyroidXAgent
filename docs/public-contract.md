@@ -85,7 +85,7 @@ Optional fields:
 - `case_id`: caller-provided case identifier. If omitted, the API generates one.
 - `session_id`: caller session identifier. Defaults to `api-session`.
 - `overwrite`: defaults to `false`.
-- `report_template_profile`: optional case-scoped phase-to-report profile. Defaults to `default`; `KMVE` selects the finalized KMVE old style.
+- `report_template_profile`: optional case-scoped phase-to-report profile. Defaults to `default`; `KMVE` selects the KMVE reporting style, and the name of an imported profile selects that profile (see [Importing a Report Corpus](demo/README.md#importing-a-report-corpus)).
 
 If `case_id` already exists and `overwrite=false`, the API returns `409 case_already_exists`.
 
@@ -159,6 +159,7 @@ Current error codes:
 - `image_dir_not_found`: requested image directory does not exist.
 - `no_image_files`: image directory contains no supported image files.
 - `case_already_exists`: requested `case_id` already exists and `overwrite` is false.
+- `unsupported_report_template_profile`: `report_template_profile` names a profile that does not exist or is not installed.
 - `case_not_found`: requested case does not exist.
 - `no_pending_human_action`: caller tried to resume a case that has no pending human action.
 - `unsupported_workflow_mode`: Online adapter received a workflow mode that is not mapped to ThyroidXAgent report generation.

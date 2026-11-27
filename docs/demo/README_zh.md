@@ -120,7 +120,7 @@ npm run dev -- --host 0.0.0.0 --port 5174
 浏览器访问 `http://<SERVER_IP>:5174`。前端使用同源 `/api` 请求，由 Vite 在服务器侧
 自动转发到 `http://127.0.0.1:8788`，不需要额外配置 API 地址。
 
-## 附属：DeepSeek API
+## 备选：DeepSeek API
 
 DeepSeek 模式不需要终端 0，其余三个终端如下。
 

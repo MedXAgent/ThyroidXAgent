@@ -182,8 +182,8 @@ curl http://127.0.0.1:8788/api/health | python -m json.tool
 ## Importing a Report Corpus
 
 The Template Banks page can build a report profile from your own reports (**Import report corpus**). The reports are
-processed with the procedure used for the SMU-HMC template library; the new profile appears on the page and is
-selected when a case is started.
+processed with the procedure used for the SMU-HMC template library; the new profile appears on the page and can
+be chosen when a case is started.
 
 **Input.** A `.jsonl`, `.json` or `.csv` file with one de-identified Simplified Chinese thyroid ultrasound report per
 record: `report_id`, `findings`, optional `impression` and optional `split` (`train`, `val` or `test`). Only `train`
