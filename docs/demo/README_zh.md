@@ -72,6 +72,9 @@ export TAGE_LLM_BASE_URL=http://127.0.0.1:8001/v1
 export TAGE_LLM_MODEL=gpt-oss-20b
 export TAGE_LLM_API_KEY=local-vllm
 
+# model_root、tage_config_json、tage_runtime_root 和 dinov3_backbone 均应为 exists
+python -m thyrgagent.gpu_service --check-config
+
 CUDA_VISIBLE_DEVICES=<TOOL_GPU_ID> \
 python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766
 ```
@@ -144,6 +147,9 @@ export TAGE_LLM_BACKEND=openai_compatible
 export TAGE_LLM_BASE_URL=https://api.deepseek.com
 export TAGE_LLM_MODEL=deepseek-chat
 export TAGE_LLM_API_KEY="$DEEPSEEK_API_KEY"
+
+# model_root、tage_config_json、tage_runtime_root 和 dinov3_backbone 均应为 exists
+python -m thyrgagent.gpu_service --check-config
 
 CUDA_VISIBLE_DEVICES=<TOOL_GPU_ID> \
 python -m thyrgagent.gpu_service --host 127.0.0.1 --port 8766

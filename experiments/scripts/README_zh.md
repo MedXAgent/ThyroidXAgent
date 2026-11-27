@@ -22,6 +22,8 @@ cp experiments/scripts/config.example.sh experiments/scripts/config.local.sh
 - `POE_API_KEY`：API 实验使用的 Poe key。
 - `TRANSLATE_LLAVAMED`：`1`（默认）经 Poe 把 LLaVA-Med 报告译成中文；论文中 LLaVA-Med 的结果按这些 `*_cn.json` 评分。
 - `REPORT_GENERATION_GPU`、`LLAVAMED_GPU`、`MEDGEMMA_GPU`、`KMVE_GPU`、`THYCLIN_GPU`：GPU 编号。
+- `REPORT_GENERATION_RUNTIME`：`transformers`（默认）或 `vllm`；评价 vLLM 结果前设为 `vllm`。
+- `THYCLIN_STRUCTURING_BACKEND`：`poe`（默认，GPT-4o-mini）或 `local_transformers`，后者需设置 `THYCLIN_LOCAL_MODEL`（如 Qwen2.5-3B-Instruct）。
 - `PAPER_DATA_ROOT`：论文数据包（补充表所用的归档报告与参考报告）。
 - `CLINICIAN_RATINGS`：脚本 14 所需的医生评分（人类受试者数据，按申请提供）。
 - `NLG_REFERENCE_SMU_HMC`：可选；数据包中事先分词的 SMU-HMC 参考报告（`nlg/references/smu_hmc_reference_tokenized.csv`）。论文中 SMU-HMC 的所有方法都与它比较。

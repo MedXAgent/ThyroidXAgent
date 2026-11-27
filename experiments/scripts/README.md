@@ -23,6 +23,9 @@ Edit `config.local.sh` and set:
 - `TRANSLATE_LLAVAMED`: `1` (default) translates the LLaVA-Med reports into Chinese through Poe; the
   paper evaluates LLaVA-Med on these `*_cn.json` files.
 - `REPORT_GENERATION_GPU`, `LLAVAMED_GPU`, `MEDGEMMA_GPU`, `KMVE_GPU`, `THYCLIN_GPU`: GPU IDs.
+- `REPORT_GENERATION_RUNTIME`: `transformers` (default) or `vllm`; set `vllm` before evaluating vLLM outputs.
+- `THYCLIN_STRUCTURING_BACKEND`: `poe` (default, GPT-4o-mini) or `local_transformers` with
+  `THYCLIN_LOCAL_MODEL` (for example Qwen2.5-3B-Instruct).
 - `PAPER_DATA_ROOT`: the paper data package (the archived reports and references behind the supplementary tables).
 - `CLINICIAN_RATINGS`: the clinician ratings for script 14 (human-subject data, available on request).
 - `NLG_REFERENCE_SMU_HMC`: optional; the pre-tokenized SMU-HMC reference reports of the package
