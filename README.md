@@ -8,10 +8,6 @@ Official code for the paper
 [Dataset](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) |
 [简体中文](README_zh.md)
 
-[![ThyroidXAgent demo](assets/demo_fast.gif)](assets/demo.mp4)
-
-[Watch the full demo video](assets/demo.mp4)
-
 ThyroidXAgent is an agent system for thyroid ultrasound analysis, report generation, and report
 review. The release includes the web demo, LangGraph workflow, medical vision tools, report
 templates, MCP/REST interfaces, and reproducible experiment code.
@@ -74,19 +70,3 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 | [`infer_SegCls/`](infer_SegCls/README.md) | Segmentation and classification benchmarks |
 | [`environments/`](environments/README.md) | Conda environments |
 | [`docs/`](docs) | Demo deployment, MCP, and REST API documentation |
-
-## Citation
-
-```bibtex
-@misc{gong2026auditable,
-  title         = {Auditable agentic AI for evidence-grounded thyroid ultrasound diagnosis and reporting},
-  author        = {Gong, Haifan and Chen, Shiyu and Wang, Bodong and Wang, Yuqi and Wang, Shijie and
-                   You, Guoliang and Xiong, Xinyu and Wang, Haowei and Mao, Mingzhi and Kong, Dexing and
-                   Liu, Qinghua and Lou, Wei and Chen, Fei and Li, Guanbin},
-  year          = {2026},
-  eprint        = {2608.12590},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AI},
-  url           = {https://arxiv.org/abs/2608.12590}
-}
-```

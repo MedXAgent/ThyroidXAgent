@@ -9,10 +9,6 @@
 [数据集](https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB) |
 [English](README.md)
 
-[![ThyroidXAgent 演示](assets/demo_fast.gif)](assets/demo.mp4)
-
-[查看完整 Demo 视频](assets/demo.mp4)
-
 ThyroidXAgent 是用于甲状腺超声图像分析、报告生成和报告审阅的 Agent 系统。项目包含网页 Demo、
 LangGraph 工作流、医学视觉工具、报告模板、MCP/REST 接口以及完整实验复现代码。
 
@@ -72,19 +68,3 @@ ThyroidXAgent/
 | [`infer_SegCls/`](infer_SegCls/README.md) | 分割与分类基准实验 |
 | [`environments/`](environments/README_zh.md) | Conda 环境 |
 | [`docs/`](docs) | Demo 部署、MCP 与 REST API 文档 |
-
-## 引用
-
-```bibtex
-@misc{gong2026auditable,
-  title         = {Auditable agentic AI for evidence-grounded thyroid ultrasound diagnosis and reporting},
-  author        = {Gong, Haifan and Chen, Shiyu and Wang, Bodong and Wang, Yuqi and Wang, Shijie and
-                   You, Guoliang and Xiong, Xinyu and Wang, Haowei and Mao, Mingzhi and Kong, Dexing and
-                   Liu, Qinghua and Lou, Wei and Chen, Fei and Li, Guanbin},
-  year          = {2026},
-  eprint        = {2608.12590},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AI},
-  url           = {https://arxiv.org/abs/2608.12590}
-}
-```
