@@ -5,15 +5,13 @@ import {
   Bot,
   Brain,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Circle,
   CircleCheck,
   ClipboardCheck,
   Database,
+  ExternalLink,
   FileText,
   Filter,
-  HardDrive,
   ImagePlus,
   Images,
   Layers3,
@@ -823,12 +821,96 @@ function ReviewDashboard({ reportData, job, imageCount, activeHighlight, onHighl
   );
 }
 
-const DATABASE_ROWS = [
-  { id: 'OTD-000184', modality: 'B-mode', task: 'Segmentation', source: 'Internal', review: 'Expert verified', quality: 98, updated: '2026-07-10' },
-  { id: 'OTD-000183', modality: 'CDFI', task: 'TI-RADS features', source: 'Internal', review: 'Corrected', quality: 94, updated: '2026-07-10' },
-  { id: 'OTD-000182', modality: 'Video', task: 'Report generation', source: 'TNVideo', review: 'Expert verified', quality: 96, updated: '2026-07-09' },
-  { id: 'OTD-000181', modality: 'B-mode', task: 'Classification', source: 'ZJH-2K', review: 'Pending review', quality: 82, updated: '2026-07-09' },
-  { id: 'OTD-000180', modality: 'Report', task: 'Structured reporting', source: 'KMVE', review: 'Corrected', quality: 92, updated: '2026-07-08' },
+// Datasets distributed through ThyroidOpenDB on Hugging Face (one folder each). Sizes, splits and uses follow the
+// ThyroidXAgent paper (Supplementary Tables S1 and S2); the archive sizes are those of the Hugging Face folders.
+const OPEN_THYROIDDB_URL = 'https://huggingface.co/datasets/MedXAgent/ThyroidOpenDB';
+
+const OPEN_THYROIDDB_GROUPS = [
+  { key: 'MedXAgent', title: 'MedXAgent datasets' },
+  { key: 'External', title: 'External datasets' },
+];
+
+const OPEN_THYROIDDB_METRICS = [
+  { icon: Images, value: '~0.3 million', label: 'Ultrasound images' },
+  { icon: FileText, value: '~24,000', label: 'Paired reports' },
+  { icon: Layers3, value: '37,713', label: 'Segmentation and classification benchmark images (7 cohorts, 18,586 test)' },
+  { icon: Database, value: '15', label: 'Datasets on Hugging Face (4 MedXAgent, 11 external)' },
+];
+
+const OPEN_THYROIDDB_DATASETS = [
+  {
+    name: 'SMU-HMC', group: 'MedXAgent', folder: 'MedXAgentDatasets/SMU-HMC', task: 'Report generation',
+    size: '23,955 reports · 248,194 images', use: 'Development; 400-report test set', location: 'Guangzhou, China',
+    files: '16 archives + test split · 17.3 GB',
+  },
+  {
+    name: 'ZJH-TS', group: 'MedXAgent', folder: 'MedXAgentDatasets/ZJH-TS', task: 'Report generation',
+    size: '353 reports · 4,471 images', use: 'External test (150 reports)', location: 'Guangzhou, China',
+    files: 'Archive + 150-case manifest · 1.4 GB',
+  },
+  {
+    name: 'ZJH-8K', group: 'MedXAgent', folder: 'MedXAgentDatasets/ZJH-8K', task: 'Segmentation, classification',
+    size: '6,807 images · 1,068 patients', note: 'after removing exact duplicates of TN3K training images',
+    use: 'Same-centre hold-out test; malignant-lesion stratification', location: 'Guangzhou, China',
+    files: '1 archive · 335 MB',
+  },
+  {
+    name: 'TNVideo', group: 'MedXAgent', folder: 'MedXAgentDatasets/TNVideo', task: 'Segmentation, reader study',
+    size: '151 videos', note: '145 with annotations', use: 'Reader study', location: 'Guangzhou, China',
+    files: '3 archives · 28.4 GB',
+  },
+  {
+    name: 'TN3K', group: 'External', folder: 'ExternalDatasets/TN3K', task: 'Segmentation, classification',
+    size: '5,347 images', use: 'Benchmark · 4,633 / 100 / 614 (train / val / test)', location: 'Guangzhou, China',
+    files: '1 archive · 184 MB',
+  },
+  {
+    name: 'TN5K', group: 'External', folder: 'ExternalDatasets/TN5000', task: 'Segmentation, classification',
+    size: '5,000 images', note: 'folder TN5000 on Hugging Face', use: 'Benchmark · 3,500 / 500 / 1,000',
+    location: 'Beijing, China', files: '2 archives · 226 MB',
+  },
+  {
+    name: 'ThyroidXL', group: 'External', folder: 'ExternalDatasets/ThyroidXL',
+    task: 'Segmentation, classification, detection', size: '11,631 images', use: 'Benchmark · 9,441 / 100 / 2,090',
+    location: 'Hanoi, Vietnam', files: '1 archive · 5.1 GB',
+  },
+  {
+    name: 'PKTN', group: 'External', folder: 'ExternalDatasets/PKTN', task: 'Segmentation', size: '1,003 images',
+    use: 'Benchmark · 703 / 150 / 150', location: 'Beijing, China', files: '1 archive · 169 MB',
+  },
+  {
+    name: 'DDTI', group: 'External', folder: 'ExternalDatasets/DDTI', task: 'Segmentation, classification',
+    size: '637 images', note: '349 with benign-malignant labels', use: 'External test', location: 'Bogotá, Colombia',
+    files: '2 archives · 156 MB',
+  },
+  {
+    name: 'KMVE', group: 'External', folder: 'ExternalDatasets/KMVE', task: 'Report generation',
+    size: '2,457 cases · 4,914 image assignments', use: 'Official split · 1,719 / 246 / 492 cases',
+    location: 'Beijing, China', files: '1 archive · 126 MB',
+  },
+  {
+    name: 'ThyUS2Path', group: 'External', folder: 'ExternalDatasets/ThyUS2Path', task: 'Classification',
+    size: '8,508 images', use: 'Listed in Supplementary Table S2', location: 'Zhejiang, China', files: '1 archive · 1.6 GB',
+  },
+  {
+    name: 'Cine-clip', group: 'External', folder: 'ExternalDatasets/CineClip', task: 'Segmentation, classification',
+    size: '17,412 frames · 192 cases', use: 'Listed in Supplementary Table S2', location: 'California, USA',
+    files: '1 archive · 5.3 GB',
+  },
+  {
+    name: 'AHU', group: 'External', folder: 'ExternalDatasets/AHU', task: 'Classification',
+    size: '125,896 images · 1,833 cases', use: 'Listed in Supplementary Table S2', location: 'China',
+    files: '1 archive · 1.1 GB',
+  },
+  {
+    name: 'TGVideo', group: 'External', folder: 'ExternalDatasets/TGVideo', task: 'Segmentation',
+    size: '15,186 frames · 16 cases', use: 'Listed in Supplementary Table S2', location: 'Germany',
+    files: '1 archive · 428 MB',
+  },
+  {
+    name: 'TG3K', group: 'External', folder: 'ExternalDatasets/TG3K', task: '—', size: '—', use: '—', location: '—',
+    files: '1 archive · 73 MB',
+  },
 ];
 
 function CorpusImportPanel({ onClose, onProfilesChanged }) {
@@ -1006,11 +1088,11 @@ function TemplateBanksPage({ profiles, selectedProfile, onSelect, onProfilesChan
 
 function OpenThyroidDBPage() {
   const [query, setQuery] = useState('');
-  const [reviewFilter, setReviewFilter] = useState('all');
-  const rows = DATABASE_ROWS.filter((row) => {
-    const matchesQuery = `${row.id} ${row.modality} ${row.task} ${row.source}`.toLowerCase().includes(query.toLowerCase());
-    const matchesReview = reviewFilter === 'all' || row.review === reviewFilter;
-    return matchesQuery && matchesReview;
+  const [groupFilter, setGroupFilter] = useState('all');
+  const needle = query.trim().toLowerCase();
+  const rows = OPEN_THYROIDDB_DATASETS.filter((row) => {
+    const matchesQuery = `${row.name} ${row.task} ${row.location}`.toLowerCase().includes(needle);
+    return matchesQuery && (groupFilter === 'all' || row.group === groupFilter);
   });
 
   return (
@@ -1020,54 +1102,39 @@ function OpenThyroidDBPage() {
           <div className="chat-logo"><Database size={20} /></div>
           <div>
             <h1 className="chat-brand-title">OpenThyroidDB</h1>
-            <div className="chat-brand-sub">Curated thyroid ultrasound data and clinician-refined feedback</div>
+            <div className="chat-brand-sub">Thyroid ultrasound data used to develop and evaluate ThyroidXAgent</div>
           </div>
         </div>
-        <span className="prototype-badge">Interface preview</span>
+        <a className="database-hf-link" href={OPEN_THYROIDDB_URL} target="_blank" rel="noopener noreferrer">
+          Open on Hugging Face <ExternalLink size={14} />
+        </a>
       </header>
 
-      <section className="database-metrics" aria-label="Database overview (sample values)">
-        <div><HardDrive size={18} /><span>Curated records (sample)</span><strong>2,247</strong></div>
-        <div><Images size={18} /><span>Ultrasound studies (sample)</span><strong>17,108</strong></div>
-        <div><ClipboardCheck size={18} /><span>Expert reviewed (sample)</span><strong>81%</strong></div>
-        <div><Layers3 size={18} /><span>Task collections (sample)</span><strong>4</strong></div>
-      </section>
-
-      <section className="feedback-lifecycle" aria-label="Clinician in the loop lifecycle">
-        <div className="lifecycle-copy">
-          <span>Clinician-in-the-loop roadmap</span>
-          <h2>From traceable Agent outputs to reusable, expert-refined data</h2>
-          <p>This preview reserves the product surface for reviewed masks, predictions, reports, and curated feedback. Persistence and model-update automation remain future work.</p>
-        </div>
-        <div className="lifecycle-steps">
-          <div><Bot size={18} /><strong>Agent outputs</strong><span>Masks, predictions, reports</span></div>
-          <ChevronRight size={18} />
-          <div><ClipboardCheck size={18} /><strong>Clinician review</strong><span>Verify and correct</span></div>
-          <ChevronRight size={18} />
-          <div><ShieldCheck size={18} /><strong>Curated feedback</strong><span>Auditable refinements</span></div>
-          <ChevronRight size={18} />
-          <div><Database size={18} /><strong>Evolving dataset</strong><span>Versioned storage</span></div>
-        </div>
+      <section className="database-metrics" aria-label="OpenThyroidDB overview">
+        {OPEN_THYROIDDB_METRICS.map(({ icon: Icon, value, label }) => (
+          <div key={label}><Icon size={18} /><span>{label}</span><strong>{value}</strong></div>
+        ))}
       </section>
 
       <section className="database-browser">
         <div className="database-toolbar">
           <div>
-            <h2>Curated records</h2>
-            <span>Sample data only · no persistence is connected in this phase</span>
+            <h2>Datasets</h2>
+            <span>
+              Figures follow the ThyroidXAgent paper. Downloads require accepting the dataset terms on Hugging Face;
+              external datasets keep their original licenses.
+            </span>
           </div>
           <div className="database-controls">
             <label className="database-search">
               <Search size={16} />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search datasets" />
             </label>
             <label className="database-filter">
               <Filter size={16} />
-              <select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)}>
-                <option value="all">All review states</option>
-                <option value="Expert verified">Expert verified</option>
-                <option value="Corrected">Corrected</option>
-                <option value="Pending review">Pending review</option>
+              <select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)}>
+                <option value="all">All datasets</option>
+                {OPEN_THYROIDDB_GROUPS.map((group) => <option value={group.key} key={group.key}>{group.title}</option>)}
               </select>
             </label>
           </div>
@@ -1077,36 +1144,57 @@ function OpenThyroidDBPage() {
           <table className="database-table">
             <thead>
               <tr>
-                <th>Record</th>
-                <th>Modality</th>
+                <th>Dataset</th>
                 <th>Task</th>
-                <th>Source</th>
-                <th>Review state</th>
-                <th>Quality</th>
-                <th>Updated</th>
+                <th>Size</th>
+                <th>Use in the paper</th>
+                <th>Location</th>
+                <th>Files on Hugging Face</th>
+                <th aria-label="Download" />
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td><Database size={15} /><strong>{row.id}</strong></td>
-                  <td><span className="data-chip">{row.modality}</span></td>
-                  <td>{row.task}</td>
-                  <td>{row.source}</td>
-                  <td><span className={`review-state ${row.review.toLowerCase().replaceAll(' ', '-')}`}>{row.review}</span></td>
-                  <td><span className="quality-score">{row.quality}%</span></td>
-                  <td>{row.updated}</td>
-                </tr>
-              ))}
+              {OPEN_THYROIDDB_GROUPS.map((group) => {
+                const groupRows = rows.filter((row) => row.group === group.key);
+                if (!groupRows.length) return null;
+                return (
+                  <React.Fragment key={group.key}>
+                    <tr className="database-group-row"><td colSpan="7">{group.title} · {groupRows.length}</td></tr>
+                    {groupRows.map((row) => (
+                      <tr key={row.name}>
+                        <td><Database size={15} /><strong>{row.name}</strong></td>
+                        <td>{row.task}</td>
+                        <td>{row.size}{row.note && <span className="dataset-note">{row.note}</span>}</td>
+                        <td>{row.use}</td>
+                        <td>{row.location}</td>
+                        <td>{row.files}</td>
+                        <td>
+                          <a
+                            className="data-chip dataset-link"
+                            href={`${OPEN_THYROIDDB_URL}/tree/main/${row.folder}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Download <ExternalLink size={12} />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
               {!rows.length && (
-                <tr><td colSpan="7" className="database-empty">No sample records match the current filters.</td></tr>
+                <tr><td colSpan="7" className="database-empty">No datasets match the current filters.</td></tr>
               )}
             </tbody>
           </table>
         </div>
         <footer className="database-footer">
-          <span>Showing {rows.length} of {DATABASE_ROWS.length} preview records</span>
-          <div><button title="Previous page" disabled><ChevronLeft size={16} /></button><strong>1</strong><button title="Next page" disabled><ChevronRight size={16} /></button></div>
+          <span>Showing {rows.length} of {OPEN_THYROIDDB_DATASETS.length} datasets</span>
+          <span>
+            RJH-7K (external test cohort, 7,288 images) and the private NHC-MISD-TUS cohort (35 centres) are not
+            distributed through ThyroidOpenDB.
+          </span>
         </footer>
       </section>
     </main>

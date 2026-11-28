@@ -2431,6 +2431,59 @@ code {
   box-shadow: none;
 }
 
+/* OpenThyroidDB datasets: Hugging Face links, group rows and notes */
+.database-hf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid rgba(149, 171, 198, 0.22);
+  border-radius: 8px;
+  background: rgba(149, 171, 198, 0.08);
+  padding: 0 14px;
+  color: #dceaf5;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.database-hf-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.database-table .database-group-row td,
+.database-table td.database-empty {
+  display: table-cell;
+}
+
+.database-table .database-group-row td {
+  height: 36px;
+  background: rgba(84, 231, 208, 0.05);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dataset-note {
+  display: block;
+  margin-top: 2px;
+  color: #7f95ab;
+  font-size: 10px;
+}
+
+.dataset-link {
+  gap: 4px;
+  text-decoration: none;
+}
+
+.dataset-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 1120px) {
   .workspace-content {
     overflow-y: auto;

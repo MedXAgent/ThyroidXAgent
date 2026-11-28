@@ -711,6 +711,27 @@ code,
   color: var(--ui-teal);
 }
 
+.database-hf-link {
+  border-color: var(--ui-border);
+  background: var(--ui-surface-raised);
+  color: var(--ui-text-soft);
+  box-shadow: var(--ui-shadow-soft);
+}
+
+.database-hf-link:hover {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
+.database-table .database-group-row td {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-accent);
+}
+
+.dataset-note {
+  color: var(--ui-muted);
+}
+
 /* Quiet, theme-aware scrollbars. */
 .chat-thread,
 .activity-panel,
