@@ -68,3 +68,7 @@ ThyroidXAgent/
 | [`infer_SegCls/`](infer_SegCls/README.md) | 分割与分类基准实验 |
 | [`environments/`](environments/README_zh.md) | Conda 环境 |
 | [`docs/`](docs) | Demo 部署、MCP 与 REST API 文档 |
+
+## 许可证
+
+代码以 [MIT 许可证](LICENSE) 发布，第三方代码保留各自的许可证。

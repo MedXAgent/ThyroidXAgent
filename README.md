@@ -70,3 +70,7 @@ The recommended deployment uses local GPT-OSS-20B with vLLM. DeepSeek API is als
 | [`infer_SegCls/`](infer_SegCls/README.md) | Segmentation and classification benchmarks |
 | [`environments/`](environments/README.md) | Conda environments |
 | [`docs/`](docs) | Demo deployment, MCP, and REST API documentation |
+
+## License
+
+The code is released under the [MIT License](LICENSE). Third-party code keeps its own licenses.
