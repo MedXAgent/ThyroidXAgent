@@ -42,15 +42,10 @@ LLAVAMED_PYTHON="/path/to/condaenv/llava_med/bin/python"
 - `thyroid_agent.yml` and `llava_med.yml`: curated cross-server creation entrypoints.
 - `*.snapshot.yml`: complete exports with absolute names and local `file://` references removed.
 - `*.requirements.lock.txt`: complete pip snapshots with non-portable local references removed.
-- `raw_exports/`: untouched user-provided exports for auditability.
 
 An exported snapshot records an installed state; it does not guarantee that a fresh dependency
 resolver can recreate that state in one transaction. The curated YAML files prioritize installability.
-After recreation, run the release-asset verification and real-GPU validation cases.
-
-YAML syntax, release inventory, and critical-version separation are tested. This development
-container cannot reach the Conda channels, so a complete fresh `conda env create` solve remains a
-target-server acceptance step.
+After recreation, run `bash experiments/scripts/00_verify_release.sh`.
 
 For highest-fidelity migration on the same Linux/CUDA platform, create `conda-pack` archives on the
-experiment server. These archives are large and should not be committed to the source release.
+experiment server.

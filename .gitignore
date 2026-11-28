@@ -54,15 +54,12 @@ online_frontend/.vite/
 npm-debug.log*
 experiments/report_generation/outputs/
 experiments/outputs/
-experiments/reproduction.local.json
 experiments/scripts/config.local.sh
-private_repro/
 environments/*.tar.gz
 environments/*.tar.zst
 
 # Model weights and checkpoints
 model_weights/
-legacy_training_records/
 *.pth
 *.pt
 *.ckpt
@@ -74,17 +71,6 @@ legacy_training_records/
 data/
 datasets/
 
-# Local release preparation and server handoff records
-README_legacy.md
-README_zh_legacy.md
-SERVER_HANDOFF.md
-启动说明.md
-启动说明2.md
-实验迁移待办.md
-docs/superpowers/
-docs/working-memory.md
-environments/raw_exports/
-
 # Local engineering verification
 tests/
 
@@ -94,6 +80,3 @@ docs/*
 !docs/demo/**
 !docs/mcp-usage.md
 !docs/public-contract.md
-
-# Disabled legacy report-RAG implementation retained only in the local archive
-thyrgagent/vendor/tage_runtime/tools/rag/

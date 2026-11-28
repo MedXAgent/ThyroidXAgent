@@ -520,7 +520,7 @@ def safety_cdfi_text(images_map: Dict[str, List], image_infos: Dict[str, dict], 
 
 
 def instances_unmerged(items: List[Tuple[float, float, str, Dict[str, List]]]) -> bool:
-    """同一区域≥2个结节实例、每个实例只来自一张图像、来自≥2张不同图像：可能是同一结节在不同图像上的重复计数（I-37）。"""
+    """同一区域≥2个结节实例、每个实例只来自一张图像、来自≥2张不同图像：可能是同一结节在不同图像上的重复计数。"""
     if len(items) < 2:
         return False
     imgs = [list((it[3] if len(it) >= 4 else {}).keys()) for it in items]

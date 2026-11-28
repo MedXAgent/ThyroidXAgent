@@ -12,13 +12,13 @@ Create case:
 ```bash
 curl -X POST http://127.0.0.1:8000/cases \
   -H 'Content-Type: application/json' \
-  -d '{"session_id":"api-session","case_id":"case-039-report-01","image_paths":["/path/to/case/image.png"]}'
+  -d '{"session_id":"api-session","case_id":"case-001","image_paths":["/path/to/case/image.png"]}'
 ```
 
 Approve plan:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/cases/case-039-report-01/resume \
+curl -X POST http://127.0.0.1:8000/cases/case-001/resume \
   -H 'Content-Type: application/json' \
   -d '{"action":"approve","node":"confirm_plan"}'
 ```
@@ -26,6 +26,6 @@ curl -X POST http://127.0.0.1:8000/cases/case-039-report-01/resume \
 Fetch report and evidence:
 
 ```bash
-curl http://127.0.0.1:8000/cases/case-039-report-01/report
-curl http://127.0.0.1:8000/cases/case-039-report-01/evidence
+curl http://127.0.0.1:8000/cases/case-001/report
+curl http://127.0.0.1:8000/cases/case-001/evidence
 ```

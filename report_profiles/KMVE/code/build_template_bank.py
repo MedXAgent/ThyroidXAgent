@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 KMVE 训练集构建报告模板库（修订版）。
+"""从 KMVE 训练集构建报告模板库。
 
 做法与 SMU-HMC 模板库相同：
 1. 加载 new_Thyroid2.json 的 train split，剔除与 KMVE 测试报告近重复的训练报告
@@ -33,7 +33,7 @@ from typing import List
 SENT_END_RE = re.compile(r'[。；]')
 
 def split_sentences(finding: str) -> List[str]:
-    """按 。 和 ；ン拆分 finding 为句子列表"""
+    """按 。 和 ； 拆分 finding 为句子列表"""
     parts = SENT_END_RE.split(finding)
     sents = []
     for p in parts:
@@ -289,7 +289,7 @@ def build_bank(findings):
 # 主流程
 # ============================================================
 def main():
-    ap = argparse.ArgumentParser(description="KMVE 报告模板库构建（修订版）")
+    ap = argparse.ArgumentParser(description="KMVE 报告模板库构建")
     ap.add_argument("--input", required=True, help="new_Thyroid2.json 路径")
     ap.add_argument("--exclude", default="", help="剔除的训练报告 UID 列表（JSON），默认不剔除")
     ap.add_argument("--output", default="template_bank.json", help="输出的模板库 JSON")

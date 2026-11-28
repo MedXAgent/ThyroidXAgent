@@ -29,7 +29,7 @@ Supported backends:
 
 - `mock`: deterministic development outputs.
 - `replay`: previously saved tool outputs.
-- `local`: migrated TAge GPU tools through `LocalToolClient`.
+- `local`: TAge GPU tools through `LocalToolClient`.
 - `http`: GPU tool service backend through `HttpToolClient`.
 
 ## Environment
@@ -48,7 +48,7 @@ export THYRG_LLM_MODEL=deepseek-chat
 export THYRG_LLM_API_KEY=<local secret>
 ```
 
-If the legacy TAge runtime does not receive explicit `TAGE_LLM_*` variables, `TAgeRuntime` maps the `THYRG_LLM_*` variables into OpenAI-compatible TAge settings.
+If the TAge runtime does not receive explicit `TAGE_LLM_*` variables, `TAgeRuntime` maps the `THYRG_LLM_*` variables into OpenAI-compatible TAge settings.
 
 ## Operations
 
@@ -127,20 +127,20 @@ For replay testing from a completed real case:
 
 ```bash
 python -m thyrgagent.cli export-replay \
-  --case-dir .thyrgagent/state/cases/case-039-mcp-test \
-  --output-dir .thyrgagent/replay/case-039-mcp-test
+  --case-dir .thyrgagent/state/cases/case-001 \
+  --output-dir .thyrgagent/replay/case-001
 
 python -m thyrgagent.mcp_server \
   --transport stdio \
   --tool-backend replay \
-  --replay-dir .thyrgagent/replay/case-039-mcp-test \
+  --replay-dir .thyrgagent/replay/case-001 \
   --data-dir .thyrgagent/mcp-replay
 ```
 
 For local GPU execution, set the local backend environment variables first, then use:
 
 ```bash
-CUDA_VISIBLE_DEVICES=4 python -m thyrgagent.mcp_server --transport stdio --tool-backend local --data-dir .thyrgagent/mcp
+CUDA_VISIBLE_DEVICES=<GPU_ID> python -m thyrgagent.mcp_server --transport stdio --tool-backend local --data-dir .thyrgagent/mcp
 ```
 
 The MCP server must not bypass `get_evidence` and must not call low-level GPU tools directly.
@@ -157,11 +157,11 @@ export THYRG_HTTP_TOOL_BASE_URL=http://127.0.0.1:8766
 
 ```bash
 cd /path/to/ThyroidXAgent
-CUDA_VISIBLE_DEVICES=6 python -m thyrgagent.cli \
+CUDA_VISIBLE_DEVICES=<GPU_ID> python -m thyrgagent.cli \
   --tool-backend local \
   --data-dir .thyrgagent/state \
   run-case \
-  --case-id case-039-report-01 \
+  --case-id case-001 \
   --image-dir /path/to/case \
   --report-template-profile default \
   --auto-approve
@@ -183,7 +183,7 @@ python -m thyrgagent.cli \
   --http-tool-base-url http://127.0.0.1:8766 \
   --data-dir .thyrgagent/http-cli \
   run-case \
-  --case-id case-039-http \
+  --case-id case-001 \
   --image-dir /path/to/case \
   --auto-approve
 ```
@@ -198,7 +198,6 @@ python -m thyrgagent.app --tool-backend mock --data-dir .thyrgagent/debug-app --
 ```
 
 This app is for debugging and demonstration. Agent-facing integrations should use the public workflow contract and Workflow MCP tools.
-For Online-style frontend integration, follow the MedRAX pattern of turning uploads into server-side file paths, but use the ThyroidXAgent Workflow API `POST /case-inputs` rather than sending image paths directly to low-level tools.
 
 ## Online Review App
 

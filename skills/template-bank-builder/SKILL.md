@@ -165,7 +165,7 @@ To exclude templates, rebuild with `--overwrite` and the template texts in the o
 
 ### 5. Use
 
-The profile appears on the Review Dashboard's Template Banks page (marked Experimental) and is selected when a case is
+The profile appears on the Template Banks page (marked Experimental) and can be chosen when a case is
 started. The page's "Import report corpus" runs step 3 with the default settings (masking tokens guessed from their
 context, vocabulary proposed by the LLM during the build) and saves the same `build/` files, including
 `validation.json`. Reports are generated where the tools run: with `THYRG_TOOL_BACKEND=http`, start the GPU tool

@@ -51,14 +51,10 @@ LLAVAMED_PYTHON="/path/to/condaenv/llava_med/bin/python"
 - `thyroid_agent.yml`、`llava_med.yml`：精简的跨服务器创建入口。
 - `*.snapshot.yml`：去除绝对环境名和本地 `file://` 引用后的完整导出快照。
 - `*.requirements.lock.txt`：清理不可迁移本地引用后的完整 pip 快照。
-- `raw_exports/`：用户从实验服务器导出的原始文件，不做修改，用于审计。
 
 完整导出快照记录的是“服务器当前能运行的安装集合”，不保证 pip 新解析器一次安装即可重建。
 例如主环境中的 AutoGluon 与后装 `timm==1.0.24` 存在声明约束差异。精简 YAML 优先保证可安装；
-复现后仍应运行发布资产校验与少量真实 GPU 病例。
-
-本次已完成 YAML 语法、文件清单和关键版本隔离测试；当前开发容器无法联网求解 Conda channel，
-因此尚未在全新环境中完整执行 `conda env create`。首次创建验收应在实验服务器完成。
+复现后仍应运行 `bash experiments/scripts/00_verify_release.sh`。
 
 若要求同 Linux/CUDA 平台上的最高保真迁移，建议在原实验服务器进一步执行：
 
@@ -68,5 +64,3 @@ conda pack -p /path/to/condaenv/thyroid_agent \
 conda pack -p /path/to/condaenv/llava_med \
   -o llava_med-conda-pack.tar.gz
 ```
-
-`conda-pack` 体积较大，不应提交 GitHub Release 源码仓库。
