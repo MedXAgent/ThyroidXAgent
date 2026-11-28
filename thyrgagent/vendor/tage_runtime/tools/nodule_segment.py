@@ -159,11 +159,11 @@ class NoduleSegmentTool(BatchTool):
                     'mask_path': mask_path,
                     'nodule_detected': nodule_detected,
                     'nodule_area_pixels': nodule_area,
-                    # 新增: 良恶性诊断
+                    # 良恶性诊断
                     'diagnosis_label': diagnosis_label,
                     'diagnosis_confidence': round(diagnosis_confidence, 4),
                     'probability_malignant': round(p_malignant, 4),
-                    # 新增: TIRADS分级 (1-5)
+                    # TIRADS分级 (1-5)
                     'tirads_level': tirads_level,
                     'tirads_confidence': round(tirads_confidence, 4),
                     'tirads_probabilities': [round(p, 4) for p in tirads_probs.tolist()],

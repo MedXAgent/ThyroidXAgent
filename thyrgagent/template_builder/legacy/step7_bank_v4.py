@@ -135,7 +135,7 @@ def main():
                 filtered.append(it)
             lst_sorted = filtered
 
-        # ==================== [2026-02-02 新增] 清理 seen_gland 中的结节描述模板 ====================
+        # ==================== 清理 seen_gland 中的结节描述模板 ====================
         # seen_gland 应该只包含描述腺体整体状态的模板（如形态、包膜、实质回声）
         # 需要过滤掉那些实际上是描述结节/囊肿的模板
         if args.filter_gland and t == "seen_gland":
@@ -173,7 +173,6 @@ def main():
             lst_sorted = filtered
             if removed_count > 0:
                 print(f"[Step7] seen_gland: removed {removed_count} nodule-description templates")
-        # ==================== [新增结束] ====================
 
         # prepare templates entries
         entries = []

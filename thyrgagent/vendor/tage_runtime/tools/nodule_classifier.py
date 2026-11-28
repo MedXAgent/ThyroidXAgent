@@ -56,7 +56,7 @@ class NoduleClassifierTool(BatchTool):
                 cls_config_mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(cls_config_mod)
 
-                sys.modules["config"] = cls_config_mod  # <- 核心修复
+                sys.modules["config"] = cls_config_mod
 
                 # 4) 为了保险，确保 inference 也不会复用旧缓存
                 sys.modules.pop("inference", None)

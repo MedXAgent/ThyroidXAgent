@@ -60,7 +60,6 @@ def detok_tokens(tokens: List[str]) -> str:
     return "".join(tokens)
 
 def simple_query_tokens(s: str) -> List[str]:
-    # same style as your step8 bm25_pick tokenizer
     for p in "，。；：、（）()":
         s = s.replace(p, f" {p} ")
     return [x for x in s.strip().split() if x and (x not in PUNCS)]
@@ -508,7 +507,7 @@ def main():
     # filter by min_count and topn
     kept = [(tpl, cnt) for tpl, cnt in tpl_counter.items() if cnt >= args.min_count]
     
-    # 新增：过滤黑名单模板（包含固定回声描述的模板）
+    # 过滤黑名单模板（包含固定回声描述的模板）
     before_blacklist = len(kept)
     kept = [(tpl, cnt) for tpl, cnt in kept if not is_template_blacklisted(tpl)]
     after_blacklist = len(kept)

@@ -1,4 +1,4 @@
-"""MedRAX-style tool wrapper around the constrained ThyRG report workflow."""
+"""Tool wrapper around the constrained ThyRG report workflow."""
 
 from __future__ import annotations
 

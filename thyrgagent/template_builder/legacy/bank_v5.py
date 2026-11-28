@@ -11,7 +11,7 @@ Step1: 从 template_bank_v4.json 过滤生成 template_bank_v5.json
 
 使用方法：
 python step1_create_template_bank_v5.py \
-    --input ../pipline3/template_bank_v4.json \
+    --input /path/to/template_bank_v4.json \
     --output template_bank_v5.json
 """
 

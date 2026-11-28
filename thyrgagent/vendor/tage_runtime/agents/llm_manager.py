@@ -586,15 +586,11 @@ class SharedLLMManager:
         conversation = Conversation.from_messages(messages)
         input_ids = self._encoding.render_conversation_for_completion(conversation, Role.ASSISTANT)
         input_tensor = torch.tensor([input_ids], device=self._model.device)
-        ###2026.4.15 增添###
         attention_mask = torch.ones_like(input_tensor)
-        ####################
         with torch.no_grad():
             outputs = self._model.generate(
                 input_tensor,
-                ###2026.4.15 增添###
                 attention_mask=attention_mask,
-                ####################
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 top_p=top_p,

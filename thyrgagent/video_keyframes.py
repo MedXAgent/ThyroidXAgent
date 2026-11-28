@@ -29,7 +29,7 @@ class RegionPredictor(Protocol):
 
 
 class AutoGluonRegionPredictor:
-    """Lazy-compatible adapter around the migrated AutoGluon region model."""
+    """Lazy-compatible adapter around the AutoGluon region model."""
 
     def __init__(self, model_path: str | Path):
         from autogluon.multimodal import MultiModalPredictor

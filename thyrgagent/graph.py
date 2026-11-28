@@ -1,4 +1,4 @@
-"""LangGraph runtime for the reconstructed ThyRGAgent workflow."""
+"""LangGraph runtime for the ThyRGAgent workflow."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""MedRAX-style outer conversational agent for ThyRGAgent."""
+"""Outer conversational agent for ThyRGAgent."""
 
 from __future__ import annotations
 

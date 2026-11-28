@@ -11,7 +11,7 @@ from thyrgagent.report_profiles import ReportProfileRegistry
 
 
 class TAgeRuntime:
-    """Run legacy TAge components behind the reconstructed tool boundary."""
+    """Run legacy TAge components behind the tool boundary."""
 
     def __init__(self, config: Any, legacy_root: str | Path | None = None):
         self.config = config

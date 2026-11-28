@@ -1,4 +1,4 @@
-"""Command line entrypoints for the reconstructed ThyRGAgent."""
+"""Command line entrypoints for ThyRGAgent."""
 
 from __future__ import annotations
 

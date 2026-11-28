@@ -1,4 +1,4 @@
-"""Shared MedRAX-style runtime builders for ThyRGAgent entrypoints."""
+"""Shared runtime builders for ThyRGAgent entrypoints."""
 
 from __future__ import annotations
 

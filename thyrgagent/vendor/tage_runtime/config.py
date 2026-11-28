@@ -1,5 +1,6 @@
 ﻿"""
-鐢茬姸鑵鸿秴澹癆gent閰嶇疆妯″潡
+Configuration of the TAge runtime: tool and model paths (ToolConfig), image information (ImageInfo),
+execution plans (ExecutionPlan) and region codes.
 """
 import os
 import json

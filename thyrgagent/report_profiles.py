@@ -57,7 +57,7 @@ class _ProfileAdapter(Protocol):
 
 
 class ReportProfileRegistry:
-    """Load independent finalized generators behind one stable profile name."""
+    """Load independent generators behind one stable profile name."""
 
     def __init__(self, root: str | Path | None = None):
         self.root = Path(root) if root else default_report_profile_root()

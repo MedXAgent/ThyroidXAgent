@@ -112,7 +112,7 @@ class StaticExecutorAgent:
         """
         self._load_tools()
 
-        # ==================== [2026-02-01 修改] 完整重置上下文 ====================
+        # ==================== 完整重置上下文 ====================
         # 必须在每次执行前完整重置，否则前一个病例的结果会污染当前病例
         self.context = {
             'image_infos': image_infos,
@@ -125,7 +125,6 @@ class StaticExecutorAgent:
             'nodule_detected_images': [],
             'nkl_results': []
         }
-        # ==================== [修改结束] ====================
 
         print("\n" + "="*70)
         print("Executor Agent - 执行计划")
@@ -613,9 +612,7 @@ type nkl_detector = (_: {
         """
         创建developer prompt
 
-        新设计: 移除硬编码规则，从Planner计划推断执行顺序
-
-        [2026-01-31 修改] 移除极端情况CDFI验证提示，完全信任结节分类器
+        从Planner计划推断执行顺序，不使用硬编码规则
         """
         # 转换image_infos为可序列化格式
         infos_json = []
@@ -637,20 +634,7 @@ type nkl_detector = (_: {
         cdfi_images = [info['image_id'] for info in infos_json if info.get('modal') == 'cdfi']
         original_images = [info['image_id'] for info in infos_json if info.get('modal') == 'original']
 
-        # ---------------------- [2026-01-31 注释] 原极端情况提示 ----------------------
-        # # 极端情况提示
-        # edge_case_hint = ""
-        # if len(nodule_preprocess_images) == 0 and len(no_nodule_preprocess_images) > 0 and len(cdfi_images) > 0:
-        #     edge_case_hint = f"""
-        # # ⚠️ 极端情况处理
-        # **当前所有图像的预处理判断均为无结节。** 由于预处理分类器存在约1.5%假阴性率，需二次验证:
-        # - 对 `modal=cdfi` 的图像 ({cdfi_images}) 执行分割，验证是否真的无结节
-        # - CDFI图像通常针对疑似病灶区域拍摄，需要特别关注
-        # - `modal=original` 的图像可信任预处理结果
-        # """
-        # ---------------------- [注释结束] ----------------------
-
-        # [2026-01-31 修改] 新的无结节情况提示
+        # 无结节情况提示
         no_nodule_hint = ""
         if len(nodule_preprocess_images) == 0 and len(no_nodule_preprocess_images) > 0:
             no_nodule_hint = """
@@ -1340,7 +1324,7 @@ Start with the first stage now.
 
         self._load_tools()
 
-        # ==================== [2026-02-01 修改] 完整重置上下文 ====================
+        # ==================== 完整重置上下文 ====================
         # 必须在每次执行前完整重置，否则前一个病例的结果会污染当前病例
         self.context = {
             'image_infos': image_infos,
@@ -1353,7 +1337,6 @@ Start with the first stage now.
             'nodule_detected_images': [],
             'nkl_results': []
         }
-        # ==================== [修改结束] ====================
 
         print("\n" + "="*70)
         print("ReAct Executor Agent - 开始执行")

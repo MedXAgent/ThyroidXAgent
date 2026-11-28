@@ -1,4 +1,4 @@
-"""Path mapping for migrated TAge tool weights and helper code."""
+"""Path mapping for TAge tool weights and helper code."""
 
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ class TAgeToolConfig:
 
 
 def build_tage_tool_config(settings: Settings) -> TAgeToolConfig:
-    """Build legacy TAge path config from a single migrated model root."""
+    """Build legacy TAge path config from a single model root."""
 
     config = _build_tage_tool_config_from_model_root(settings)
     json_path = _select_agent_config_json(settings)

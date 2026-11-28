@@ -1,4 +1,4 @@
-"""Environment-driven configuration for the reconstructed ThyRGAgent."""
+"""Environment-driven configuration for ThyRGAgent."""
 
 from __future__ import annotations
 

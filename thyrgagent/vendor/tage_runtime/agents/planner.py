@@ -142,9 +142,8 @@ class PlannerAgent:
 
         使用语义化target，Executor负责解析为实际图像列表
 
-        [2026-01-31 修改] 完全信任结节存在性分类器：
+        完全信任结节存在性分类器：
         - 当所有图像都无结节时，跳过所有结节相关工具，防止结节诊断幻觉
-        - 移除了CDFI二次验证逻辑
         """
         plan = ExecutionPlan()
 
@@ -191,7 +190,7 @@ class PlannerAgent:
         neck_images = [iid for iid, info in image_infos.items()
                       if (info.region if hasattr(info, 'region') else info.get('region', '')) == 'NK']
 
-        # ==================== [2026-01-31 修改] 完全信任结节分类器 ====================
+        # ==================== 完全信任结节分类器 ====================
         # 当所有图像都无结节时，只执行非结节相关任务
         if all_no_nodule:
             print(f"  ✓ 所有图像预处理判断无结节，信任分类器结果，跳过结节相关工具")
@@ -240,27 +239,8 @@ class PlannerAgent:
                 print(f"  阶段{stage['stage_id']}: {stage['stage_name']} ({len(stage['tasks'])} 个任务)")
 
             return plan
-        # ==================== [修改结束] ====================
 
-        # ---------------------- [2026-01-31 注释] 原CDFI二次验证逻辑 ----------------------
-        # # 确定分割阶段的target策略
-        # if all_no_nodule and cdfi_images:
-        #     # 极端情况：所有图像预处理都判断无结节，但有CDFI图像
-        #     # 对CDFI图像进行验证分割（CDFI通常针对疑似病灶区拍摄）
-        #     print(f"  ⚠️ 极端情况: 所有图像预处理判断无结节，将对 {len(cdfi_images)} 张CDFI图像进行验证分割")
-        #     segment_target = 'cdfi_modal'
-        #     segment_desc = '对CDFI模态图像进行验证分割（预处理判断所有图像无结节，CDFI图像需二次验证）'
-        # elif has_nodule_images:
-        #     # 正常情况：只分割预处理检测到结节的图像
-        #     segment_target = 'nodule_detected_preprocess'
-        #     segment_desc = '对预处理检测到结节的图像进行分割'
-        # else:
-        #     # 没有任何图像（罕见）
-        #     segment_target = 'all'
-        #     segment_desc = '对所有图像进行结节分割'
-        # ---------------------- [注释结束] ----------------------
-
-        # [2026-01-31 修改] 有结节图像时的正常处理流程
+        # 有结节图像时的正常处理流程
         segment_target = 'nodule_detected_preprocess'
         segment_desc = 'Segment images flagged as containing nodule candidates during preprocessing'
 
@@ -280,7 +260,7 @@ class PlannerAgent:
                 },
                 {
                     'tool': 'spacing_predict',
-                    'target': 'nodule_detected_preprocess',  # [2026-01-31 修改] 只对有结节的图像预测spacing
+                    'target': 'nodule_detected_preprocess',  # 只对有结节的图像预测spacing
                     'description': 'Predict pixel spacing for images flagged as containing nodule candidates'
                 }
             ]
@@ -329,7 +309,7 @@ class PlannerAgent:
             print("警告: LLM管理器未设置，使用规则生成")
             return self._create_plan_rule_based(image_infos)
 
-        # ==================== [2026-01-31 修改] 无结节情况强制使用 rule-based ====================
+        # ==================== 无结节情况强制使用 rule-based ====================
         # 检测是否所有图像都无结节
         has_nodule_images = [iid for iid, info in image_infos.items()
                             if (info.has_nodule if hasattr(info, 'has_nodule') else info.get('has_nodule')) is True]
@@ -342,7 +322,6 @@ class PlannerAgent:
             # 无结节情况：强制使用 rule-based 计划，不依赖 LLM 判断
             print(f"[Planner LLM] 检测到所有 {len(no_nodule_images)} 张图像无结节，构建基础计划（跳过结节工具）")
             return self._create_plan_rule_based(image_infos)
-        # ==================== [修改结束] ====================
 
         # 确保LLM已加载
         if not self._llm_manager.is_loaded():
@@ -439,8 +418,6 @@ class PlannerAgent:
         构建Planner的prompt
 
         给出工具能力和依赖，让LLM自主规划
-
-        [2026-01-31 修改] 移除CDFI二次验证提示，完全信任结节分类器
         """
         # 格式化图像信息
         image_list = []
@@ -473,22 +450,7 @@ class PlannerAgent:
         cdfi_count = sum(1 for img in image_list if img.get('modal') == 'cdfi')
         all_no_nodule = nodule_count == 0 and no_nodule_count > 0
 
-        # ---------------------- [2026-01-31 注释] 原极端情况提示 ----------------------
-        # # 极端情况提示
-        # edge_case_hint = ""
-        # if all_no_nodule and cdfi_count > 0:
-        #     edge_case_hint = f"""
-        # # ⚠️ 极端情况检测
-        # **当前所有 {no_nodule_count} 张图像的预处理判断均为无结节。**
-        #
-        # 由于预处理分类器存在约 1.5% 的假阴性率，这可能是误判。请采取以下补救策略:
-        # 1. **CDFI模态图像优先验证**: 现有 {cdfi_count} 张 CDFI 图像。CDFI 图像通常是医生针对疑似有结节区域拍摄的，应将其输入 `nodule_segment` 进行二次验证。
-        # 2. **Original模态图像可信任**: 对于 `modal=original` 的图像，预处理判断较为可靠，无需额外分割验证。
-        # 3. 因此，在分割阶段应使用 `"cdfi_modal"` 作为 target，而非 `"nodule_detected_preprocess"`。
-        # """
-        # ---------------------- [注释结束] ----------------------
-
-        # [2026-01-31 修改] 新的无结节情况处理提示
+        # 无结节情况处理提示
         no_nodule_hint = ""
         if all_no_nodule:
             no_nodule_hint = f"""
