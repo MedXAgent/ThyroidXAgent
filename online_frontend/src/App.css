@@ -3368,7 +3368,7 @@ code {
   box-shadow: none;
 }
 
-/* Safety review: dark theme (the paper is dark there) */
+/* Safety review: dark theme (the report page is dark there) */
 :root[data-theme="dark"] .safety-kw {
   color: #8ddcff;
   text-decoration-color: #8ddcff;

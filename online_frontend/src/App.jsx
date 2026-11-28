@@ -1026,11 +1026,11 @@ function OpenThyroidDBPage() {
         <span className="prototype-badge">Interface preview</span>
       </header>
 
-      <section className="database-metrics" aria-label="Database overview">
-        <div><HardDrive size={18} /><span>Curated records</span><strong>2,247</strong></div>
-        <div><Images size={18} /><span>Ultrasound studies</span><strong>17,108</strong></div>
-        <div><ClipboardCheck size={18} /><span>Expert reviewed</span><strong>81%</strong></div>
-        <div><Layers3 size={18} /><span>Task collections</span><strong>4</strong></div>
+      <section className="database-metrics" aria-label="Database overview (sample values)">
+        <div><HardDrive size={18} /><span>Curated records (sample)</span><strong>2,247</strong></div>
+        <div><Images size={18} /><span>Ultrasound studies (sample)</span><strong>17,108</strong></div>
+        <div><ClipboardCheck size={18} /><span>Expert reviewed (sample)</span><strong>81%</strong></div>
+        <div><Layers3 size={18} /><span>Task collections (sample)</span><strong>4</strong></div>
       </section>
 
       <section className="feedback-lifecycle" aria-label="Clinician in the loop lifecycle">

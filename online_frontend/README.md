@@ -2,7 +2,7 @@
 
 ```bash
 cd /path/to/ThyroidXAgent/online_frontend
-npm install
+npm ci
 npm run dev -- --port 5174
 ```
 
