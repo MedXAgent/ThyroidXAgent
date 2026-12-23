@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+[![ThyroidXAgent 演示](../../assets/demo_fast.gif)](../../assets/demo.mp4)
+
+[查看完整 Demo 视频](../../assets/demo.mp4)
+
 将下面的路径替换为项目实际位置。每个终端都是独立 Shell，必须分别设置
 `PROJECT_ROOT`，不能复用其他终端中的 `export`。
 

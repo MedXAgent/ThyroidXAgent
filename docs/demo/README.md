@@ -2,6 +2,10 @@
 
 [简体中文](README_zh.md)
 
+[![ThyroidXAgent demo](../../assets/demo_fast.gif)](../../assets/demo.mp4)
+
+[Watch the full demo video](../../assets/demo.mp4)
+
 Replace the path below with the actual project location. Each terminal is an
 independent shell, so `PROJECT_ROOT` must be set separately in every terminal.
 
